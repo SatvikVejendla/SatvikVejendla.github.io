@@ -1,0 +1,635 @@
+/**
+ * All portfolio content. Kept free of presentation concerns so the 3D die
+ * floorplan (regions.ts) and the HUD panels can both read from one source.
+ */
+
+export const ACCENT = {
+  cyan: "#22d3ee",
+  purple: "#a855f7",
+  pink: "#f472b6",
+  orange: "#f97316",
+  green: "#4ade80",
+  yellow: "#facc15",
+} as const;
+
+export type AccentName = keyof typeof ACCENT;
+
+export const IDENTITY = {
+  name: "Satvik Vejendla",
+  first: "SATVIK",
+  last: "VEJENDLA",
+  roles: ["GPU Programmer", "ML Engineer"],
+  headline: "Masters CS @ UIUC · SDE @ Amazon",
+  device: "SATVIK-VEJENDLA",
+  arch: "GPU PROGRAMMER / ML ENGINEER",
+  blurb:
+    "I write code that keeps thousands of threads busy — CUDA kernels, inference engines, and the ML systems that ride on top of them.",
+};
+
+/* ------------------------------------------------------------------ *
+ * EDUCATION  →  L2 CACHE region
+ * ------------------------------------------------------------------ */
+
+export const EDUCATION = [
+  {
+    school: "University of Illinois Urbana-Champaign",
+    short: "UIUC",
+    degree: "M.S. Computer Science",
+    span: "In progress",
+    honors: [],
+  },
+  {
+    school: "Rutgers University — Honors College",
+    short: "RUTGERS",
+    degree: "B.S. Computer Science",
+    span: "Sep 2023 — May 2026",
+    honors: ["Magna Cum Laude", "Honors Scholar with Distinction", "Dean's List"],
+  },
+] as const;
+
+export const COURSEWORK = [
+  { name: "Data Structures", grad: false },
+  { name: "Multivariable Calculus", grad: false },
+  { name: "Computer Architecture", grad: false },
+  { name: "Computer Algorithms", grad: false },
+  { name: "Statistical Inference", grad: false },
+  { name: "Data Science", grad: false },
+  { name: "Artificial Intelligence", grad: true },
+  { name: "Computer Graphics", grad: true },
+  { name: "Computational Robotics", grad: true },
+  { name: "Brain-Inspired Computing", grad: true },
+  { name: "Reinforcement Learning", grad: true },
+] as const;
+
+export const STATS = [
+  { label: "YEARS CODING", value: "7", unit: "yrs" },
+  { label: "PROJECTS", value: "30", unit: "+" },
+  { label: "INTERNSHIPS", value: "14", unit: "mo" },
+  { label: "LANGS / FRAMEWORKS", value: "20", unit: "+" },
+] as const;
+
+/* ------------------------------------------------------------------ *
+ * EXPERIENCE  →  KERNEL QUEUE region (each role is an in-flight kernel)
+ * ------------------------------------------------------------------ */
+
+export type Job = {
+  id: string;
+  org: string;
+  short: string;
+  role: string;
+  team?: string;
+  note?: string;
+  start: string;
+  end: string;
+  active: boolean;
+  accent: AccentName;
+  bullets: string[];
+};
+
+export const EXPERIENCE: Job[] = [
+  {
+    id: "aws",
+    org: "Amazon Web Services",
+    short: "AWS",
+    role: "Software Development Engineer",
+    team: "OpenSearch",
+    note: "GPU-Accelerated Vector Search Team",
+    start: "Aug 2026",
+    end: "Present",
+    active: true,
+    accent: "orange",
+    bullets: [
+      "Joining the GPU-Accelerated Vector Search team building high-throughput ANN retrieval into OpenSearch.",
+    ],
+  },
+  {
+    id: "teachshare",
+    org: "TeachShare",
+    short: "TEACHSHARE",
+    role: "Software Engineer Intern",
+    start: "Jun 2025",
+    end: "Apr 2026",
+    active: false,
+    accent: "pink",
+    bullets: [
+      "Orchestrated a unified multimodal grading pipeline with rubric-aware prompting and structured feedback generation",
+      "Engineered HTML parsing and chunking to reduce LLM token usage on large Polotno JSON inputs",
+      "Developed backend services and evaluation workflows using Solid.js, Vertex AI, and Zod schema validation",
+      "Implemented chained multi-step tool-calling for an LLM-powered chat system supporting dynamic task execution",
+    ],
+  },
+  {
+    id: "jpmc",
+    org: "JPMorgan Chase",
+    short: "JPMC",
+    role: "Machine Learning Intern",
+    start: "Jun 2025",
+    end: "Aug 2025",
+    active: false,
+    accent: "cyan",
+    bullets: [
+      "Developed and deployed an LLM Evaluation & Regression Testing framework for internal teams with support for Phoenix and Langsmith",
+      "Provided an asynchronous modular pipeline with trace-level observability and LLM-as-judge evaluation for firm-wide LLM workflow benchmarking",
+      "Built a generalized document Q&A pipeline for high-volume workflows (RFPs, compliance) via procedural chunking and retrieval-augmented generation",
+    ],
+  },
+  {
+    id: "hone",
+    org: "Hone Health",
+    short: "HONE HEALTH",
+    role: "Data Intern",
+    start: "Jan 2025",
+    end: "May 2025",
+    active: false,
+    accent: "green",
+    bullets: [
+      "Developed a custom content-injection Azure DevOps extension for processing ticket similarity with vector embedding search to display similar work items",
+      "Engineered Azure ETL pipelines to ingest Customer.io webhook data to Azure Blob Storage into KQL eventhouse",
+      "Architected a migration pipeline for bulk SQL scripts to transfer staging data to a production history database",
+    ],
+  },
+  {
+    id: "depton",
+    org: "Depton LLC",
+    short: "DEPTON",
+    role: "Software Engineer Intern",
+    start: "May 2024",
+    end: "Aug 2024",
+    active: false,
+    accent: "purple",
+    bullets: [
+      "Engineered a distributed web scraping framework for real-time stock ticker aggregation, processing 2k data points daily",
+      "Led the end-to-end development of the company's main internal web platform using Next.js, including authentication, API integration, component design, and deployment",
+    ],
+  },
+  {
+    id: "rutgers",
+    org: "Rutgers University",
+    short: "RUTGERS",
+    role: "Undergraduate Research Assistant",
+    start: "Sep 2023",
+    end: "May 2025",
+    active: false,
+    accent: "cyan",
+    bullets: [
+      "Assisted with the development of a pose estimation robotic arm control system",
+      "Managed puppeteer scripts for automatic inventory document management",
+    ],
+  },
+  {
+    id: "vex",
+    org: "VEX 750B",
+    short: "VEX 750B",
+    role: "Captain & Lead Programmer",
+    start: "Sep 2020",
+    end: "Aug 2023",
+    active: false,
+    accent: "yellow",
+    bullets: [
+      "Designed a modular robot control framework with PID motion tuning, Odometry, and Pure Pursuit path tracking",
+      "Programmed a completely autonomous skills routine which got 1st place in the NJ State competition of 50+ teams, qualifying for VEX Worlds for the first time in 4 years",
+      "Developed a React Native scouting app with optimized heuristics to predict match performance from live telemetry data",
+    ],
+  },
+];
+
+/* ------------------------------------------------------------------ *
+ * PROJECTS  →  HBM STACK region (each project is a memory bank)
+ * ------------------------------------------------------------------ */
+
+export type ProjectStatus =
+  | "COMPLETE"
+  | "IN_PROGRESS"
+  | "RESEARCH"
+  | "DEPLOYED";
+
+export type Project = {
+  id: string;
+  name: string;
+  tagline: string;
+  tech: string[];
+  date: string;
+  accent: AccentName;
+  category: string;
+  bank: string;
+  capacity: string;
+  bullets: string[];
+  links: { github?: string; live?: string };
+  status: ProjectStatus;
+};
+
+export const PROJECTS: Project[] = [
+  {
+    id: "cuda-gpt",
+    name: "CUDA GPT",
+    tagline: "GPT-style Transformer built in raw C++/CUDA",
+    tech: ["CUDA", "C++", "Nsight Compute", "Transformers", "RTX 5080"],
+    date: "Apr 2026",
+    accent: "orange",
+    category: "COMPUTE",
+    bank: "BANK-0",
+    capacity: "96 GB",
+    bullets: [
+      "GPT-style Transformer inference and training engine from the ground up in C++/CUDA, bypassing high-level libraries (PyTorch/TensorFlow/Thrust)",
+      "Fused Multi-Head Attention & LayerNorm reducing global memory round-trips and maximizing arithmetic intensity",
+      "GEMM optimization via shared memory tiling, double buffering, vectorized float4 loads",
+      "Softmax & Cross-Entropy with intra-warp reductions for memory-efficient backprop",
+      "Profiled on NVIDIA Blackwell (RTX 5080) via Nsight Compute — resolved cache bottlenecks",
+    ],
+    links: { github: "#" },
+    status: "IN_PROGRESS",
+  },
+  {
+    id: "sqlengine",
+    name: "GPU-Accelerated SQL Query Engine",
+    tagline: "GPU-accelerated SQL query engine for large-scale data processing",
+    tech: ["CUDA", "C++", "SQL", "Nsight Compute", "RTX 5080"],
+    date: "Apr 2026",
+    accent: "orange",
+    category: "COMPUTE",
+    bank: "BANK-1",
+    capacity: "64 GB",
+    bullets: [
+      "GPU-accelerated SQL query engine for large-scale data processing",
+      "Profiled on NVIDIA Blackwell (RTX 5080) via Nsight Compute — resolved cache bottlenecks",
+    ],
+    links: {},
+    status: "IN_PROGRESS",
+  },
+  {
+    id: "kernelsearch",
+    name: "Kernel Configuration Search",
+    tagline: "Automated CUDA kernel performance exploration",
+    tech: ["CUDA", "C++", "Nsight Compute", "RTX 5080"],
+    date: "Mar 2026",
+    accent: "orange",
+    category: "COMPUTE",
+    bank: "BANK-8",
+    capacity: "64 GB",
+    bullets: [
+      "Designed a CUDA kernel performance exploration system that automates structured parameter sweeps across execution configurations",
+      "Supports block size, warp scheduling, memory tiling hierarchy, and grid decomposition strategies",
+    ],
+    links: {},
+    status: "IN_PROGRESS",
+  },
+  {
+    id: "xec",
+    name: "Xec",
+    tagline: "Developer CLI tool for using local LLMs to debug workflows",
+    tech: ["Go", "Cobra", "Ollama"],
+    date: "June 2026",
+    accent: "orange",
+    category: "LLM",
+    bank: "BANK-0",
+    capacity: "96 GB",
+    bullets: ["Developer CLI tool for using local LLMs to debug workflows"],
+    links: { github: "#" },
+    status: "COMPLETE",
+  },
+  {
+    id: "gemma",
+    name: "DebugERR",
+    tagline:
+      "Fine-tuned LLM for automatically detecting errors and providing actionable fixes",
+    tech: ["Python", "LangChain", "LoRA", "Gemma 4", "Testing"],
+    date: "Apr 2026",
+    accent: "pink",
+    category: "LLM",
+    bank: "BANK-2",
+    capacity: "48 GB",
+    bullets: [
+      "Fine-tuned Gemma 4 model with QLoRA and RLHF for error detection and code repair in software codebases",
+      "Developed a pipeline that maps stack traces and error messages to likely root causes and generates targeted code fixes using the fine-tuned model",
+    ],
+    links: {},
+    status: "IN_PROGRESS",
+  },
+  {
+    id: "melm",
+    name: "MeLM",
+    tagline: "Fine-tuned LLM replicating personal style",
+    tech: ["Python", "LangChain", "LoRA", "Llama 3.1 8B", "RTX A4500"],
+    date: "Jan 2025",
+    accent: "pink",
+    category: "LLM",
+    bank: "BANK-3",
+    capacity: "48 GB",
+    bullets: [
+      "Reverse-engineered iMessage SQLite schema with SQL-based data extraction pipelines for entity data",
+      "Fine-tuned Llama 3.1 8B with LoRA on RTX A4500 to replicate personal linguistic style",
+    ],
+    links: { github: "#" },
+    status: "RESEARCH",
+  },
+  {
+    id: "snn",
+    name: "SNN Quadruped Locomotion",
+    tagline: "Diffusion-generated quadruped locomotion with SNN temporal extractors",
+    tech: ["Python", "Gymnasium", "Torch", "Mujoco", "PPO", "SNN"],
+    date: "Nov 2025",
+    accent: "orange",
+    category: "ROBOTICS",
+    bank: "BANK-5",
+    capacity: "32 GB",
+    bullets: [
+      "Designed a hybrid locomotion system with adaptive spiking neural networks (ALIF) as temporal extractors",
+      "Trained diffusion models on path trajectories in Mujoco quadruped environments",
+      "Combined temporal extractors with PPO to generate efficient locomotion policies",
+    ],
+    links: { github: "#" },
+    status: "RESEARCH",
+  },
+  {
+    id: "vex",
+    name: "VEX 750B",
+    tagline: "Competition robot with autonomous path tracking",
+    tech: ["C++", "PROS", "PID", "React Native"],
+    date: "Apr 2023",
+    accent: "cyan",
+    category: "ROBOTICS",
+    bank: "BANK-4",
+    capacity: "32 GB",
+    bullets: [
+      "Modular robot control framework with PID motion tuning, Odometry, and Pure Pursuit path tracking",
+      "React Native scouting app with optimized heuristics to predict match performance from live telemetry data",
+    ],
+    links: { github: "#" },
+    status: "COMPLETE",
+  },
+  {
+    id: "reflev",
+    name: "Reflevapp.com",
+    tagline: "AI journaling with mood intelligence",
+    tech: ["Next.js", "TypeScript", "PostgreSQL", "Llama 3.2", "Zustand"],
+    date: "Dec 2025",
+    accent: "purple",
+    category: "FULLSTACK",
+    bank: "BANK-6",
+    capacity: "64 GB",
+    bullets: [
+      "AI-driven journaling platform with automatic mood classification and semantic tag extraction using Llama 3.2",
+      "LLM companion with context-aware responses via RAG and semantic embedding search pipelines",
+      "Query restructuring pipeline transforming free-form messages into structured semantic outputs for reliable intent extraction",
+      "Personalized adaptive room space with mood-based lighting and customizable badge accessories",
+    ],
+    links: { live: "https://reflevapp.com" },
+    status: "DEPLOYED",
+  },
+  {
+    id: "kanzure",
+    name: "Kanzure.com",
+    tagline: "Modern productivity suite for integrated task management",
+    tech: [
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Tailwind CSS",
+      "Supabase",
+      "Vercel",
+      "Google OAuth",
+    ],
+    date: "Oct 2025",
+    accent: "purple",
+    category: "FULLSTACK",
+    bank: "BANK-7",
+    capacity: "64 GB",
+    bullets: [
+      "Jira-inspired productivity platform featuring time blocking, task management, and Kanban workflows",
+      "Implemented custom OAuth2 authentication, user analytics, and calendar integrations with Google API",
+      "Designed custom session tracking and role-based access control (RLS) to enforce data isolation",
+    ],
+    links: { live: "https://kanzure.com" },
+    status: "DEPLOYED",
+  },
+  {
+    id: "mentalth",
+    name: "Mentalth",
+    tagline: "AI-powered Discord moderation bot for mental health",
+    tech: [
+      "Node.js",
+      "Python",
+      "Keras",
+      "TensorFlow.js",
+      "Word2Vec",
+      "LSTM",
+      "NLP",
+      "Discord.js",
+    ],
+    date: "Feb 2021",
+    accent: "pink",
+    category: "NLP",
+    bank: "BANK-9",
+    capacity: "48 GB",
+    bullets: [
+      "Built Mentalth, an AI-powered Discord bot for real-time detection of cyberbullying and mental health risk signals across user conversations",
+      "Developed a dual-model architecture combining a TensorFlow toxicity classifier (Node.js) and a custom NLP pipeline (Python + Keras) for depression and suicide risk detection",
+      "Trained a hybrid NLP model (Word2Vec embeddings + CNN + LSTM) on combined Twitter and sentiment datasets to classify depressive language patterns",
+      "Implemented end-to-end data pipeline including data collection, preprocessing (stemming, tokenization), embedding generation, and model serialization for production use",
+    ],
+    links: { github: "https://github.com/SatvikVejendla/Mentalth" },
+    status: "COMPLETE",
+  },
+  {
+    id: "neatjs",
+    name: "Neat.js",
+    tagline: "NeuroEvolution of Augmenting Topologies from scratch in JavaScript",
+    tech: ["JavaScript", "Node.js"],
+    date: "Mar 2021",
+    accent: "cyan",
+    category: "AI",
+    bank: "BANK-10",
+    capacity: "48 GB",
+    bullets: [
+      "Implemented NeuroEvolution of Augmenting Topologies (NEAT) from scratch in JavaScript, creating a flexible and extensible framework for evolving artificial neural networks",
+      "Built genetic algorithm components including mutation, crossover, and speciation to evolve neural network architectures over generations",
+      "Designed dynamic network topology evolution, enabling models to grow in complexity through node and connection mutations",
+      "Packaged and published as an npm module for reusable experimentation with evolutionary AI methods",
+    ],
+    links: { github: "https://github.com/SatvikVejendla/neat-js" },
+    status: "COMPLETE",
+  },
+];
+
+/* ------------------------------------------------------------------ *
+ * SKILLS  →  SM CLUSTER region
+ * ------------------------------------------------------------------ */
+
+export type SkillCluster = {
+  id: string;
+  label: string;
+  sublabel: string;
+  accent: AccentName;
+  skills: string[];
+};
+
+export const SKILL_CLUSTERS: SkillCluster[] = [
+  {
+    id: "languages",
+    label: "LANGUAGES",
+    sublabel: "SM CLUSTER A",
+    accent: "cyan",
+    skills: [
+      "JavaScript",
+      "TypeScript",
+      "Python",
+      "Java",
+      "C",
+      "C++",
+      "SQL",
+      "R",
+      "CUDA",
+      "Bash",
+      "HTML",
+      "CSS",
+    ],
+  },
+  {
+    id: "frameworks",
+    label: "FRAMEWORKS",
+    sublabel: "SM CLUSTER B",
+    accent: "purple",
+    skills: [
+      "React",
+      "Next.js",
+      "Node.js",
+      "Flask",
+      "FastAPI",
+      "Express",
+      "PySpark",
+      "TensorFlow",
+    ],
+  },
+  {
+    id: "ai-ml",
+    label: "AI / ML",
+    sublabel: "TENSOR CORE",
+    accent: "pink",
+    skills: [
+      "LLMs",
+      "RAG",
+      "LoRA Fine-tuning",
+      "LangChain",
+      "HuggingFace",
+      "Transformers",
+      "Reinforcement Learning",
+    ],
+  },
+  {
+    id: "libraries",
+    label: "LIBRARIES",
+    sublabel: "SM CLUSTER C",
+    accent: "orange",
+    skills: [
+      "Pandas",
+      "NumPy",
+      "Matplotlib",
+      "OpenCV",
+      "scikit-learn",
+      "Puppeteer",
+      "Selenium",
+      "jQuery",
+    ],
+  },
+  {
+    id: "cloud",
+    label: "CLOUD & DB",
+    sublabel: "MEMORY CTRL",
+    accent: "green",
+    skills: [
+      "AWS",
+      "Azure",
+      "Google Cloud",
+      "MongoDB",
+      "PostgreSQL",
+      "Redis",
+      "Docker",
+      "Kubernetes",
+    ],
+  },
+  {
+    id: "devtools",
+    label: "DEV TOOLS",
+    sublabel: "COMMAND PROC",
+    accent: "yellow",
+    skills: [
+      "Git",
+      "Graphite",
+      "CI/CD",
+      "Jenkins",
+      "VS Code",
+      "Jira",
+      "Agile/Scrum",
+      "Nsight Compute",
+    ],
+  },
+];
+
+/* ------------------------------------------------------------------ *
+ * PERSONAL  →  REGISTER FILE region (small, fast, always resident)
+ * ------------------------------------------------------------------ */
+
+export const PERSONAL_BLURB = [
+  "Beyond engineering, I'm an avid gamer who enjoys 100%-ing difficult games. I'm a big fan of the Resident Evil franchise and enjoy games like Hollow Knight: Silksong, Cuphead, and Ghost of Tsushima.",
+  "I also love watching movies, with the Dune and Spider-Verse franchises being two of my favorites, and am always down to see the latest releases.",
+];
+
+export const FAVORITES = [
+  { reg: "R0", label: "MOVIE", value: "Dune: Part Two", accent: "orange" },
+  { reg: "R1", label: "GAME", value: "Hollow Knight: Silksong", accent: "cyan" },
+  { reg: "R2", label: "ARTIST", value: "Kid Cudi", accent: "purple" },
+  { reg: "R3", label: "SHOW", value: "Arcane", accent: "pink" },
+] as const;
+
+/* ------------------------------------------------------------------ *
+ * CONTACT  →  PCIe / HOST INTERFACE region
+ * ------------------------------------------------------------------ */
+
+export type ContactLink = {
+  label: string;
+  value: string;
+  href: string;
+  accent: AccentName;
+  description: string;
+  copyable: boolean;
+  lane: string;
+};
+
+export const CONTACT: ContactLink[] = [
+  {
+    label: "EMAIL",
+    value: "satvej1@gmail.com",
+    href: "mailto:satvej1@gmail.com",
+    accent: "cyan",
+    description: "Primary channel",
+    copyable: true,
+    lane: "LANE 0",
+  },
+  {
+    label: "PHONE",
+    value: "(609) 578-8198",
+    href: "tel:6095788198",
+    accent: "green",
+    description: "Direct line",
+    copyable: true,
+    lane: "LANE 1",
+  },
+  {
+    label: "LINKEDIN",
+    value: "linkedin.com/in/satvikvejendla",
+    href: "https://linkedin.com/in/satvikvejendla",
+    accent: "purple",
+    description: "Professional network",
+    copyable: false,
+    lane: "LANE 2",
+  },
+  {
+    label: "GITHUB",
+    value: "github.com/satvikvejendla",
+    href: "https://github.com/satvikvejendla",
+    accent: "orange",
+    description: "Open source",
+    copyable: false,
+    lane: "LANE 3",
+  },
+];

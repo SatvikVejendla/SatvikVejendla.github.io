@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #04060b;
+  --color-substrate: #080c14;
+  --color-silicon: #0d1421;
+  --color-trace: #16233a;
+
+  --color-cyan: #22d3ee;
+  --color-purple: #a855f7;
+  --color-pink: #f472b6;
+  --color-orange: #f97316;
+  --color-green: #4ade80;
+  --color-yellow: #facc15;
+
+  --color-ink: #e8f1f8;
+  --color-dim: #8ea3b8;
+  --color-faint: #4a5b70;
+
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, "SF Mono", monospace;
+
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  /* Set at runtime to the active region's accent so all chrome follows it. */
+  --accent: #22d3ee;
+  color-scheme: dark;
+}
+
+/* The page scrolls: scroll position *is* the camera path. */
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hide the native scrollbar — the HUD draws the progress indicator. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 45%, transparent);
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------ *
+ * HUD chrome primitives
+ * ------------------------------------------------------------------ */
+
+@utility hud-label {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+@utility hud-panel {
+  background: linear-gradient(
+    150deg,
+    color-mix(in oklab, var(--color-substrate) 90%, transparent),
+    color-mix(in oklab, var(--color-void) 94%, transparent)
+  );
+  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--accent) 20%, transparent);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.55),
+    0 28px 80px -24px rgb(0 0 0 / 0.9),
+    inset 0 1px 0 color-mix(in oklab, var(--accent) 10%, transparent);
+}
+
+/* Corner brackets, drawn with gradients so they scale with the box. */
+@utility bracket {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    opacity: 0.5;
+    background:
+      linear-gradient(var(--accent), var(--accent)) 0 0 / 1px 13px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 0 0 / 13px 1px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 100% 0 / 1px 13px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 100% 0 / 13px 1px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 0 100% / 1px 13px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 0 100% / 13px 1px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 100% 100% / 1px 13px
+        no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 100% 100% / 13px 1px
+        no-repeat;
+  }
+}
+
+/* Fine scanline wash. */
+@utility scanlines {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.02) 0px,
+      rgb(255 255 255 / 0.02) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--accent) 40%, transparent)
+    transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ *
+ * Animations
+ * ------------------------------------------------------------------ */
+
+@keyframes sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(210%);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.12;
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.anim-sweep {
+  animation: sweep 2.8s var(--ease-fluid) infinite;
+}
+.anim-blink {
+  animation: blink 1.15s steps(2, end) infinite;
+}
+.anim-drift {
+  animation: drift 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-sweep,
+  .anim-blink,
+  .anim-drift {
+    animation: none !important;
+  }
+}
+
+/* Screen-reader-only static mirror of the content, for a11y + crawlers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

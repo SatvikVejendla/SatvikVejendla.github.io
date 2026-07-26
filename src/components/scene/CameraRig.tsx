@@ -1,0 +1,125 @@
+"use client";
+
+import { useFrame, useThree } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
+import { damp, lerp, smoothstep } from "@/lib/anim";
+import { LAST_STOP, STOPS, scroll } from "@/lib/journey";
+import { REGIONS } from "@/lib/regions";
+
+/**
+ * One continuous flight, driven by page scroll.
+ *
+ * Scroll position indexes into the stop list; the camera interpolates between
+ * the two straddling poses and bows upward in the middle of long hops, so a
+ * jump across the die arcs over it instead of ploughing through. A light damp
+ * on top keeps trackpad jitter out of the image without feeling detached.
+ */
+export function CameraRig({
+  focusRef,
+  reducedMotion,
+}: {
+  /** Written each frame so the substrate shader knows where attention is. */
+  focusRef: React.RefObject<THREE.Vector3>;
+  reducedMotion: boolean;
+}) {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const size = useThree((s) => s.size);
+
+  const pos = useRef(new THREE.Vector3(0.5, 26, 52));
+  const look = useRef(new THREE.Vector3(0, 0, -1.5));
+  const frame = useRef({ x: 0, y: -0.24 });
+
+  const scratch = useRef({
+    a: new THREE.Vector3(),
+    b: new THREE.Vector3(),
+  });
+
+  /* eslint-disable react-hooks/immutability */
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const tmp = scratch.current;
+
+    /* ---- resolve the pose for the current scroll position ---------- */
+    const p = Math.min(Math.max(scroll.progress, 0), LAST_STOP);
+    const i0 = Math.floor(p);
+    const i1 = Math.min(LAST_STOP, i0 + 1);
+    const f = smoothstep(p - i0);
+
+    const sa = STOPS[i0];
+    const sb = STOPS[i1];
+    const ra = REGIONS[sa.region];
+    const rb = REGIONS[sb.region];
+    const pa = ra.pose(sa.focus);
+    const pb = rb.pose(sb.focus);
+
+    tmp.a.set(pa.pos[0], pa.pos[1], pa.pos[2]);
+    tmp.b.set(pb.pos[0], pb.pos[1], pb.pos[2]);
+
+    // Bow the path so long hops travel over the die, not through it.
+    const arc = Math.min(tmp.a.distanceTo(tmp.b) * 0.2, 6.5) * Math.sin(Math.PI * f);
+
+    const wantX = lerp(tmp.a.x, tmp.b.x, f);
+    const wantY = lerp(tmp.a.y, tmp.b.y, f) + arc;
+    const wantZ = lerp(tmp.a.z, tmp.b.z, f);
+
+    const lx = lerp(pa.target[0], pb.target[0], f);
+    const ly = lerp(pa.target[1], pb.target[1], f);
+    const lz = lerp(pa.target[2], pb.target[2], f);
+
+    // Light damping: enough to absorb scroll jitter, not enough to feel laggy.
+    pos.current.set(
+      damp(pos.current.x, wantX, 9, dt),
+      damp(pos.current.y, wantY, 9, dt),
+      damp(pos.current.z, wantZ, 9, dt),
+    );
+    look.current.set(
+      damp(look.current.x, lx, 11, dt),
+      damp(look.current.y, ly, 11, dt),
+      damp(look.current.z, lz, 11, dt),
+    );
+
+    focusRef.current.copy(look.current);
+
+    /* ---- a slow breath so the rig is never perfectly still --------- */
+    let ox = 0;
+    let oy = 0;
+    let oz = 0;
+    if (!reducedMotion) {
+      const t = clock.elapsedTime;
+      ox = Math.sin(t * 0.11) * 0.45;
+      oy = Math.sin(t * 0.087) * 0.18;
+      oz = Math.cos(t * 0.073) * 0.4;
+    }
+
+    camera.position.set(
+      pos.current.x + ox,
+      pos.current.y + oy,
+      pos.current.z + oz,
+    );
+    camera.lookAt(look.current);
+
+    /* ---- framing: leave room for whatever layout is on screen ------ */
+    const wide = size.width / size.height > 1.05;
+    camera.fov = lerp(pa.fov, pb.fov, f) + (wide ? 0 : 7);
+
+    // On narrow screens every layout becomes a bottom sheet, so the subject
+    // always lifts rather than shifting sideways.
+    const fx = wide ? lerp(ra.frame.x, rb.frame.x, f) : 0;
+    const fy = wide ? lerp(ra.frame.y, rb.frame.y, f) : 0.2;
+    frame.current.x = damp(frame.current.x, fx, 8, dt);
+    frame.current.y = damp(frame.current.y, fy, 8, dt);
+
+    camera.setViewOffset(
+      size.width,
+      size.height,
+      frame.current.x * size.width,
+      frame.current.y * size.height,
+      size.width,
+      size.height,
+    );
+  });
+  /* eslint-enable react-hooks/immutability */
+
+  return null;
+}
