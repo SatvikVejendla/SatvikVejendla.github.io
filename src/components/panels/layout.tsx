@@ -53,25 +53,48 @@ export function Settle({
   );
 }
 
-/** The small block identifier every section wears. */
+/**
+ * The block identifier every section wears.
+ *
+ * `lg` is for sections where the tag *is* the heading rather than a label
+ * above one — it has to carry the weight of a title on its own.
+ */
+const TAG_BASE = "font-mono uppercase leading-none";
+const TAG_SIZE = {
+  sm: "text-[0.5625rem] tracking-[0.24em]",
+  lg: "text-[0.78rem] tracking-[0.18em] sm:text-[0.9rem]",
+} as const;
+
 export function Tag({
   region,
   align = "left",
+  note,
+  size = "sm",
 }: {
   region: RegionId;
   align?: "left" | "center";
+  /** Trailing qualifier, e.g. which part of the block is on screen. */
+  note?: string;
+  size?: keyof typeof TAG_SIZE;
 }) {
   const r = REGIONS[region];
+  const cls = `${TAG_BASE} ${TAG_SIZE[size]}`;
   return (
     <div
-      className={`flex items-center gap-2 ${
-        align === "center" ? "justify-center" : ""
-      }`}
+      className={`flex flex-wrap items-center ${
+        size === "lg" ? "gap-x-3 gap-y-1.5" : "gap-2"
+      } ${align === "center" ? "justify-center" : ""}`}
     >
-      <span className="hud-label tabular" style={{ color: r.color }}>
+      <span className={`${cls} tabular`} style={{ color: r.color }}>
         {r.code}
       </span>
-      <span className="hud-label text-faint">{r.block}</span>
+      <span className={`${cls} text-faint`}>{r.block}</span>
+      {note && (
+        <>
+          <span className={`${cls} text-faint/60`}>·</span>
+          <span className={`${cls} text-dim`}>{note}</span>
+        </>
+      )}
     </div>
   );
 }

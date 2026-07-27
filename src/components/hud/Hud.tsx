@@ -2,8 +2,7 @@
 
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { IDENTITY } from "@/lib/data";
-import { LAST_STOP, rangeOf } from "@/lib/journey";
+import { rangeOf } from "@/lib/journey";
 import { REGIONS, REGION_ORDER } from "@/lib/regions";
 import { useApp } from "@/lib/store";
 import { goToRegion } from "../useJourney";
@@ -71,10 +70,6 @@ function Track() {
 }
 
 function TopBar() {
-  const region = useApp((s) => s.region);
-  const index = useApp((s) => s.index);
-  const r = REGIONS[region];
-
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-end gap-2 border-b border-white/8 bg-gradient-to-b from-void/92 to-transparent px-4 pb-2.5 pt-3 sm:px-0">
       <Track />

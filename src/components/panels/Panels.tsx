@@ -70,81 +70,39 @@ function HostSection() {
  * ================================================================== */
 
 function CacheSection() {
+  // The masters is in flight, so it sits up top with the running counters;
+  // the completed undergrad record — coursework and all — goes below.
+  const [masters, undergrad] = EDUCATION;
+
   return (
     <Section region="cache">
-      <Scrim from="top" height="46%" />
+      <Scrim from="top" height="50%" />
       <Scrim from="bottom" height="56%" />
 
-      <div className="relative flex h-full flex-col justify-between px-6 pb-14 pt-20 lg:px-10">
-        <Settle className="mx-auto max-w-2xl text-center">
-          <Tag region="cache" align="center" />
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink lg:text-4xl">
-            Education
-          </h2>
-          <p className="hud-label mt-3 text-faint">RESIDENT SET · PINNED IN L2</p>
-        </Settle>
+      <div className="relative flex h-full flex-col justify-between px-6 pb-14 pt-[4.6rem] lg:px-10">
+        <Settle className="mx-auto w-full max-w-5xl">
+          <Tag region="cache" align="center" note="RESIDENT SET" size="lg" />
 
-        <Settle className="thin-scroll mx-auto max-h-[46svh] w-full max-w-6xl overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible">
-          {/* coursework reads as a row of cache lines */}
-          <div className="mb-2.5 flex items-center gap-3">
-            <span className="hud-label shrink-0 text-faint">
-              CACHE LINES — COURSEWORK
-            </span>
-            <span className="h-px flex-1 bg-white/8" />
-          </div>
-          <div className="mb-5 flex flex-wrap justify-center gap-1.5">
-            {COURSEWORK.map((c) => (
-              <span
-                key={c.name}
-                className="border px-2.5 py-1 text-[11px] text-dim"
-                style={{
-                  borderColor: c.grad ? `${ACCENT.purple}44` : "#ffffff14",
-                  background: c.grad ? `${ACCENT.purple}0f` : "transparent",
-                }}
-              >
-                {c.name}
-                {c.grad && (
-                  <span
-                    className="hud-label ml-2"
-                    style={{ color: ACCENT.purple }}
-                  >
-                    GRAD
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
+          <div className="mt-4 grid gap-3 md:grid-cols-5">
+            <Card accent={ACCENT.cyan} className="p-4 md:col-span-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="hud-label text-cyan">{masters.short}</span>
+                <span className="hud-label shrink-0 text-faint">
+                  {masters.span}
+                </span>
+              </div>
+              <div className="mt-2 font-display text-[17px] font-medium leading-tight text-ink">
+                {masters.degree}
+              </div>
+              <div className="mt-1 text-[11px] text-faint">
+                {masters.school}
+              </div>
+            </Card>
 
-          <div className="mb-2.5 flex items-center gap-3">
-            <span className="hud-label shrink-0 text-faint">
-              RESIDENT — DEGREES &amp; COUNTERS
-            </span>
-            <span className="h-px flex-1 bg-white/8" />
-          </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            {EDUCATION.map((e) => (
-              <Card key={e.school} accent={ACCENT.cyan} className="p-4">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="hud-label text-cyan">{e.short}</span>
-                  <span className="hud-label shrink-0 text-faint">{e.span}</span>
-                </div>
-                <div className="mt-2 font-display text-[15px] font-medium text-ink">
-                  {e.degree}
-                </div>
-                <div className="mt-0.5 text-[11px] text-faint">{e.school}</div>
-                {e.honors.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {e.honors.map((h) => (
-                      <Chip key={h} color={ACCENT.green}>
-                        {h}
-                      </Chip>
-                    ))}
-                  </div>
-                )}
-              </Card>
-            ))}
-
-            <Card accent={ACCENT.cyan} className="grid grid-cols-2 gap-px bg-white/8">
+            <Card
+              accent={ACCENT.cyan}
+              className="grid grid-cols-2 gap-px bg-white/8 md:col-span-3 md:grid-cols-4"
+            >
               {STATS.map((s) => (
                 <div key={s.label} className="bg-void/90 px-3 py-3">
                   <div className="font-display text-lg font-semibold tabular text-ink">
@@ -156,6 +114,63 @@ function CacheSection() {
               ))}
             </Card>
           </div>
+        </Settle>
+
+        <Settle className="thin-scroll mx-auto max-h-[46svh] w-full max-w-5xl overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible">
+          <Card accent={ACCENT.cyan} className="p-4 lg:p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="hud-label text-cyan">{undergrad.short}</span>
+                <span className="font-display text-[17px] font-medium text-ink">
+                  {undergrad.degree}
+                </span>
+                <span className="text-[11px] text-faint">
+                  {undergrad.school}
+                </span>
+              </div>
+              <span className="hud-label shrink-0 text-faint">
+                {undergrad.span}
+              </span>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {undergrad.honors.map((h) => (
+                <Chip key={h} color={ACCENT.green}>
+                  {h}
+                </Chip>
+              ))}
+            </div>
+
+            {/* coursework reads as the cache lines this degree left resident */}
+            <div className="mb-2.5 mt-4 flex items-center gap-3">
+              <span className="hud-label shrink-0 text-faint">
+                CACHE LINES — COURSEWORK
+              </span>
+              <span className="h-px flex-1 bg-white/8" />
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {COURSEWORK.map((c) => (
+                <span
+                  key={c.name}
+                  className="border px-2.5 py-1 text-[11px] text-dim"
+                  style={{
+                    borderColor: c.grad ? `${ACCENT.purple}44` : "#ffffff14",
+                    background: c.grad ? `${ACCENT.purple}0f` : "transparent",
+                  }}
+                >
+                  {c.name}
+                  {c.grad && (
+                    <span
+                      className="hud-label ml-2"
+                      style={{ color: ACCENT.purple }}
+                    >
+                      GRAD
+                    </span>
+                  )}
+                </span>
+              ))}
+            </div>
+          </Card>
         </Settle>
       </div>
     </Section>
