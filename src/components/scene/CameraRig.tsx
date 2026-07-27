@@ -14,14 +14,14 @@ import { REGIONS } from "@/lib/regions";
  * the two straddling poses and bows upward in the middle of long hops, so a
  * jump across the die arcs over it instead of ploughing through. A light damp
  * on top keeps trackpad jitter out of the image without feeling detached.
+ *
+ * Nothing here animates on a timer. Stop scrolling and the frame stops dead.
  */
 export function CameraRig({
   focusRef,
-  reducedMotion,
 }: {
   /** Written each frame so the substrate shader knows where attention is. */
   focusRef: React.RefObject<THREE.Vector3>;
-  reducedMotion: boolean;
 }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
@@ -36,7 +36,7 @@ export function CameraRig({
   });
 
   /* eslint-disable react-hooks/immutability */
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const tmp = scratch.current;
 
@@ -81,22 +81,9 @@ export function CameraRig({
 
     focusRef.current.copy(look.current);
 
-    /* ---- a slow breath so the rig is never perfectly still --------- */
-    let ox = 0;
-    let oy = 0;
-    let oz = 0;
-    if (!reducedMotion) {
-      const t = clock.elapsedTime;
-      ox = Math.sin(t * 0.11) * 0.45;
-      oy = Math.sin(t * 0.087) * 0.18;
-      oz = Math.cos(t * 0.073) * 0.4;
-    }
-
-    camera.position.set(
-      pos.current.x + ox,
-      pos.current.y + oy,
-      pos.current.z + oz,
-    );
+    // The camera only ever moves because the page scrolled. When the scroll
+    // stops, the image is completely still.
+    camera.position.copy(pos.current);
     camera.lookAt(look.current);
 
     /* ---- framing: leave room for whatever layout is on screen ------ */

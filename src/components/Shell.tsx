@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { LAST_STOP, STOP_HEIGHT } from "@/lib/journey";
 import { REGIONS } from "@/lib/regions";
 import { useApp } from "@/lib/store";
@@ -13,24 +13,7 @@ import { useJourney } from "./useJourney";
 
 const Scene = dynamic(() => import("./scene/Scene"), { ssr: false });
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
-function subscribeMotion(cb: () => void) {
-  const mq = window.matchMedia(REDUCED_MOTION);
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
-}
-
-function useReducedMotion() {
-  return useSyncExternalStore(
-    subscribeMotion,
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  );
-}
-
 export function Shell() {
-  const reducedMotion = useReducedMotion();
   const region = useApp((s) => s.region);
   const booted = useApp((s) => s.booted);
 
@@ -56,7 +39,7 @@ export function Shell() {
       {/* The canvas sits above the spacer in the stacking order so clicks on
           the die actually reach it; the spacer only exists to create height. */}
       <div className="fixed inset-0 z-0 bg-void">
-        <Scene reducedMotion={reducedMotion} />
+        <Scene />
       </div>
 
       <div

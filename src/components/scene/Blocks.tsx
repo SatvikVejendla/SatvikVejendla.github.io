@@ -19,6 +19,7 @@ import {
   PCIE,
   REG,
   MEM_CELL,
+  GUTTER,
   SM_CELL,
   laneZ,
   memPos,
@@ -61,11 +62,16 @@ function useBlockHandlers(region: Parameters<typeof goToRegion>[0], focus = 0) {
  * and clicking a plate opens the full record.
  * ================================================================== */
 
-const PLATE_W = MEM_CELL.w - 0.7;
-const PLATE_D = MEM_CELL.d - 0.7;
-/** Label block: 4.2 world units wide, rendered at 100px per unit for crispness. */
-const LABEL_DISTANCE_FACTOR = 4;
+const PLATE_W = MEM_CELL.w - GUTTER;
+const PLATE_D = MEM_CELL.d - GUTTER;
+/**
+ * drei maps one world unit to 400/distanceFactor pixels. The 420px label is
+ * sized to 2.35 world units so it sits inside a plate of PLATE_W with margin,
+ * and renders at ~180px per unit, which keeps the type crisp up close.
+ */
+const LABEL_UNITS = PLATE_W - 0.4;
 const LABEL_PX = 420;
+const LABEL_DISTANCE_FACTOR = (400 * LABEL_UNITS) / LABEL_PX;
 
 function MemoryPlate({
   index,
@@ -89,7 +95,7 @@ function MemoryPlate({
   const cursor = useCursor();
 
   useFrame((_, dt) => {
-    const lift = active ? 0.34 : 0;
+    const lift = active ? 0.26 : 0;
     const hot = active || hovered.current;
     if (group.current) {
       group.current.position.y = damp(group.current.position.y, lift, 6, dt);
@@ -131,8 +137,8 @@ function MemoryPlate({
       }}
     >
       {/* substrate pad */}
-      <mesh position-y={0.06}>
-        <boxGeometry args={[PLATE_W + 0.42, 0.12, PLATE_D + 0.42]} />
+      <mesh position-y={0.05}>
+        <boxGeometry args={[PLATE_W + 0.22, 0.1, PLATE_D + 0.22]} />
         <meshStandardMaterial color="#0a1018" metalness={0.8} roughness={0.5} />
         <Edges
           threshold={15}
@@ -144,8 +150,8 @@ function MemoryPlate({
       </mesh>
 
       {/* the die itself — the rectangle the label sits on */}
-      <mesh position-y={0.32}>
-        <boxGeometry args={[PLATE_W, 0.4, PLATE_D]} />
+      <mesh position-y={0.26}>
+        <boxGeometry args={[PLATE_W, 0.32, PLATE_D]} />
         <meshStandardMaterial
           ref={bodyMat}
           {...PACKAGE}
@@ -162,8 +168,8 @@ function MemoryPlate({
       </mesh>
 
       {/* faint accent wash across the top face */}
-      <mesh position-y={0.525} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[PLATE_W - 0.12, PLATE_D - 0.12]} />
+      <mesh position-y={0.425} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[PLATE_W - 0.1, PLATE_D - 0.1]} />
         <meshBasicMaterial
           ref={faceMat}
           color={accent}
@@ -181,7 +187,7 @@ function MemoryPlate({
         <Html
           transform
           rotation-x={-Math.PI / 2}
-          position={[0, 0.54, 0]}
+          position={[0, 0.44, 0]}
           distanceFactor={LABEL_DISTANCE_FACTOR}
           pointerEvents="auto"
           zIndexRange={[10, 0]}
@@ -336,7 +342,7 @@ function KernelLane({ index, focused }: { index: number; focused: boolean }) {
     <group position={[0, 0, laneZ(index)]} {...handlers}>
       {/* the issue rail */}
       <mesh position={[LANE_MID, 0.1, 0]}>
-        <boxGeometry args={[LANE_LEN, 0.2, 1.32]} />
+        <boxGeometry args={[LANE_LEN, 0.18, 1.02]} />
         <meshStandardMaterial
           ref={railMat}
           {...PACKAGE}
@@ -354,8 +360,8 @@ function KernelLane({ index, focused }: { index: number; focused: boolean }) {
 
       {/* guide walls turn the lane into a channel with real silhouette */}
       {[-1, 1].map((s, k) => (
-        <mesh key={s} position={[LANE_MID, 0.31, s * 0.62]}>
-          <boxGeometry args={[LANE_LEN, 0.42, 0.1]} />
+        <mesh key={s} position={[LANE_MID, 0.28, s * 0.47]}>
+          <boxGeometry args={[LANE_LEN, 0.36, 0.08]} />
           <meshStandardMaterial
             ref={(n) => {
               wallMats.current[k] = n;
@@ -370,8 +376,8 @@ function KernelLane({ index, focused }: { index: number; focused: boolean }) {
       ))}
 
       {/* dispatch tower at the head of the lane */}
-      <mesh position={[LANE_X0 - 0.9, 0.75, 0]}>
-        <boxGeometry args={[1.05, 1.5, 1.2]} />
+      <mesh position={[LANE_X0 - 0.9, 0.62, 0]}>
+        <boxGeometry args={[0.95, 1.24, 1.0]} />
         <meshStandardMaterial
           {...PACKAGE}
           emissive={accent}
@@ -390,8 +396,8 @@ function KernelLane({ index, focused }: { index: number; focused: boolean }) {
       {Array.from({ length: slots }).map((_, i) => {
         const x = LANE_X0 + ((i + 0.7) / slots) * LANE_LEN;
         return (
-          <mesh key={i} position={[x, 0.58, 0]}>
-            <boxGeometry args={[0.8, 0.76, 0.88]} />
+          <mesh key={i} position={[x, 0.48, 0]}>
+            <boxGeometry args={[0.66, 0.62, 0.68]} />
             <meshStandardMaterial
               ref={(n) => {
                 slotMats.current[i] = n;
@@ -457,9 +463,9 @@ function SMCluster({ index, focused }: { index: number; focused: boolean }) {
     for (let i = 0; i < CORES_PER_CLUSTER; i++) {
       const cx = i % 4;
       const cz = Math.floor(i / 4);
-      const h = 0.3 + hash(i * 9.1 + index * 31) * 1.35;
-      d.position.set((cx - 1.5) * 0.74, 0.12 + h / 2, (cz - 1.5) * 0.74);
-      d.scale.set(0.5, h, 0.5);
+      const h = 0.26 + hash(i * 9.1 + index * 31) * 1.15;
+      d.position.set((cx - 1.5) * 0.6, 0.1 + h / 2, (cz - 1.5) * 0.6);
+      d.scale.set(0.42, h, 0.42);
       d.updateMatrix();
       mesh.setMatrixAt(i, d.matrix);
     }
@@ -494,7 +500,7 @@ function SMCluster({ index, focused }: { index: number; focused: boolean }) {
   return (
     <group position={[p.x, 0, p.z]} {...handlers}>
       <mesh position-y={0.06}>
-        <boxGeometry args={[SM_CELL.w - 0.42, 0.12, SM_CELL.d - 0.42]} />
+        <boxGeometry args={[SM_CELL.w - GUTTER, 0.1, SM_CELL.d - GUTTER]} />
         <meshStandardMaterial
           ref={plateMat}
           {...PACKAGE}
@@ -520,8 +526,8 @@ function SMCluster({ index, focused }: { index: number; focused: boolean }) {
       </instancedMesh>
 
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[0, 0.28, s * (SM_CELL.d / 2 - 0.32)]}>
-          <boxGeometry args={[SM_CELL.w - 0.42, 0.34, 0.16]} />
+        <mesh key={s} position={[0, 0.24, s * (SM_CELL.d - GUTTER) / 2]}>
+          <boxGeometry args={[SM_CELL.w - GUTTER, 0.28, 0.12]} />
           <meshStandardMaterial
             color="#0a121c"
             metalness={0.8}
@@ -556,8 +562,8 @@ export function SMArray() {
  * A static resident set: each line holds a fixed level.
  * ================================================================== */
 
-const CACHE_COLS = 10;
-const CACHE_ROWS = 12;
+const CACHE_COLS = 26;
+const CACHE_ROWS = 4;
 const CACHE_N = CACHE_COLS * CACHE_ROWS;
 
 export function L2Cache() {
@@ -573,17 +579,17 @@ export function L2Cache() {
     const mesh = lines.current;
     if (!mesh) return;
     const dummy = new THREE.Object3D();
-    const cw = (L2.w - 1.1) / CACHE_COLS;
-    const cd = (L2.d - 1.1) / CACHE_ROWS;
+    const cw = (L2.w - 0.9) / CACHE_COLS;
+    const cd = (L2.d - 0.9) / CACHE_ROWS;
     for (let i = 0; i < CACHE_N; i++) {
       const c = i % CACHE_COLS;
       const r = Math.floor(i / CACHE_COLS);
       dummy.position.set(
         (c - (CACHE_COLS - 1) / 2) * cw,
-        0.58,
+        0.5,
         (r - (CACHE_ROWS - 1) / 2) * cd,
       );
-      dummy.scale.set(cw * 0.72, 0.06, cd * 0.6);
+      dummy.scale.set(cw * 0.7, 0.05, cd * 0.62);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     }
@@ -619,8 +625,8 @@ export function L2Cache() {
 
   return (
     <group position={[L2.x, 0, L2.z]} {...handlers}>
-      <mesh position-y={0.28}>
-        <boxGeometry args={[L2.w, 0.56, L2.d]} />
+      <mesh position-y={0.24}>
+        <boxGeometry args={[L2.w, 0.48, L2.d]} />
         <meshStandardMaterial
           ref={bodyMat}
           {...PACKAGE}
@@ -673,7 +679,7 @@ export function RegisterFile() {
   return (
     <group position={[REG.x, 0, REG.z]} {...handlers}>
       <mesh position-y={0.06}>
-        <boxGeometry args={[REG.w, 0.12, REG.d]} />
+        <boxGeometry args={[REG.w, 0.1, REG.d]} />
         <meshStandardMaterial color="#0a1018" metalness={0.8} roughness={0.5} />
         <Edges
           threshold={15}
@@ -690,8 +696,8 @@ export function RegisterFile() {
         const x = (i - (FAVORITES.length - 1) / 2) * w;
         return (
           <group key={fav.reg} position={[x, 0, 0]}>
-            <mesh position-y={0.6}>
-              <boxGeometry args={[w - 0.3, 0.96, 2.4]} />
+            <mesh position-y={0.48}>
+              <boxGeometry args={[w - GUTTER, 0.76, REG.d - GUTTER]} />
               <meshStandardMaterial
                 ref={(n) => {
                   mats.current[i] = n;
@@ -709,8 +715,8 @@ export function RegisterFile() {
               />
             </mesh>
             {/* status strip: the value currently held in the register */}
-            <mesh position={[0, 1.085, 0.72]} rotation-x={-Math.PI / 2}>
-              <planeGeometry args={[w - 0.86, 0.34]} />
+            <mesh position={[0, 0.865, 0.66]} rotation-x={-Math.PI / 2}>
+              <planeGeometry args={[w - 0.8, 0.28]} />
               <meshBasicMaterial
                 ref={(n) => {
                   caps.current[i] = n;
@@ -732,7 +738,7 @@ export function RegisterFile() {
  * PCIe EDGE — contact
  * ================================================================== */
 
-const FINGERS = 20;
+const FINGERS = 28;
 
 export function PCIeEdge() {
   const region = useApp((s) => s.region);
@@ -750,7 +756,7 @@ export function PCIeEdge() {
     for (let i = 0; i < FINGERS; i++) {
       const x = (i / (FINGERS - 1) - 0.5) * PCIE.w;
       dummy.position.set(x, 0.09, 0);
-      dummy.scale.set(PCIE.w / FINGERS - 0.22, 0.14, 2.1);
+      dummy.scale.set(PCIE.w / FINGERS - 0.3, 0.12, PCIE.d - 0.3);
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
     }
@@ -773,10 +779,10 @@ export function PCIeEdge() {
   });
 
   return (
-    <group position={[PCIE.x, 0, PCIE.z + 0.9]} {...handlers}>
+    <group position={[PCIE.x, 0, PCIE.z]} {...handlers}>
       {/* connector shroud */}
-      <mesh position={[0, 0.2, -1.5]}>
-        <boxGeometry args={[PCIE.w + 0.8, 0.4, 0.7]} />
+      <mesh position={[0, 0.17, -(PCIE.d / 2 + 0.35)]}>
+        <boxGeometry args={[PCIE.w + 0.6, 0.34, 0.55]} />
         <meshStandardMaterial
           {...PACKAGE}
           emissive={ACCENT.yellow}

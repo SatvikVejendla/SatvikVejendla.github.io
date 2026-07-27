@@ -29,7 +29,7 @@ function HostSection() {
   return (
     <Section region="host">
       <Scrim from="top" height="72%" />
-      <div className="relative flex h-full flex-col items-center px-5 pt-[8vh]">
+      <div className="relative flex h-full flex-col items-center px-5 pt-[15vh]">
         <Settle className="w-full max-w-3xl text-center">
           <div className="hud-label mb-5 text-cyan">◆ DEVICE 0 · ONLINE</div>
 
@@ -46,27 +46,14 @@ function HostSection() {
             </span>
           </h1>
 
-          <div className="hud-label mb-4 mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-            <span className="text-cyan">GPU PROGRAMMER</span>
-            <span className="text-faint">/</span>
-            <span className="text-purple">ML ENGINEER</span>
-          </div>
-          <p className="mx-auto max-w-xl text-[12.5px] leading-relaxed text-dim sm:text-[13.5px]">
+          <p className="mx-auto max-w-xl mt-6 whitespace-pre-line text-[16px] leading-relaxed text-dim sm:text-[18px]">
             {IDENTITY.blurb}
           </p>
-          <p className="hud-label mt-4 text-faint">{IDENTITY.headline}</p>
-
-          <dl className="mx-auto mt-9 grid max-w-2xl grid-cols-2 gap-px border border-white/8 bg-white/8 sm:grid-cols-4">
-            {STATS.map((s) => (
-              <div key={s.label} className="bg-void/90 px-3 py-3">
-                <dd className="font-display text-xl font-semibold tabular tracking-tight text-ink sm:text-2xl">
-                  {s.value}
-                  <span className="ml-0.5 text-sm text-cyan">{s.unit}</span>
-                </dd>
-                <dt className="hud-label mt-1.5 text-faint">{s.label}</dt>
-              </div>
-            ))}
-          </dl>
+          <p className="mt-4 text-dim sm:text-[18px] uppercase">
+            <span style={{ color: "#FF9900" }}>SDE @ AWS</span>
+            {" · "}
+            <span style={{ color: "#E84A27" }}>Masters CS @ UIUC</span>
+          </p>
         </Settle>
       </div>
 
@@ -79,7 +66,7 @@ function HostSection() {
 }
 
 /* ================================================================== *
- * 0x40 · L2 CACHE — statement on top, resident set along the bottom
+ * 0x40 · L2 CACHE — education; the resident set along the bottom
  * ================================================================== */
 
 function CacheSection() {
@@ -92,17 +79,20 @@ function CacheSection() {
         <Settle className="mx-auto max-w-2xl text-center">
           <Tag region="cache" align="center" />
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink lg:text-4xl">
-            Resident set
+            Education
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[13px] leading-relaxed text-dim">
-            {IDENTITY.blurb} Currently pursuing an M.S. in Computer Science at
-            UIUC while joining AWS to work on GPU-accelerated vector search.
-          </p>
+          <p className="hud-label mt-3 text-faint">RESIDENT SET · PINNED IN L2</p>
         </Settle>
 
         <Settle className="thin-scroll mx-auto max-h-[46svh] w-full max-w-6xl overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible">
           {/* coursework reads as a row of cache lines */}
-          <div className="mb-4 flex flex-wrap justify-center gap-1.5">
+          <div className="mb-2.5 flex items-center gap-3">
+            <span className="hud-label shrink-0 text-faint">
+              CACHE LINES — COURSEWORK
+            </span>
+            <span className="h-px flex-1 bg-white/8" />
+          </div>
+          <div className="mb-5 flex flex-wrap justify-center gap-1.5">
             {COURSEWORK.map((c) => (
               <span
                 key={c.name}
@@ -125,6 +115,12 @@ function CacheSection() {
             ))}
           </div>
 
+          <div className="mb-2.5 flex items-center gap-3">
+            <span className="hud-label shrink-0 text-faint">
+              RESIDENT — DEGREES &amp; COUNTERS
+            </span>
+            <span className="h-px flex-1 bg-white/8" />
+          </div>
           <div className="grid gap-3 md:grid-cols-3">
             {EDUCATION.map((e) => (
               <Card key={e.school} accent={ACCENT.cyan} className="p-4">

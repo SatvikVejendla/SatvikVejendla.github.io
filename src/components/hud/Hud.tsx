@@ -76,29 +76,8 @@ function TopBar() {
   const r = REGIONS[region];
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-end gap-2 border-b border-white/8 bg-gradient-to-b from-void/92 to-transparent px-4 pb-2.5 pt-3 sm:px-6">
-      <div className="flex min-w-0 shrink-0 items-center gap-2.5 pb-0.5">
-        <span
-          className="size-1.5 shrink-0 rounded-full transition-colors duration-500"
-          style={{ background: r.color, boxShadow: `0 0 10px ${r.color}` }}
-        />
-        <span className="hud-label truncate text-ink">{IDENTITY.device}</span>
-      </div>
-
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-end gap-2 border-b border-white/8 bg-gradient-to-b from-void/92 to-transparent px-4 pb-2.5 pt-3 sm:px-0">
       <Track />
-
-      <div className="flex shrink-0 items-center gap-3 pb-0.5">
-        <span
-          className="hud-label hidden transition-colors duration-500 md:inline"
-          style={{ color: r.color }}
-        >
-          {r.block}
-        </span>
-        <span className="hud-label tabular text-faint">
-          {String(index + 1).padStart(2, "0")}/
-          {String(LAST_STOP + 1).padStart(2, "0")}
-        </span>
-      </div>
     </div>
   );
 }

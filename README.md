@@ -12,16 +12,23 @@ themselves, and the number keys all jump straight to any block.
 | Block            | Region     | Content                          |
 | ---------------- | ---------- | -------------------------------- |
 | `DEVICE`         | Overview   | Name, roles, headline counters   |
-| `L2 CACHE`       | About      | Education, coursework, stats     |
+| `L2 CACHE`       | Education  | Degrees, coursework, counters    |
 | `WARP SCHEDULER` | Experience | One issue lane per role          |
-| `HBM ARRAY`      | Projects   | A 3-wide grid of memory dies     |
+| `MEMORY ARRAY`   | Projects   | A 3-wide grid of memory dies     |
 | `SM ARRAY`       | Skills     | Six clusters of CUDA cores       |
 | `REGISTER FILE`  | Off-Clock  | Personal, pinned favourites      |
 | `HOST INTERFACE` | Contact    | PCIe lanes out to the host       |
 
-SM cores are extruded to their occupancy and cache lines hold a fixed resident
-set. The HBM array sits on its own interposer north of the compute die, where
-HBM actually lives.
+The blocks tile the die with a single narrow gutter between them, the way real
+silicon is packed — the floorplan diagram at the top of
+[`src/lib/regions.ts`](src/lib/regions.ts) is the authoritative layout. SM cores
+are extruded to their occupancy, cache lines hold a fixed resident set, and L2
+runs as a wide central band separating the compute blocks from the host
+interface, as it does on a real part.
+
+Because everything is adjacent, the routing is short: the network-on-chip is a
+handful of stubs running through the gutters rather than long hauls across open
+substrate.
 
 ## Scroll is the camera
 
@@ -40,7 +47,6 @@ There are no navigation buttons. The page has one long scroll track
   scrolling doesn't re-render the tree.
 - Content fades out mid-transition and back in on arrival, via a `--settle`
   custom property written by the scroll handler.
-- `prefers-reduced-motion` disables the breath and pointer parallax.
 
 Clicking a block in 3D, or a segment of the top-bar track, scrolls the page —
 it never teleports. The exception is Projects: clicking a plate opens the full
@@ -64,7 +70,7 @@ has framed, rather than reusing one docked panel:
 | Section    | Composition                                               |
 | ---------- | --------------------------------------------------------- |
 | Overview   | Centred title over the die as a horizon                   |
-| About      | Statement on top, coursework + cards along the base        |
+| Education  | Heading on top, coursework + cards along the base           |
 | Experience | Free-standing column upper-left, issue queue across the base |
 | Projects   | Straight overhead; each plate carries its own label         |
 | Skills     | A 3x2 overlay sitting directly on the 3x2 cluster array    |
@@ -77,9 +83,14 @@ lifts its subject above it instead of shifting sideways.
 ## Stillness
 
 The die does not loop. There are no travelling packets, no pulsing cores, no
-flickering cache lines. Core heights, cache occupancy and lane levels are all
-baked once; the only things that change are the camera and the brightness of
-the one block being read.
+flickering cache lines, and the camera has no idle drift. Core heights, cache
+occupancy and lane levels are all baked once; the only things that change are
+the camera — which moves only because the page scrolled — and the brightness of
+the block being read. Stop scrolling and the frame stops dead.
+
+The one exception is the film grain in the post-processing chain, which
+regenerates per frame by design. Drop `<Noise>` from
+[`Scene.tsx`](src/components/scene/Scene.tsx) for a fully frozen image.
 
 ## Stack
 

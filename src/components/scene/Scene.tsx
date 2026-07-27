@@ -97,14 +97,14 @@ function Ready() {
   return null;
 }
 
-function World({ reducedMotion }: { reducedMotion: boolean }) {
+function World() {
   const region = useApp((s) => s.region);
   const focusRef = useRef(new THREE.Vector3(0, 0, 0));
   const accent = REGIONS[region].color;
 
   return (
     <>
-      <CameraRig focusRef={focusRef} reducedMotion={reducedMotion} />
+      <CameraRig focusRef={focusRef} />
       <Ready />
 
       <fogExp2 attach="fog" args={["#04060b", 0.0125]} />
@@ -145,7 +145,7 @@ function World({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
-export default function Scene({ reducedMotion }: { reducedMotion: boolean }) {
+export default function Scene() {
   const [dpr, setDpr] = useState(1.5);
 
   return (
@@ -170,7 +170,7 @@ export default function Scene({ reducedMotion }: { reducedMotion: boolean }) {
         onDecline={() => setDpr(1)}
       />
 
-      <World reducedMotion={reducedMotion} />
+      <World />
 
       <EffectComposer multisampling={0}>
         <Bloom

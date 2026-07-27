@@ -19,11 +19,11 @@ export const IDENTITY = {
   first: "SATVIK",
   last: "VEJENDLA",
   roles: ["GPU Programmer", "ML Engineer"],
-  headline: "Masters CS @ UIUC · SDE @ Amazon",
+  headline: "SDE @ AWS · Masters CS @ UIUC",
   device: "SATVIK-VEJENDLA",
   arch: "GPU PROGRAMMER / ML ENGINEER",
   blurb:
-    "I write code that keeps thousands of threads busy — CUDA kernels, inference engines, and the ML systems that ride on top of them.",
+    "Curious enough to build things myself at the level where abstractions disappear.",
 };
 
 /* ------------------------------------------------------------------ *

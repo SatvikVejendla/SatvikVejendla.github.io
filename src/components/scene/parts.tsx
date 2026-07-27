@@ -1,19 +1,10 @@
 "use client";
 
 import { Edges } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { hash } from "@/lib/anim";
-import {
-  DIE_D,
-  DIE_H,
-  DIE_W,
-  MEM_CELL,
-  MEM_CENTRE_Z,
-  MEM_COLS,
-  MEM_ROWS,
-} from "@/lib/regions";
+import { DIE_CZ, DIE_D, DIE_H, DIE_W } from "@/lib/regions";
 
 /** Shared surface treatment for every packaged block on the die. */
 export const PACKAGE = {
@@ -68,19 +59,14 @@ export function Chip({
 }
 
 /** The die rim: a bright perimeter that reads as the edge of the silicon. */
-const MEM_W = MEM_COLS * MEM_CELL.w;
-const MEM_D = MEM_ROWS * MEM_CELL.d;
-/** Package spans from beyond the memory array to south of the die. */
-const PKG_FAR = MEM_CENTRE_Z - MEM_D / 2 - 3.5;
-const PKG_NEAR = DIE_D / 2 + 2.5;
-const PKG_D = PKG_NEAR - PKG_FAR;
-const PKG_Z = (PKG_NEAR + PKG_FAR) / 2;
+const PKG_W = DIE_W + 4.5;
+const PKG_D = DIE_D + 4.5;
 
 export function DieRim() {
   const w = DIE_W / 2;
   const d = DIE_D / 2;
   return (
-    <group>
+    <group position-z={DIE_CZ}>
       <mesh position-y={-DIE_H / 2}>
         <boxGeometry args={[DIE_W, DIE_H, DIE_D]} />
         <meshStandardMaterial color="#070b12" metalness={0.9} roughness={0.55} />
@@ -92,9 +78,10 @@ export function DieRim() {
           toneMapped={false}
         />
       </mesh>
-      {/* Package substrate, spanning the die and the HBM interposer. */}
-      <mesh position={[0, -DIE_H - 0.35, PKG_Z]}>
-        <boxGeometry args={[DIE_W + 6, 0.5, PKG_D]} />
+
+      {/* Package substrate the die is mounted on. */}
+      <mesh position-y={-DIE_H - 0.32}>
+        <boxGeometry args={[PKG_W, 0.46, PKG_D]} />
         <meshStandardMaterial color="#050810" metalness={0.7} roughness={0.75} />
         <Edges
           threshold={15}
@@ -105,27 +92,15 @@ export function DieRim() {
         />
       </mesh>
 
-      {/* Interposer the memory dies sit on. */}
-      <mesh position={[0, -DIE_H + 0.02, MEM_CENTRE_Z]}>
-        <boxGeometry args={[MEM_W + 2.6, 0.42, MEM_D + 2.6]} />
-        <meshStandardMaterial color="#070c14" metalness={0.85} roughness={0.6} />
-        <Edges
-          threshold={15}
-          color="#2a4664"
-          transparent
-          opacity={0.6}
-          toneMapped={false}
-        />
-      </mesh>
       {/* Corner fiducials. */}
       {[
-        [-w + 1, -d + 1],
-        [w - 1, -d + 1],
-        [-w + 1, d - 1],
-        [w - 1, d - 1],
+        [-w + 0.8, -d + 0.8],
+        [w - 0.8, -d + 0.8],
+        [-w + 0.8, d - 0.8],
+        [w - 0.8, d - 0.8],
       ].map(([x, z], i) => (
         <mesh key={i} position={[x, 0.03, z]} rotation-x={-Math.PI / 2}>
-          <ringGeometry args={[0.26, 0.4, 4]} />
+          <ringGeometry args={[0.22, 0.34, 4]} />
           <meshBasicMaterial color="#2e5f80" toneMapped={false} />
         </mesh>
       ))}
@@ -137,23 +112,20 @@ export function DieRim() {
  * Surface-mount capacitor field. Purely decorative density that makes the
  * empty stretches of substrate read as a real board.
  */
-export function CapacitorField({ count = 320 }: { count?: number }) {
+export function CapacitorField({ count = 260 }: { count?: number }) {
   const ref = useRef<THREE.InstancedMesh>(null);
 
   const matrices = useMemo(() => {
     const dummy = new THREE.Object3D();
     const out: THREE.Matrix4[] = [];
     for (let i = 0; i < count; i++) {
-      const x = (hash(i * 3.1) - 0.5) * (DIE_W + 5.2);
-      const z = PKG_Z + (hash(i * 7.7 + 11) - 0.5) * (PKG_D - 1.5);
-      // Keep them off the die and the interposer so they never fight the
-      // functional blocks.
+      const x = (hash(i * 3.1) - 0.5) * (PKG_W - 0.8);
+      const z = DIE_CZ + (hash(i * 7.7 + 11) - 0.5) * (PKG_D - 0.8);
+      // Only the package ring around the die; never on the blocks themselves.
       const onDie =
-        Math.abs(x) < DIE_W / 2 + 0.4 && Math.abs(z) < DIE_D / 2 + 0.4;
-      const onInterposer =
-        Math.abs(x) < MEM_W / 2 + 1.8 &&
-        Math.abs(z - MEM_CENTRE_Z) < MEM_D / 2 + 1.8;
-      if (onDie || onInterposer) continue;
+        Math.abs(x) < DIE_W / 2 + 0.3 &&
+        Math.abs(z - DIE_CZ) < DIE_D / 2 + 0.3;
+      if (onDie) continue;
       const rot = hash(i * 2.3) > 0.5 ? Math.PI / 2 : 0;
       const s = 0.5 + hash(i * 5.9) * 0.8;
       dummy.position.set(x, -DIE_H - 0.02, z);
@@ -196,32 +168,33 @@ export function BondWires() {
       const mid = from
         .clone()
         .lerp(to, 0.5)
-        .setY(from.y + 0.85 + hash(out.length * 4.4) * 0.4);
+        .setY(from.y + 0.6 + hash(out.length * 4.4) * 0.3);
       const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
       out.push(curve.getPoints(14));
     };
     const w = DIE_W / 2;
     const d = DIE_D / 2;
-    for (let i = 0; i < 22; i++) {
-      const t = (i / 21 - 0.5) * (DIE_W - 2);
+    const reach = 1.7;
+    for (let i = 0; i < 26; i++) {
+      const t = (i / 25 - 0.5) * (DIE_W - 1.6);
       make(
-        new THREE.Vector3(t, 0.05, d - 0.2),
-        new THREE.Vector3(t * 1.06, -DIE_H - 0.12, d + 1.9),
+        new THREE.Vector3(t, 0.05, DIE_CZ + d - 0.15),
+        new THREE.Vector3(t, -DIE_H - 0.1, DIE_CZ + d + reach),
       );
       make(
-        new THREE.Vector3(t, 0.05, -d + 0.2),
-        new THREE.Vector3(t * 1.06, -DIE_H - 0.12, -d - 1.9),
+        new THREE.Vector3(t, 0.05, DIE_CZ - d + 0.15),
+        new THREE.Vector3(t, -DIE_H - 0.1, DIE_CZ - d - reach),
       );
     }
     for (let i = 0; i < 16; i++) {
-      const t = (i / 15 - 0.5) * (DIE_D - 2);
+      const t = DIE_CZ + (i / 15 - 0.5) * (DIE_D - 1.6);
       make(
-        new THREE.Vector3(w - 0.2, 0.05, t),
-        new THREE.Vector3(w + 2.2, -DIE_H - 0.12, t * 1.06),
+        new THREE.Vector3(w - 0.15, 0.05, t),
+        new THREE.Vector3(w + reach, -DIE_H - 0.1, t),
       );
       make(
-        new THREE.Vector3(-w + 0.2, 0.05, t),
-        new THREE.Vector3(-w - 2.2, -DIE_H - 0.12, t * 1.06),
+        new THREE.Vector3(-w + 0.15, 0.05, t),
+        new THREE.Vector3(-w - reach, -DIE_H - 0.1, t),
       );
     }
     return out;
@@ -250,13 +223,4 @@ export function BondWires() {
       />
     </lineSegments>
   );
-}
-
-/** Slow vertical shimmer so the scene is never fully static. */
-export function useIdlePulse(speed = 1, offset = 0) {
-  const v = useRef(0);
-  useFrame(({ clock }) => {
-    v.current = Math.sin(clock.elapsedTime * speed + offset) * 0.5 + 0.5;
-  });
-  return v;
 }

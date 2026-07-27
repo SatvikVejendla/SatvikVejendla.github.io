@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
-import { DIE_D, DIE_W } from "@/lib/regions";
+import { DIE_CZ, DIE_D, DIE_W } from "@/lib/regions";
 
 const vert = /* glsl */ `
   varying vec2 vP;
@@ -21,6 +21,7 @@ const frag = /* glsl */ `
   uniform vec2  uFocus;
   uniform vec3  uAccent;
   uniform vec2  uHalf;
+  uniform vec2  uCentre;
   uniform float uIntensity;
 
   float hash21(vec2 p) {
@@ -63,7 +64,7 @@ const frag = /* glsl */ `
     col += uAccent * glow * 0.06;
 
     // --- fade the die toward its edges -----------------------------
-    vec2 e = abs(vP) / uHalf;
+    vec2 e = abs(vP - uCentre) / uHalf;
     float edge = 1.0 - smoothstep(0.80, 1.0, max(e.x, e.y));
     col *= mix(0.28, 1.0, edge);
 
@@ -87,6 +88,7 @@ export function DieSurface({
     uFocus: { value: new THREE.Vector2(0, 0) },
     uAccent: { value: new THREE.Color("#22d3ee") },
     uHalf: { value: new THREE.Vector2(DIE_W / 2, DIE_D / 2) },
+    uCentre: { value: new THREE.Vector2(0, DIE_CZ) },
     uIntensity: { value: 1 },
   });
 
@@ -99,7 +101,11 @@ export function DieSurface({
   });
 
   return (
-    <mesh rotation-x={-Math.PI / 2} position-y={0.001} receiveShadow={false}>
+    <mesh
+      rotation-x={-Math.PI / 2}
+      position={[0, 0.001, DIE_CZ]}
+      receiveShadow={false}
+    >
       <planeGeometry args={[DIE_W, DIE_D, 1, 1]} />
       <shaderMaterial
         ref={mat}

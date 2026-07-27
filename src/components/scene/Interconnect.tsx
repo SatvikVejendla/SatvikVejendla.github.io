@@ -2,22 +2,22 @@
 
 import { useMemo } from "react";
 import * as THREE from "three";
-import { ACCENT, EXPERIENCE, SKILL_CLUSTERS } from "@/lib/data";
+import { ACCENT } from "@/lib/data";
 import {
   KERNEL_SPINE_X,
   L2,
-  LANE_X0,
-  MEM_SPINE_Z,
-  PCIE,
-  REG,
+  MEM_BUS_Z,
   MEM_CELL,
   MEM_COLS,
   MEM_ROWS,
+  PCIE,
+  REG,
   SM_BUS_Z,
+  SM_ORIGIN,
+  SM_RISER_X,
   laneZ,
   memColX,
   memRowZ,
-  smPos,
 } from "@/lib/regions";
 
 /**
@@ -61,29 +61,35 @@ function buildRoutes(): Route[] {
   const routes: Route[] = [];
   const l2Top = L2.z - L2.d / 2;
   const l2Bottom = L2.z + L2.d / 2;
-  const l2Right = L2.x + L2.w / 2;
-  const l2Left = L2.x - L2.w / 2;
 
-  // host interface → L2
+  // --- host interface → L2 -----------------------------------------
   routes.push(
     route(
       [
-        [PCIE.x, PCIE.z],
-        [PCIE.x, 4.6],
-        [L2.x + 1.4, 4.6],
-        [L2.x + 1.4, l2Bottom],
+        [0, PCIE.z - PCIE.d / 2],
+        [0, l2Bottom],
       ],
       ACCENT.yellow,
       1,
     ),
   );
+  routes.push(
+    route(
+      [
+        [-L2.w / 2 + 3, l2Bottom],
+        [L2.w / 2 - 3, l2Bottom],
+      ],
+      ACCENT.yellow,
+      0.7,
+    ),
+  );
 
-  // memory controller spine across the die, then out to the interposer
+  // --- memory array: a bus in the gutter, one line per column -------
   routes.push(
     route(
       [
-        [-16.2, MEM_SPINE_Z],
-        [16.2, MEM_SPINE_Z],
+        [memColX(0), MEM_BUS_Z],
+        [memColX(MEM_COLS - 1), MEM_BUS_Z],
       ],
       ACCENT.purple,
       1,
@@ -92,42 +98,19 @@ function buildRoutes(): Route[] {
   routes.push(
     route(
       [
-        [L2.x, l2Top],
-        [L2.x, MEM_SPINE_Z],
+        [0, MEM_BUS_Z],
+        [0, l2Top],
       ],
       ACCENT.purple,
       1,
     ),
   );
-  // the link off the north edge of the die up to the memory array
-  const memBusZ = memRowZ(0) + MEM_CELL.d / 2 + 1.1;
-  routes.push(
-    route(
-      [
-        [0, MEM_SPINE_Z],
-        [0, memBusZ],
-      ],
-      ACCENT.purple,
-      1,
-    ),
-  );
-  routes.push(
-    route(
-      [
-        [memColX(0), memBusZ],
-        [memColX(MEM_COLS - 1), memBusZ],
-      ],
-      ACCENT.purple,
-      1,
-    ),
-  );
-  // one column line running the depth of the array
   for (let c = 0; c < MEM_COLS; c++) {
     routes.push(
       route(
         [
-          [memColX(c), memBusZ],
-          [memColX(c), memRowZ(MEM_ROWS - 1) - MEM_CELL.d / 2 + 0.4],
+          [memColX(c), MEM_BUS_Z],
+          [memColX(c), memRowZ(MEM_ROWS - 1) - MEM_CELL.d / 2 + 0.3],
         ],
         ACCENT.purple,
         0.7,
@@ -135,77 +118,37 @@ function buildRoutes(): Route[] {
     );
   }
 
-  // SM array bus
+  // --- SM array: a bus threaded between the two cluster rows --------
   routes.push(
     route(
       [
-        [-16.8, SM_BUS_Z],
-        [-4.2, SM_BUS_Z],
-        [-4.2, -1.8],
-        [l2Left, -1.8],
+        [SM_ORIGIN.x - 1.9, SM_BUS_Z],
+        [SM_RISER_X, SM_BUS_Z],
+        [SM_RISER_X, l2Top],
       ],
       ACCENT.green,
       1,
     ),
   );
-  SKILL_CLUSTERS.forEach((c, i) => {
-    const p = smPos(i);
-    const edge = p.z < SM_BUS_Z ? p.z + 1.75 : p.z - 1.75;
-    routes.push(
-      route(
-        [
-          [p.x, edge],
-          [p.x, SM_BUS_Z],
-        ],
-        ACCENT[c.accent],
-        0.7,
-      ),
-    );
-  });
 
-  // warp scheduler spine + one stub per lane
+  // --- warp scheduler: the towers all tap one spine -----------------
   routes.push(
     route(
       [
-        [l2Right, -1.8],
-        [KERNEL_SPINE_X, -1.8],
-        [KERNEL_SPINE_X, laneZ(0) - 0.9],
+        [KERNEL_SPINE_X, laneZ(0) - 0.8],
+        [KERNEL_SPINE_X, l2Top],
       ],
       ACCENT.orange,
       1,
     ),
   );
-  routes.push(
-    route(
-      [
-        [KERNEL_SPINE_X, laneZ(0) - 0.9],
-        [KERNEL_SPINE_X, laneZ(EXPERIENCE.length - 1) + 0.9],
-      ],
-      ACCENT.orange,
-      1,
-    ),
-  );
-  EXPERIENCE.forEach((job, i) => {
-    routes.push(
-      route(
-        [
-          [KERNEL_SPINE_X, laneZ(i)],
-          [LANE_X0 - 1.3, laneZ(i)],
-        ],
-        ACCENT[job.accent],
-        0.7,
-      ),
-    );
-  });
 
-  // register file tap off the south bus
+  // --- register file taps L2 directly ------------------------------
   routes.push(
     route(
       [
-        [L2.x - 1.6, l2Bottom],
-        [L2.x - 1.6, 5.4],
-        [REG.x, 5.4],
-        [REG.x, REG.z - REG.d / 2],
+        [REG.x, REG.z + REG.d / 2],
+        [REG.x, l2Top],
       ],
       ACCENT.pink,
       1,
