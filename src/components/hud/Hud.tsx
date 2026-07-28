@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { rangeOf } from "@/lib/journey";
+import { rangeOf, weightOf } from "@/lib/journey";
 import { REGIONS, REGION_ORDER } from "@/lib/regions";
 import { useApp } from "@/lib/store";
 import { goToRegion } from "../useJourney";
@@ -27,6 +27,7 @@ function Track() {
         const r = REGIONS[id];
         const [start, end] = rangeOf(id);
         const span = end - start + 1;
+        const weight = weightOf(id);
         const on = region === id;
         const fill = on
           ? (index - start + 1) / span
@@ -40,7 +41,7 @@ function Track() {
             type="button"
             onClick={() => goToRegion(id)}
             className="group min-w-0 cursor-pointer"
-            style={{ flexGrow: span, flexBasis: 0 }}
+            style={{ flexGrow: weight, flexBasis: 0 }}
             title={`${r.label} — ${r.block}`}
           >
             <div

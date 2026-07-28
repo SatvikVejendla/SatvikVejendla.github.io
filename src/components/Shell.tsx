@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
-import { LAST_STOP, STOP_HEIGHT } from "@/lib/journey";
+import { STOP_HEIGHT, TRACK_LENGTH } from "@/lib/journey";
 import { REGIONS } from "@/lib/regions";
 import { useApp } from "@/lib/store";
 import { Boot } from "./hud/Boot";
@@ -33,7 +33,7 @@ export function Shell() {
           and every visible layer below is fixed to the viewport. */}
       <div
         aria-hidden
-        style={{ height: `${(LAST_STOP + 1) * STOP_HEIGHT * 100}svh` }}
+        style={{ height: `${TRACK_LENGTH * STOP_HEIGHT * 100}svh` }}
       />
 
       {/* The canvas sits above the spacer in the stacking order so clicks on

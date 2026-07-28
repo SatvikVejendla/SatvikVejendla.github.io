@@ -28,7 +28,10 @@ export function Section({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.4, ease: EASE }}
+      transition={{
+        duration: region === "cache" ? 0.22 : 0.4,
+        ease: EASE,
+      }}
       className="pointer-events-none fixed inset-0 z-30"
       aria-label={REGIONS[region].label}
     >

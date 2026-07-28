@@ -2,7 +2,14 @@
 
 import { useEffect } from "react";
 import { clamp } from "@/lib/anim";
-import { LAST_STOP, scroll, stopFor } from "@/lib/journey";
+import {
+  LAST_STOP,
+  STOP_POS,
+  STOPS,
+  progressFromUnit,
+  scroll,
+  stopFor,
+} from "@/lib/journey";
 import type { RegionId } from "@/lib/regions";
 import { useApp } from "@/lib/store";
 
@@ -12,7 +19,11 @@ function scrollMax() {
 
 /** Scroll the page so the given stop is centred. */
 export function goToStop(index: number, smooth = true) {
-  const target = (clamp(index, 0, LAST_STOP) / LAST_STOP) * scrollMax();
+  const end = STOP_POS[LAST_STOP];
+  const target =
+    end <= 0
+      ? 0
+      : (STOP_POS[clamp(index, 0, LAST_STOP)] / end) * scrollMax();
   window.scrollTo({ top: target, behavior: smooth ? "smooth" : "auto" });
 }
 
@@ -32,13 +43,17 @@ export function useJourney() {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
     const update = () => {
-      const p = (window.scrollY / scrollMax()) * LAST_STOP;
-      scroll.progress = clamp(p, 0, LAST_STOP);
+      const end = STOP_POS[LAST_STOP];
+      const u = (window.scrollY / scrollMax()) * end;
+      scroll.progress = progressFromUnit(u);
 
       const index = Math.round(scroll.progress);
-      // Content is fully opaque only when parked; it clears out of the way
-      // while the camera is in motion between stops.
-      const settle = 1 - clamp(Math.abs(scroll.progress - index) * 2.6, 0, 1);
+      // Soften education's settle curve — its 1.5× weight stretches the
+      // approach, so the default sharpness makes the panel feel late.
+      const sharpness =
+        STOPS[index]?.region === "cache" ? 1.35 : 2.6;
+      const settle =
+        1 - clamp(Math.abs(scroll.progress - index) * sharpness, 0, 1);
       scroll.settle = settle;
       document.documentElement.style.setProperty("--settle", settle.toFixed(3));
       useApp.getState().setIndex(index);

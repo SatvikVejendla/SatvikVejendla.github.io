@@ -1,7 +1,7 @@
 import { Shell } from "@/components/Shell";
 import {
   CONTACT,
-  COURSEWORK,
+  courseworkFor,
   EDUCATION,
   EXPERIENCE,
   IDENTITY,
@@ -28,10 +28,16 @@ function StaticMirror() {
         {EDUCATION.map((e) => (
           <li key={e.school}>
             {e.degree}, {e.school} ({e.span}). {e.honors.join(", ")}
+            <p>
+              Coursework:{" "}
+              {courseworkFor(e.short)
+                .map((c) => c.name)
+                .join(", ")}
+              .
+            </p>
           </li>
         ))}
       </ul>
-      <p>Coursework: {COURSEWORK.map((c) => c.name).join(", ")}.</p>
 
       <h2>Experience</h2>
       <ul>

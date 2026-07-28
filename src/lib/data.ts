@@ -30,12 +30,16 @@ export const IDENTITY = {
  * EDUCATION  →  L2 CACHE region
  * ------------------------------------------------------------------ */
 
+/** `short` is an internal key linking a degree to its COURSEWORK entries — it
+ *  is not displayed; the cards identify a school by its full name. */
 export const EDUCATION = [
   {
     school: "University of Illinois Urbana-Champaign",
     short: "UIUC",
-    degree: "M.S. Computer Science",
-    span: "In progress",
+    degree: "Master's in Computer Science",
+    span: "Sep 2026 — Present",
+    /** Illinois Orange — matches the hero's UIUC accent. */
+    color: "#E84A27",
     honors: [],
   },
   {
@@ -43,23 +47,33 @@ export const EDUCATION = [
     short: "RUTGERS",
     degree: "B.S. Computer Science",
     span: "Sep 2023 — May 2026",
+    /** Rutgers Scarlet. */
+    color: "#CC0033",
     honors: ["Magna Cum Laude", "Honors Scholar with Distinction", "Dean's List"],
   },
 ] as const;
 
+/** `school` matches an EDUCATION entry's `short`, so each degree owns its own
+ *  courses. `grad` marks graduate-level work taken as an undergraduate. */
 export const COURSEWORK = [
-  { name: "Data Structures", grad: false },
-  { name: "Multivariable Calculus", grad: false },
-  { name: "Computer Architecture", grad: false },
-  { name: "Computer Algorithms", grad: false },
-  { name: "Statistical Inference", grad: false },
-  { name: "Data Science", grad: false },
-  { name: "Artificial Intelligence", grad: true },
-  { name: "Computer Graphics", grad: true },
-  { name: "Computational Robotics", grad: true },
-  { name: "Brain-Inspired Computing", grad: true },
-  { name: "Reinforcement Learning", grad: true },
+  { name: "Parallel Programming", school: "UIUC", grad: true },
+  { name: "Applied Machine Learning", school: "UIUC", grad: true },
+
+  { name: "Data Structures", school: "RUTGERS", grad: false },
+  { name: "Multivariable Calculus", school: "RUTGERS", grad: false },
+  { name: "Computer Architecture", school: "RUTGERS", grad: false },
+  { name: "Computer Algorithms", school: "RUTGERS", grad: false },
+  { name: "Statistical Inference", school: "RUTGERS", grad: false },
+  { name: "Data Science", school: "RUTGERS", grad: false },
+  { name: "Artificial Intelligence", school: "RUTGERS", grad: true },
+  { name: "Computer Graphics", school: "RUTGERS", grad: true },
+  { name: "Computational Robotics", school: "RUTGERS", grad: true },
+  { name: "Brain-Inspired Computing", school: "RUTGERS", grad: true },
+  { name: "Reinforcement Learning", school: "RUTGERS", grad: true },
 ] as const;
+
+export const courseworkFor = (school: string) =>
+  COURSEWORK.filter((c) => c.school === school);
 
 export const STATS = [
   { label: "YEARS CODING", value: "7", unit: "yrs" },
