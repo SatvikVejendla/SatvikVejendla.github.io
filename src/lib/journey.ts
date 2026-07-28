@@ -1,4 +1,4 @@
-import { EXPERIENCE, SKILL_CLUSTERS } from "./data";
+import { EXPERIENCE } from "./data";
 import { MEM_ROWS, type RegionId } from "./regions";
 
 /**
@@ -8,39 +8,86 @@ import { MEM_ROWS, type RegionId } from "./regions";
  * list of stops, and the camera interpolates continuously between them — so
  * there is no "jump to section", only travel.
  *
- * `weight` stretches how much scroll a stop owns (default 1). Education is
- * a hair longer than a single beat without needing a duplicate stop.
+ * `weight` scales the span *between two stops of the same region*, so it sets
+ * how far you scroll to step from one lane, row or cluster to the next.
+ *
+ * `pad` is extra scroll a stop holds on both sides, and unlike `weight` it
+ * applies across region crossings too. A region with a single stop — Education,
+ * Skills, Off-Clock — sits between two crossings, so its span is entirely
+ * CROSSING_SPAN and `weight` has no effect on it whatsoever. `pad` is the only
+ * way to give those sections room to dwell.
  */
 
-export type Stop = { region: RegionId; focus: number; weight?: number };
+export type Stop = {
+  region: RegionId;
+  focus: number;
+  weight?: number;
+  pad?: number;
+};
 
 export const STOPS: Stop[] = [
   { region: "host", focus: 0 },
-  { region: "cache", focus: 0, weight: 1.5 },
-  ...EXPERIENCE.map((_, i) => ({ region: "kernels" as RegionId, focus: i })),
+  { region: "cache", focus: 0, pad: 0.4 },
+  ...EXPERIENCE.map((_, i) => ({
+    region: "kernels" as RegionId,
+    focus: i,
+    weight: 0.5,
+  })),
   // Projects advance a row of three at a time, not one at a time.
   ...Array.from({ length: MEM_ROWS }, (_, r) => ({
     region: "memory" as RegionId,
     focus: r,
+    weight: 0.7,
   })),
-  ...SKILL_CLUSTERS.map((_, i) => ({ region: "sm" as RegionId, focus: i })),
-  { region: "registers", focus: 0 },
+  // Skills is one stop, not one per cluster: you explore it by hovering the
+  // grid, which aims the camera, so scrolling through it would fight that.
+  { region: "sm", focus: 0, pad: 0.267 },
+  { region: "registers", focus: 0, pad: 0.267 },
   { region: "io", focus: 0 },
 ];
 
 export const LAST_STOP = STOPS.length - 1;
 
+/**
+ * Regions whose within-region steps swap content outright instead of fading.
+ *
+ * The fade exists to hide a content swap while the camera crosses the die.
+ * Stepping between two lanes barely moves the camera, so fading out and back
+ * in just reads as lag. Crossings into another region always fade, whatever
+ * is listed here.
+ */
+export const INSTANT_WITHIN: RegionId[] = ["kernels"];
+
 export function stopWeight(s: Stop) {
   return s.weight ?? 1;
 }
+
+export function stopPad(s: Stop) {
+  return s.pad ?? 0;
+}
+
+/**
+ * Scroll spent crossing from one region into the next.
+ *
+ * Much cheaper than a step *within* a region: the camera has the whole die to
+ * cross, but the content has already faded out, so there is nothing to read on
+ * the way. Charging a full beat for it just made the gaps between sections
+ * feel like dead scroll. Lower this to whip between sections faster.
+ */
+export const CROSSING_SPAN = 0.4;
 
 /** Cumulative position of each stop (stop 0 at 0). */
 export const STOP_POS: number[] = (() => {
   const pos: number[] = [0];
   for (let i = 1; i < STOPS.length; i++) {
-    // A heavier stop widens both the approach into it and the exit out of it.
-    const span =
-      (stopWeight(STOPS[i - 1]) + stopWeight(STOPS[i])) / 2;
+    // A heavier stop widens both the approach into it and the exit out of it,
+    // but only while travelling inside a single region.
+    const base =
+      STOPS[i].region === STOPS[i - 1].region
+        ? (stopWeight(STOPS[i - 1]) + stopWeight(STOPS[i])) / 2
+        : CROSSING_SPAN;
+    // Padding widens the span on both sides of the stop that asked for it.
+    const span = base + stopPad(STOPS[i - 1]) + stopPad(STOPS[i]);
     pos.push(pos[i - 1] + span);
   }
   return pos;
@@ -48,7 +95,7 @@ export const STOP_POS: number[] = (() => {
 
 /** Full track length, including the last stop's dwell. */
 export const TRACK_LENGTH =
-  STOP_POS[LAST_STOP] + stopWeight(STOPS[LAST_STOP]);
+  STOP_POS[LAST_STOP] + stopWeight(STOPS[LAST_STOP]) + stopPad(STOPS[LAST_STOP]);
 
 /** How tall one weight unit is, as a fraction of the viewport. */
 export const STOP_HEIGHT = 0.88;

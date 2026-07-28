@@ -2,7 +2,7 @@
 
 import { Edges, Html } from "@react-three/drei";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { damp, hash } from "@/lib/anim";
 import {
@@ -27,32 +27,20 @@ import {
   smPos,
 } from "@/lib/regions";
 import { useApp } from "@/lib/store";
-import { goToRegion } from "../useJourney";
 import { PACKAGE, useCursor } from "./parts";
 
 /**
  * The die is deliberately still. Nothing loops on a timer — the only thing
  * that moves is the camera, and the one block it is currently reading.
- * Clicking a block scrolls the page to it rather than teleporting.
+ *
+ * The blocks are scenery, not controls: clicking one does not navigate.
+ * Navigation is the top-bar track and the scroll itself. The one exception is
+ * a memory plate, which opens that project's record — that reveals detail
+ * rather than moving you somewhere, and it advertises itself with a cursor.
  */
 
 function stop(e: ThreeEvent<MouseEvent>) {
   e.stopPropagation();
-}
-
-function useBlockHandlers(region: Parameters<typeof goToRegion>[0], focus = 0) {
-  const cursor = useCursor();
-  return {
-    onClick: (e: ThreeEvent<MouseEvent>) => {
-      stop(e);
-      goToRegion(region, focus);
-    },
-    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
-      e.stopPropagation();
-      cursor.over();
-    },
-    onPointerOut: cursor.out,
-  };
 }
 
 /* ================================================================== *
@@ -76,13 +64,17 @@ const LABEL_DISTANCE_FACTOR = (400 * LABEL_UNITS) / LABEL_PX;
 function MemoryPlate({
   index,
   active,
-  visible,
+  inSection,
 }: {
   index: number;
   /** True when this plate's row is the one the camera is parked on. */
   active: boolean;
-  /** True while the journey is anywhere in the projects region. */
-  visible: boolean;
+  /**
+   * True while the journey is in the projects region. Gates both the label
+   * and the interactivity: elsewhere on the die these plates are just
+   * scenery you happen to fly over, so they must not react to the pointer.
+   */
+  inSection: boolean;
 }) {
   const project = PROJECTS[index];
   const accent = ACCENT[project.accent];
@@ -118,23 +110,44 @@ function MemoryPlate({
     }
   });
 
+  // Leaving the section while the pointer is over a plate would otherwise
+  // strand the hover state and the cursor, since onPointerOut can no longer
+  // fire once the handlers are gone.
+  useEffect(() => {
+    if (inSection) return;
+    hovered.current = false;
+    cursor.out();
+  }, [inSection, cursor]);
+
   return (
     <group
       ref={group}
       position={[pos.x, 0, pos.z]}
-      onClick={(e) => {
-        stop(e);
-        useApp.getState().openProjectAt(index);
-      }}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        hovered.current = true;
-        cursor.over();
-      }}
-      onPointerOut={() => {
-        hovered.current = false;
-        cursor.out();
-      }}
+      onClick={
+        inSection
+          ? (e) => {
+              stop(e);
+              useApp.getState().openProjectAt(index);
+            }
+          : undefined
+      }
+      onPointerOver={
+        inSection
+          ? (e) => {
+              e.stopPropagation();
+              hovered.current = true;
+              cursor.over();
+            }
+          : undefined
+      }
+      onPointerOut={
+        inSection
+          ? () => {
+              hovered.current = false;
+              cursor.out();
+            }
+          : undefined
+      }
     >
       {/* substrate pad */}
       <mesh position-y={0.05}>
@@ -183,7 +196,7 @@ function MemoryPlate({
           drei maps one world unit to 400/distanceFactor pixels, so at
           distanceFactor 4 the 420px block is 4.2 units wide — a comfortable
           fit inside a plate of PLATE_W. */}
-      {visible && (
+      {inSection && (
         <Html
           transform
           rotation-x={-Math.PI / 2}
@@ -283,7 +296,7 @@ export function MemoryArray() {
           key={p.id}
           index={i}
           active={inSection && memRowOf(i) === focus}
-          visible={inSection}
+          inSection={inSection}
         />
       ))}
     </group>
@@ -303,7 +316,6 @@ function KernelLane({ index, focused }: { index: number; focused: boolean }) {
   const railMat = useRef<THREE.MeshStandardMaterial>(null);
   const slotMats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const wallMats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
-  const handlers = useBlockHandlers("kernels", index);
 
   const slots = job.bullets.length;
 
@@ -339,7 +351,7 @@ function KernelLane({ index, focused }: { index: number; focused: boolean }) {
   });
 
   return (
-    <group position={[0, 0, laneZ(index)]} {...handlers}>
+    <group position={[0, 0, laneZ(index)]}>
       {/* the issue rail */}
       <mesh position={[LANE_MID, 0.1, 0]}>
         <boxGeometry args={[LANE_LEN, 0.18, 1.02]} />
@@ -495,10 +507,9 @@ function SMCluster({ index, focused }: { index: number; focused: boolean }) {
     }
   });
 
-  const handlers = useBlockHandlers("sm", index);
 
   return (
-    <group position={[p.x, 0, p.z]} {...handlers}>
+    <group position={[p.x, 0, p.z]}>
       <mesh position-y={0.06}>
         <boxGeometry args={[SM_CELL.w - GUTTER, 0.1, SM_CELL.d - GUTTER]} />
         <meshStandardMaterial
@@ -543,14 +554,14 @@ function SMCluster({ index, focused }: { index: number; focused: boolean }) {
 
 export function SMArray() {
   const region = useApp((s) => s.region);
-  const focus = useApp((s) => s.focus);
+  const smHover = useApp((s) => s.smHover);
   return (
     <group>
       {SKILL_CLUSTERS.map((c, i) => (
         <SMCluster
           key={c.id}
           index={i}
-          focused={region === "sm" && focus === i}
+          focused={region === "sm" && smHover === i}
         />
       ))}
     </group>
@@ -621,10 +632,9 @@ export function L2Cache() {
     }
   });
 
-  const handlers = useBlockHandlers("cache");
 
   return (
-    <group position={[L2.x, 0, L2.z]} {...handlers}>
+    <group position={[L2.x, 0, L2.z]}>
       <mesh position-y={0.24}>
         <boxGeometry args={[L2.w, 0.48, L2.d]} />
         <meshStandardMaterial
@@ -663,7 +673,6 @@ export function RegisterFile() {
   const focused = region === "registers";
   const mats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const caps = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
-  const handlers = useBlockHandlers("registers");
 
   useFrame((_, dt) => {
     mats.current.forEach((m) => {
@@ -677,7 +686,7 @@ export function RegisterFile() {
   });
 
   return (
-    <group position={[REG.x, 0, REG.z]} {...handlers}>
+    <group position={[REG.x, 0, REG.z]}>
       <mesh position-y={0.06}>
         <boxGeometry args={[REG.w, 0.1, REG.d]} />
         <meshStandardMaterial color="#0a1018" metalness={0.8} roughness={0.5} />
@@ -747,7 +756,6 @@ export function PCIeEdge() {
   const heat = useRef(0.3);
   const color = useRef(new THREE.Color(ACCENT.yellow));
   const scratch = useRef(new THREE.Color());
-  const handlers = useBlockHandlers("io");
 
   useLayoutEffect(() => {
     const m = mesh.current;
@@ -779,7 +787,7 @@ export function PCIeEdge() {
   });
 
   return (
-    <group position={[PCIE.x, 0, PCIE.z]} {...handlers}>
+    <group position={[PCIE.x, 0, PCIE.z]}>
       {/* connector shroud */}
       <mesh position={[0, 0.17, -(PCIE.d / 2 + 0.35)]}>
         <boxGeometry args={[PCIE.w + 0.6, 0.34, 0.55]} />

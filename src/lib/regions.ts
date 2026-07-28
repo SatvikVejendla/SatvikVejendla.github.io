@@ -1,10 +1,4 @@
-import {
-  ACCENT,
-  AccentName,
-  EXPERIENCE,
-  PROJECTS,
-  SKILL_CLUSTERS,
-} from "./data";
+import { ACCENT, AccentName, PROJECTS } from "./data";
 
 /**
  * The die floorplan.
@@ -120,8 +114,6 @@ export type Region = {
   label: string;
   accent: AccentName;
   color: string;
-  /** How many stops the journey spends here. */
-  count: number;
   pose: (focus: number) => Pose;
   /**
    * Where this section's layout leaves room for the die, as a fraction of the
@@ -140,7 +132,6 @@ export const REGIONS: Record<RegionId, Region> = {
     label: "Overview",
     accent: "cyan",
     color: ACCENT.cyan,
-    count: 1,
     // Low and far, so the die reads as a horizon under the title.
     pose: () => ({ pos: [0, 12.5, 28], target: [0, 0, DIE_CZ], fov: 42 }),
     frame: { x: 0, y: -0.24 },
@@ -153,7 +144,6 @@ export const REGIONS: Record<RegionId, Region> = {
     label: "Projects",
     accent: "purple",
     color: ACCENT.purple,
-    count: MEM_ROWS,
     // Straight down over one row of three. Scrolling walks the array north,
     // so the rows travel down the screen the way a list would.
     pose: (f) => ({
@@ -171,7 +161,6 @@ export const REGIONS: Record<RegionId, Region> = {
     label: "Experience",
     accent: "orange",
     color: ACCENT.orange,
-    count: EXPERIENCE.length,
     pose: (f) => ({
       pos: [3.0, 4.0, laneZ(f) + 7.0],
       target: [11.0, 0.6, laneZ(f)],
@@ -187,7 +176,6 @@ export const REGIONS: Record<RegionId, Region> = {
     label: "Skills",
     accent: "green",
     color: ACCENT.green,
-    count: SKILL_CLUSTERS.length,
     // Near top-down: the on-screen 3x2 grid sits over the physical 3x2 array.
     pose: (f) => {
       const p = smPos(f);
@@ -209,7 +197,6 @@ export const REGIONS: Record<RegionId, Region> = {
     label: "Education",
     accent: "cyan",
     color: ACCENT.cyan,
-    count: 1,
     pose: () => ({ pos: [0, 11.5, 15], target: [0, 0.3, L2.z], fov: 42 }),
     frame: { x: 0, y: -0.03 },
   },
@@ -221,7 +208,6 @@ export const REGIONS: Record<RegionId, Region> = {
     label: "Off-Clock",
     accent: "pink",
     color: ACCENT.pink,
-    count: 1,
     pose: () => ({
       pos: [REG.x, 4.6, REG.z + 8.7],
       target: [REG.x, 0.7, REG.z + 0.3],
@@ -237,7 +223,6 @@ export const REGIONS: Record<RegionId, Region> = {
     label: "Contact",
     accent: "yellow",
     color: ACCENT.yellow,
-    count: 1,
     pose: () => ({ pos: [0, 4.0, 16], target: [0, 0.3, PCIE.z + 0.6], fov: 48 }),
     frame: { x: 0, y: -0.2 },
   },

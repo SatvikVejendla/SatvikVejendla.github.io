@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import {
   ACCENT,
@@ -18,7 +18,7 @@ import {
 import { MEM_COLS, MEM_ROWS } from "@/lib/regions";
 import { useApp } from "@/lib/store";
 import { goToRegion } from "../useJourney";
-import { Bullets, Card, Chip, EASE, Scrim, Section, Settle, Tag } from "./layout";
+import { Bullets, Card, Chip, Scrim, Section, Settle, Tag } from "./layout";
 import { ProjectModal } from "./ProjectModal";
 
 /* ================================================================== *
@@ -81,7 +81,10 @@ function CourseChip({ name, grad }: { name: string; grad: boolean }) {
     >
       {name}
       {grad && (
-        <span className="hud-label ml-2" style={{ color: ACCENT.purple }}>
+        <span
+          className="ml-2 font-mono text-[10px] uppercase leading-none tracking-[0.16em]"
+          style={{ color: ACCENT.purple }}
+        >
           GRAD
         </span>
       )}
@@ -124,7 +127,7 @@ function CacheSection() {
                 >
                   {masters.school}
                 </span>
-                <span className="hud-label shrink-0 text-faint">
+                <span className="shrink-0 font-mono text-[11.5px] uppercase leading-none tracking-[0.16em] text-faint">
                   {masters.span}
                 </span>
               </div>
@@ -175,7 +178,7 @@ function CacheSection() {
                   {undergrad.degree}
                 </span>
               </div>
-              <span className="hud-label shrink-0 text-faint">
+              <span className="shrink-0 font-mono text-[11.5px] uppercase leading-none tracking-[0.16em] text-faint">
                 {undergrad.span}
               </span>
             </div>
@@ -362,7 +365,11 @@ function MemorySection() {
  * ================================================================== */
 
 function SMSection() {
-  const focus = useApp((s) => s.focus);
+  // Hover drives this section, not scroll: the pointer picks a cluster and the
+  // camera turns to it. Click and keyboard focus do the same thing, so touch
+  // and tab users get there too.
+  const focus = useApp((s) => s.smHover);
+  const setSmHover = useApp((s) => s.setSmHover);
 
   return (
     <Section region="sm">
@@ -385,8 +392,10 @@ function SMSection() {
             <button
               key={c.id}
               type="button"
-              onClick={() => goToRegion("sm", i)}
-              className="pointer-events-auto relative cursor-pointer border p-3 text-left transition-all duration-500"
+              onPointerEnter={() => setSmHover(i)}
+              onFocus={() => setSmHover(i)}
+              onClick={() => setSmHover(i)}
+              className="pointer-events-auto relative cursor-pointer border p-3 text-left transition-all duration-150"
               style={{
                 borderColor: on ? `${color}aa` : `${color}33`,
                 background: on
@@ -398,48 +407,40 @@ function SMSection() {
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span
-                  className="hud-label transition-colors duration-500"
+                  className="font-mono text-[11.5px] uppercase leading-none tracking-[0.18em] transition-colors duration-150"
                   style={{ color }}
                 >
                   {c.label}
                 </span>
-                <span className="hud-label text-dim opacity-70">
+                <span className="font-mono text-[9.5px] uppercase leading-none tracking-[0.18em] text-dim">
                   {c.sublabel}
                 </span>
               </div>
 
-              <AnimatePresence mode="wait">
-                {on ? (
-                  <motion.div
-                    key="open"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3, ease: EASE }}
-                    className="mt-3 flex flex-wrap gap-1.5"
-                    style={{ opacity: "var(--settle, 1)" }}
-                  >
-                    {c.skills.map((s) => (
-                      <span
-                        key={s}
-                        className="border border-white/10 bg-white/[0.03] px-2 py-1 text-[11px] text-dim"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="shut"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="hud-label mt-2 text-dim opacity-80"
-                  >
-                    {c.skills.length} CORES
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {/* Swapped outright, no transition: hover feedback has to land
+                  on the same frame as the pointer. This used to sit in an
+                  AnimatePresence with mode="wait", which serialised the two
+                  fades and cost roughly half a second before the skills
+                  appeared. */}
+              {on ? (
+                <div
+                  className="mt-3 flex flex-wrap gap-1.5"
+                  style={{ opacity: "var(--settle, 1)" }}
+                >
+                  {c.skills.map((s) => (
+                    <span
+                      key={s}
+                      className="border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[13px] text-ink"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-2.5 font-mono text-[11px] uppercase leading-none tracking-[0.18em] text-dim">
+                  {c.skills.length} CORES
+                </div>
+              )}
             </button>
           );
         })}

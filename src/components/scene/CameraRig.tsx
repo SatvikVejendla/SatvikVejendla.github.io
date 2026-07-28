@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { damp, lerp, smoothstep } from "@/lib/anim";
 import { LAST_STOP, STOPS, scroll } from "@/lib/journey";
 import { REGIONS } from "@/lib/regions";
+import { useApp } from "@/lib/store";
 
 /**
  * One continuous flight, driven by page scroll.
@@ -25,6 +26,9 @@ export function CameraRig({
 }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
+  // Skills has a single stop, so its pose comes from whichever cluster the
+  // pointer is over rather than from the stop's own focus.
+  const smHover = useApp((s) => s.smHover);
 
   const pos = useRef(new THREE.Vector3(0.5, 26, 52));
   const look = useRef(new THREE.Vector3(0, 0, -1.5));
@@ -50,8 +54,10 @@ export function CameraRig({
     const sb = STOPS[i1];
     const ra = REGIONS[sa.region];
     const rb = REGIONS[sb.region];
-    const pa = ra.pose(sa.focus);
-    const pb = rb.pose(sb.focus);
+    const focusOf = (stop: typeof sa) =>
+      stop.region === "sm" ? smHover : stop.focus;
+    const pa = ra.pose(focusOf(sa));
+    const pb = rb.pose(focusOf(sb));
 
     tmp.a.set(pa.pos[0], pa.pos[1], pa.pos[2]);
     tmp.b.set(pb.pos[0], pb.pos[1], pb.pos[2]);

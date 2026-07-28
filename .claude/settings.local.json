@@ -15,7 +15,10 @@
       "Bash(git checkout *)",
       "Bash(git add *)",
       "Bash(git commit *)",
-      "Bash(lsof -ti:3000)"
+      "Bash(lsof -ti:3000)",
+      "Bash(cat)",
+      "Bash(node /tmp/zones.mjs)",
+      "Bash(node /tmp/pitch.mjs)"
     ]
   }
 }

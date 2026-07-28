@@ -15,8 +15,16 @@ type State = {
   ready: boolean;
   /** Index into PROJECTS of the bank opened for full detail, if any. */
   openProject: number | null;
+  /**
+   * Which SM cluster the pointer is over. Skills is explored by hovering
+   * rather than scrolling, so this — not the stop's focus — is what aims the
+   * camera and lights a cluster. It holds the last hover rather than
+   * resetting, so the camera never lurches back when the pointer leaves.
+   */
+  smHover: number;
 
   setIndex: (index: number) => void;
+  setSmHover: (i: number) => void;
   openProjectAt: (i: number) => void;
   closeProject: () => void;
   boot: () => void;
@@ -30,6 +38,7 @@ export const useApp = create<State>((set, get) => ({
   booted: false,
   ready: false,
   openProject: null,
+  smHover: 0,
 
   // Called only when the *rounded* stop changes, so the React tree re-renders
   // once per arrival rather than once per scroll event.
@@ -37,6 +46,10 @@ export const useApp = create<State>((set, get) => ({
     if (get().index === index) return;
     const stop = STOPS[index];
     set({ index, region: stop.region, focus: stop.focus });
+  },
+
+  setSmHover: (smHover) => {
+    if (get().smHover !== smHover) set({ smHover });
   },
 
   openProjectAt: (openProject) => set({ openProject }),
