@@ -7,6 +7,7 @@ import {
   ACCENT,
   CONTACT,
   courseworkFor,
+  type Degree,
   EDUCATION,
   EXPERIENCE,
   FAVORITES,
@@ -93,6 +94,36 @@ function CourseChip({ name, grad }: { name: string; grad: boolean }) {
   );
 }
 
+/** Reserved square for a school mark; holds its space until one exists. */
+function SchoolMark({ entry }: { entry: Degree }) {
+  return (
+    <div
+      className="flex size-12 shrink-0 items-center justify-center overflow-hidden border"
+      style={{
+        borderColor: `${entry.color}3d`,
+        background: `${entry.color}0f`,
+      }}
+    >
+      {entry.logo ? (
+        <Image
+          src={entry.logo}
+          alt=""
+          width={48}
+          height={48}
+          className="size-full object-contain p-1"
+        />
+      ) : (
+        <span
+          className="font-display text-lg font-semibold"
+          style={{ color: `${entry.color}66` }}
+        >
+          {entry.school.charAt(0)}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** Labelled hairline; both degree cards head their coursework with one. */
 function CourseRule() {
   return (
@@ -121,19 +152,24 @@ function CacheSection() {
 
           <div className="mt-4 grid gap-3 md:grid-cols-5">
             <Card accent={ACCENT.cyan} className="p-4 md:col-span-3">
-              <div className="flex items-baseline justify-between gap-3">
-                <span
-                  className="font-display text-[18px] font-semibold leading-tight"
-                  style={{ color: masters.color }}
-                >
-                  {masters.school}
-                </span>
-                <span className="shrink-0 font-mono text-[11.5px] uppercase leading-none tracking-[0.16em] text-faint">
-                  {masters.span}
-                </span>
-              </div>
-              <div className="mt-1.5 text-[12.5px] text-dim">
-                {masters.degree}
+              <div className="flex items-start gap-3">
+                <SchoolMark entry={masters} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span
+                      className="font-display text-[18px] font-semibold leading-tight"
+                      style={{ color: masters.color }}
+                    >
+                      {masters.school}
+                    </span>
+                    <span className="shrink-0 font-mono text-[11.5px] uppercase leading-none tracking-[0.16em] text-faint">
+                      {masters.span}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 text-[12.5px] text-dim">
+                    {masters.degree}
+                  </div>
+                </div>
               </div>
 
               <CourseRule />
@@ -167,29 +203,34 @@ function CacheSection() {
 
         <Settle className="thin-scroll mx-auto max-h-[46svh] w-full max-w-5xl overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible">
           <Card accent={ACCENT.cyan} className="p-4 lg:p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span
-                  className="font-display text-[18px] font-semibold leading-tight"
-                  style={{ color: undergrad.color }}
-                >
-                  {undergrad.school}
-                </span>
-                <span className="text-[12.5px] text-dim">
-                  {undergrad.degree}
-                </span>
-              </div>
-              <span className="shrink-0 font-mono text-[11.5px] uppercase leading-none tracking-[0.16em] text-faint">
-                {undergrad.span}
-              </span>
-            </div>
+            <div className="flex items-start gap-3">
+              <SchoolMark entry={undergrad} />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span
+                      className="font-display text-[18px] font-semibold leading-tight"
+                      style={{ color: undergrad.color }}
+                    >
+                      {undergrad.school}
+                    </span>
+                    <span className="text-[12.5px] text-dim">
+                      {undergrad.degree}
+                    </span>
+                  </div>
+                  <span className="shrink-0 font-mono text-[11.5px] uppercase leading-none tracking-[0.16em] text-faint">
+                    {undergrad.span}
+                  </span>
+                </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {undergrad.honors.map((h) => (
-                <Chip key={h} color={ACCENT.green}>
-                  {h}
-                </Chip>
-              ))}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {undergrad.honors.map((h) => (
+                    <Chip key={h} color={ACCENT.green}>
+                      {h}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {/* coursework reads as the cache lines this degree left resident */}
@@ -209,6 +250,15 @@ function CacheSection() {
 /* ================================================================== *
  * 0x20 · WARP SCHEDULER — card upper-left, issue pipeline along the base
  * ================================================================== */
+
+/**
+ * Sideways feather for the bullet backing. The panel is extended well past
+ * the list on the inboard side so this ramp runs out over open die rather
+ * than behind the text, where it only thinned the backing under the first
+ * few characters of every line.
+ */
+const MASK_X =
+  "linear-gradient(to right, transparent 0%, #000 22%, #000 88%, transparent 100%)";
 
 function KernelsSection() {
   const focus = useApp((s) => s.focus);
@@ -283,13 +333,19 @@ function KernelsSection() {
               full-width scrim tall enough to cover it would wash them out. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-x-7 -top-8 bottom-[-5rem] hidden lg:block"
+            className="pointer-events-none absolute -right-7 left-[-9rem] -top-8 bottom-[-5rem] hidden lg:block"
             style={{
               // Held near-solid the whole way down the list, fading only in
               // the gap below it — an earlier falloff left the last bullet
               // sitting on a lit lane at about 40% backing.
               background:
                 "linear-gradient(to bottom, rgba(4,6,11,0.92) 0%, rgba(4,6,11,0.9) 85%, transparent 100%)",
+              // The vertical falloff left hard vertical edges where the panel
+              // met the open die. Masking sideways as well feathers both: a
+              // long ramp on the inboard side where the lanes show through,
+              // a short one at the screen edge.
+              maskImage: MASK_X,
+              WebkitMaskImage: MASK_X,
             }}
           />
           <div className="relative">
@@ -657,7 +713,8 @@ function IoSection() {
               Jump off-chip
             </h2>
             <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-dim">
-              Four lanes out to the host. Happy to talk GPUs, ML systems, hobbies, or what's next.
+              Four lanes out to the host. Happy to talk GPUs, ML systems,
+              hobbies, or what&apos;s next.
             </p>
           </div>
 
@@ -723,7 +780,6 @@ function IoSection() {
               );
             })}
           </div>
-
         </Settle>
       </div>
     </Section>

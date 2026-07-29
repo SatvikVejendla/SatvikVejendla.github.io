@@ -30,9 +30,20 @@ export const IDENTITY = {
  * EDUCATION  →  L2 CACHE region
  * ------------------------------------------------------------------ */
 
-/** `short` is an internal key linking a degree to its COURSEWORK entries — it
- *  is not displayed; the cards identify a school by its full name. */
-export const EDUCATION = [
+export type Degree = {
+  school: string;
+  /** Internal key linking a degree to its COURSEWORK entries — not displayed;
+   *  the cards identify a school by its full name. */
+  short: string;
+  degree: string;
+  span: string;
+  color: string;
+  honors: readonly string[];
+  /** Path under /public. The card reserves the space either way. */
+  logo?: string;
+};
+
+export const EDUCATION: Degree[] = [
   {
     school: "University of Illinois Urbana-Champaign",
     short: "UIUC",
@@ -49,9 +60,13 @@ export const EDUCATION = [
     span: "Sep 2023 — May 2026",
     /** Rutgers Scarlet. */
     color: "#CC0033",
-    honors: ["Magna Cum Laude", "Honors Scholar with Distinction", "Dean's List"],
+    honors: [
+      "Magna Cum Laude",
+      "Honors Scholar with Distinction",
+      "Dean's List",
+    ],
   },
-] as const;
+];
 
 /** `school` matches an EDUCATION entry's `short`, so each degree owns its own
  *  courses. `grad` marks graduate-level work taken as an undergraduate. */
@@ -214,10 +229,7 @@ export const EXPERIENCE: Job[] = [
  * ------------------------------------------------------------------ */
 
 export type ProjectStatus =
-  | "COMPLETE"
-  | "IN_PROGRESS"
-  | "RESEARCH"
-  | "DEPLOYED";
+  "COMPLETE" | "IN_PROGRESS" | "RESEARCH" | "DEPLOYED";
 
 export type Project = {
   id: string;
@@ -341,7 +353,8 @@ export const PROJECTS: Project[] = [
   {
     id: "snn",
     name: "SNN Quadruped Locomotion",
-    tagline: "Diffusion-generated quadruped locomotion with SNN temporal extractors",
+    tagline:
+      "Diffusion-generated quadruped locomotion with SNN temporal extractors",
     tech: ["Python", "Gymnasium", "Torch", "Mujoco", "PPO", "SNN"],
     date: "Nov 2025",
     accent: "orange",
@@ -449,7 +462,8 @@ export const PROJECTS: Project[] = [
   {
     id: "neatjs",
     name: "Neat.js",
-    tagline: "NeuroEvolution of Augmenting Topologies from scratch in JavaScript",
+    tagline:
+      "NeuroEvolution of Augmenting Topologies from scratch in JavaScript",
     tech: ["JavaScript", "Node.js"],
     date: "Mar 2021",
     accent: "cyan",
@@ -592,7 +606,12 @@ export const PERSONAL_BLURB = [
 
 export const FAVORITES = [
   { reg: "R0", label: "MOVIE", value: "Dune: Part Two", accent: "orange" },
-  { reg: "R1", label: "GAME", value: "Hollow Knight: Silksong", accent: "cyan" },
+  {
+    reg: "R1",
+    label: "GAME",
+    value: "Hollow Knight: Silksong",
+    accent: "cyan",
+  },
   { reg: "R2", label: "ARTIST", value: "Kid Cudi", accent: "purple" },
   { reg: "R3", label: "SHOW", value: "Arcane", accent: "pink" },
 ] as const;
