@@ -41,6 +41,9 @@ export type Degree = {
   honors: readonly string[];
   /** Path under /public. The card reserves the space either way. */
   logo?: string;
+  /** Fraction of the slot the logo is fitted to, for marks whose file is
+   *  cropped tighter than the rest. Defaults to 1. */
+  logoScale?: number;
 };
 
 export const EDUCATION: Degree[] = [
@@ -50,6 +53,7 @@ export const EDUCATION: Degree[] = [
     degree: "Master's in Computer Science",
     span: "Sep 2026 — Present",
     /** Illinois Orange — matches the hero's UIUC accent. */
+    logo: "/uiuc.png",
     color: "#E84A27",
     honors: [],
   },
@@ -59,6 +63,10 @@ export const EDUCATION: Degree[] = [
     degree: "B.S. Computer Science",
     span: "Sep 2023 — May 2026",
     /** Rutgers Scarlet. */
+    logo: "/rutgers.png",
+    // Cropped to its own edges (the mark fills 97% of the file, against 56%
+    // for the Block I), so it needs trimming to sit at a matching weight.
+    logoScale: 0.85,
     color: "#CC0033",
     honors: [
       "Magna Cum Laude",
@@ -115,6 +123,9 @@ export type Job = {
   bullets: string[];
   /** Path under /public. The card reserves the space either way. */
   logo?: string;
+  /** Fraction of the slot the logo is fitted to, for marks cropped tighter
+   *  than the rest. Defaults to 1, which fills the square edge to edge. */
+  logoScale?: number;
 };
 
 export const EXPERIENCE: Job[] = [
@@ -123,6 +134,8 @@ export const EXPERIENCE: Job[] = [
     org: "Amazon Web Services",
     short: "AWS",
     role: "Software Development Engineer",
+    logo: "/aws.png",
+    logoScale: 0.8,
     team: "OpenSearch",
     note: "GPU-Accelerated Vector Search Team",
     start: "Aug 2026",
@@ -138,6 +151,7 @@ export const EXPERIENCE: Job[] = [
     org: "TeachShare",
     short: "TEACHSHARE",
     role: "Software Engineer Intern",
+    logo: "/teachshare.jpeg",
     start: "Jun 2025",
     end: "Apr 2026",
     active: false,
@@ -154,6 +168,8 @@ export const EXPERIENCE: Job[] = [
     org: "JPMorgan Chase",
     short: "JPMC",
     role: "Machine Learning Intern",
+    logo: "/jpmc.png",
+    logoScale: 1.3,
     start: "Jun 2025",
     end: "Aug 2025",
     active: false,
@@ -169,6 +185,7 @@ export const EXPERIENCE: Job[] = [
     org: "Hone Health",
     short: "HONE HEALTH",
     role: "Data Intern",
+    logo: "/hone.jpeg",
     start: "Jan 2025",
     end: "May 2025",
     active: false,
@@ -184,6 +201,7 @@ export const EXPERIENCE: Job[] = [
     org: "Depton LLC",
     short: "DEPTON",
     role: "Software Engineer Intern",
+    logo: "/depton.png",
     start: "May 2024",
     end: "Aug 2024",
     active: false,
@@ -198,6 +216,8 @@ export const EXPERIENCE: Job[] = [
     org: "Rutgers University",
     short: "RUTGERS",
     role: "Undergraduate Research Assistant",
+    logo: "/rutgers.png",
+    logoScale: 0.7,
     start: "Sep 2023",
     end: "May 2025",
     active: false,
@@ -212,6 +232,7 @@ export const EXPERIENCE: Job[] = [
     org: "VEX 750B",
     short: "VEX 750B",
     role: "Captain & Lead Programmer",
+    logo: "/vex.png",
     start: "Sep 2020",
     end: "Aug 2023",
     active: false,

@@ -94,15 +94,27 @@ function CourseChip({ name, grad }: { name: string; grad: boolean }) {
   );
 }
 
+/**
+ * Logos arrive both ways — transparent marks that need something behind them,
+ * and full-bleed squares carrying their own colour. White suits both: it backs
+ * the transparent ones and is covered outright by the opaque ones.
+ */
+const LOGO_BACKING = "#ffffff";
+
+/** Share of the slot a mark is fitted to; see `logoScale` in the data. */
+const logoBox = (scale?: number) => `${(scale ?? 1) * 100}%`;
+
 /** Reserved square for a school mark; holds its space until one exists. */
 function SchoolMark({ entry }: { entry: Degree }) {
+  // `object-contain` fits the file's canvas, not the mark inside it, so a
+  // tightly cropped logo lands far larger than one exported with margin.
+  // This trims the box the mark is fitted to, per school.
+  const box = logoBox(entry.logoScale);
+
   return (
     <div
-      className="flex size-12 shrink-0 items-center justify-center overflow-hidden border"
-      style={{
-        borderColor: `${entry.color}3d`,
-        background: `${entry.color}0f`,
-      }}
+      className="flex size-12 shrink-0 items-center justify-center overflow-hidden"
+      style={{ background: LOGO_BACKING }}
     >
       {entry.logo ? (
         <Image
@@ -110,7 +122,8 @@ function SchoolMark({ entry }: { entry: Degree }) {
           alt=""
           width={48}
           height={48}
-          className="size-full object-contain p-1"
+          className="max-w-none shrink-0 object-contain p-1"
+          style={{ width: box, height: box }}
         />
       ) : (
         <span
@@ -280,16 +293,24 @@ function KernelsSection() {
         <div className="lg:col-span-5 xl:col-span-4">
           {/* Reserved for the org mark; holds its space until one exists. */}
           <div
-            className="flex size-16 items-center justify-center overflow-hidden border"
-            style={{ borderColor: `${color}3d`, background: `${color}0f` }}
+            className="flex size-16 items-center justify-center overflow-hidden"
+            style={{ background: LOGO_BACKING }}
           >
             {job.logo ? (
+              // No inset: several of these marks are full-bleed squares with
+              // their own background baked in, and padding left a rim of the
+              // slot showing around them. `logoScale` insets the ones that
+              // are cropped tight to their artwork instead.
               <Image
                 src={job.logo}
                 alt=""
                 width={64}
                 height={64}
-                className="size-full object-contain p-1.5"
+                className="max-w-none shrink-0 object-contain"
+                style={{
+                  width: logoBox(job.logoScale),
+                  height: logoBox(job.logoScale),
+                }}
               />
             ) : (
               <span
