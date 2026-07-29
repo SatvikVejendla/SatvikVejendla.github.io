@@ -314,6 +314,7 @@ function KernelLane({ index, focused }: { index: number; focused: boolean }) {
   const job = EXPERIENCE[index];
   const accent = ACCENT[job.accent];
   const railMat = useRef<THREE.MeshStandardMaterial>(null);
+  const towerMat = useRef<THREE.MeshStandardMaterial>(null);
   const slotMats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const wallMats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
 
@@ -324,6 +325,17 @@ function KernelLane({ index, focused }: { index: number; focused: boolean }) {
       railMat.current.emissiveIntensity = damp(
         railMat.current.emissiveIntensity,
         focused ? 0.6 : job.active ? 0.14 : 0.04,
+        5,
+        dt,
+      );
+    }
+    if (towerMat.current) {
+      // Was pinned to job.active, which is a fact about the role (only AWS is
+      // current) rather than about focus — so this cube never lit for any
+      // other lane. It follows focus now; active only tints the resting level.
+      towerMat.current.emissiveIntensity = damp(
+        towerMat.current.emissiveIntensity,
+        focused ? 0.75 : job.active ? 0.2 : 0.1,
         5,
         dt,
       );
@@ -391,9 +403,10 @@ function KernelLane({ index, focused }: { index: number; focused: boolean }) {
       <mesh position={[LANE_X0 - 0.9, 0.62, 0]}>
         <boxGeometry args={[0.95, 1.24, 1.0]} />
         <meshStandardMaterial
+          ref={towerMat}
           {...PACKAGE}
           emissive={accent}
-          emissiveIntensity={job.active ? 0.6 : 0.12}
+          emissiveIntensity={0.1}
         />
         <Edges
           threshold={15}

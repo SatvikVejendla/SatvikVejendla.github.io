@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
+import Image from "next/image";
 import { useState } from "react";
 import {
   ACCENT,
@@ -116,7 +117,7 @@ function CacheSection() {
 
       <div className="relative flex h-full flex-col justify-between px-6 pb-14 pt-[5.4rem] lg:px-10 lg:pt-[7rem]">
         <Settle className="mx-auto w-full max-w-5xl">
-          <Tag region="cache" align="center" note="RESIDENT SET" size="lg" />
+          <Tag region="cache" align="center" note="EDUCATION" size="lg" />
 
           <div className="mt-4 grid gap-3 md:grid-cols-5">
             <Card accent={ACCENT.cyan} className="p-4 md:col-span-3">
@@ -218,33 +219,85 @@ function KernelsSection() {
     <Section region="kernels">
       <Scrim from="bottom" height="42%" />
 
+      {/* Identity on the left, what you did on the right. Both live in the
+          upper band so the lanes stay readable underneath. */}
       <Settle
         className="absolute inset-x-3 bottom-6 max-lg:hud-panel max-lg:max-h-[52svh]
                    max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:p-4
-                   thin-scroll lg:inset-x-auto lg:bottom-auto lg:left-10
-                   lg:top-[5.5rem] lg:w-[min(28rem,42vw)]"
+                   thin-scroll lg:inset-x-10 lg:bottom-auto lg:top-[5.5rem]
+                   lg:grid lg:grid-cols-12 lg:gap-10"
       >
-        <Tag region="kernels" />
-        <div
-          className="mt-3 font-display text-[clamp(1.5rem,2.6vw,2.25rem)] font-semibold leading-tight tracking-tight"
-          style={{ color }}
-        >
-          {job.org}
-        </div>
-        <div className="mt-1.5 text-[13.5px] text-ink">{job.role}</div>
+        <div className="lg:col-span-5 xl:col-span-4">
+          {/* Reserved for the org mark; holds its space until one exists. */}
+          <div
+            className="flex size-16 items-center justify-center overflow-hidden border"
+            style={{ borderColor: `${color}3d`, background: `${color}0f` }}
+          >
+            {job.logo ? (
+              <Image
+                src={job.logo}
+                alt=""
+                width={64}
+                height={64}
+                className="size-full object-contain p-1.5"
+              />
+            ) : (
+              <span
+                className="font-display text-xl font-semibold"
+                style={{ color: `${color}66` }}
+              >
+                {job.org.charAt(0)}
+              </span>
+            )}
+          </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <Chip color={color}>
+          <div
+            className="mt-4 font-display text-[clamp(1.75rem,3.1vw,2.75rem)] font-semibold leading-[1.05] tracking-tight"
+            style={{ color }}
+          >
+            {job.org}
+          </div>
+          <div className="mt-2 text-[16px] leading-snug text-ink">
+            {job.role}
+          </div>
+
+          <div className="mt-4 font-mono text-[13px] uppercase tracking-[0.14em] text-dim">
             {job.start} → {job.end}
-          </Chip>
-          {job.team && <Chip>{job.team}</Chip>}
-        </div>
-        {job.note && (
-          <div className="mt-2 text-[11.5px] text-faint">{job.note}</div>
-        )}
+          </div>
 
-        <div className="mt-5 h-px w-full bg-white/10" />
-        <Bullets items={job.bullets} color={color} className="mt-4" />
+          {(job.team || job.note) && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              {job.team && <Chip color={color}>{job.team}</Chip>}
+              {job.note && <Chip>{job.note}</Chip>}
+            </div>
+          )}
+        </div>
+
+        {/* Pushed to the right edge and narrowed — long lines were running
+            most of the width and were hard to track back to. */}
+        <div
+          className="relative max-lg:mt-5 lg:col-start-7 lg:col-span-6 lg:ml-auto
+                     lg:max-w-[29rem] xl:col-start-8 xl:col-span-5"
+        >
+          {/* Local backing: the list runs down over the lit lanes, and a
+              full-width scrim tall enough to cover it would wash them out. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-x-7 -top-8 bottom-[-5rem] hidden lg:block"
+            style={{
+              // Held near-solid the whole way down the list, fading only in
+              // the gap below it — an earlier falloff left the last bullet
+              // sitting on a lit lane at about 40% backing.
+              background:
+                "linear-gradient(to bottom, rgba(4,6,11,0.92) 0%, rgba(4,6,11,0.9) 85%, transparent 100%)",
+            }}
+          />
+          <div className="relative">
+            <Tag region="kernels" note="EXPERIENCE" size="lg" />
+            <div className="mb-4 mt-4 h-px w-full bg-white/10" />
+            <Bullets items={job.bullets} color={color} size="lg" />
+          </div>
+        </div>
       </Settle>
 
       {/* the issue queue: every role, in flight order */}
@@ -323,7 +376,8 @@ function MemorySection() {
                   width: r === focus ? 26 : 12,
                   height: 2,
                   background: r === focus ? ACCENT.purple : "#33465c",
-                  boxShadow: r === focus ? `0 0 8px ${ACCENT.purple}` : undefined,
+                  boxShadow:
+                    r === focus ? `0 0 8px ${ACCENT.purple}` : undefined,
                 }}
               />
             ))}
@@ -359,7 +413,6 @@ function MemorySection() {
   );
 }
 
-
 /* ================================================================== *
  * 0x30 · SM ARRAY — a 3x2 overlay sitting directly on the cluster grid
  * ================================================================== */
@@ -381,10 +434,12 @@ function SMSection() {
       </div>
 
       {/* The grid maps one-to-one onto the physical clusters below it. */}
-      <div className="absolute inset-x-3 bottom-6 top-[7.5rem] mx-auto grid w-auto
+      <div
+        className="absolute inset-x-3 bottom-6 top-[7.5rem] mx-auto grid w-auto
                       grid-cols-2 grid-rows-3 gap-2 lg:inset-x-0 lg:bottom-12
                       lg:top-[9rem] lg:w-[min(64rem,92vw)] lg:grid-cols-3
-                      lg:grid-rows-2 lg:gap-3">
+                      lg:grid-rows-2 lg:gap-3"
+      >
         {SKILL_CLUSTERS.map((c, i) => {
           const on = i === focus;
           const color = ACCENT[c.accent];
@@ -460,37 +515,52 @@ function RegistersSection() {
       <Scrim from="bottom" height="40%" />
 
       <div className="relative flex h-full flex-col justify-between px-6 pb-14 pt-20 lg:px-10">
-        <Settle className="mx-auto max-w-2xl text-center">
-          <Tag region="registers" align="center" />
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink lg:text-4xl">
-            Off-clock
-          </h2>
-          <div className="mt-4 flex flex-col gap-3">
+        <Settle className="mx-auto max-w-3xl text-center">
+          {/* The tag carries the section name here, as it does in Education —
+              no separate heading above the copy. */}
+          <Tag region="registers" align="center" note="OFF-CLOCK" size="xl" />
+          <div className="mt-6 flex flex-col gap-4">
             {PERSONAL_BLURB.map((p, i) => (
-              <p key={i} className="text-[13px] leading-relaxed text-dim">
+              <p key={i} className="text-[18px] leading-relaxed text-dim">
                 {p}
               </p>
             ))}
           </div>
         </Settle>
 
-        <Settle className="mx-auto grid w-full max-w-5xl grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+        <Settle className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-4">
           {FAVORITES.map((f) => {
             const color = ACCENT[f.accent];
             return (
-              <Card key={f.reg} accent={color} className="p-4">
+              // Taller boxes with the value sitting at the base, so the extra
+              // height reads as deliberate rather than as slack under the text.
+              <Card
+                key={f.reg}
+                accent={color}
+                className="flex min-h-[10rem] flex-col justify-between p-5 sm:p-6"
+              >
                 <div className="flex items-center justify-between">
-                  <span className="hud-label tabular" style={{ color }}>
+                  <span
+                    className="font-mono text-[12px] uppercase leading-none tracking-[0.16em] tabular"
+                    style={{ color }}
+                  >
                     {f.reg}
                   </span>
                   <span
-                    className="size-1.5"
-                    style={{ background: color, boxShadow: `0 0 8px ${color}` }}
+                    className="size-2"
+                    style={{
+                      background: color,
+                      boxShadow: `0 0 10px ${color}`,
+                    }}
                   />
                 </div>
-                <div className="hud-label mt-3 text-faint">{f.label}</div>
-                <div className="mt-1.5 font-display text-[15px] font-medium leading-snug text-ink">
-                  {f.value}
+                <div>
+                  <div className="font-mono text-[11px] uppercase leading-none tracking-[0.16em] text-dim">
+                    {f.label}
+                  </div>
+                  <div className="mt-2 font-display text-[19px] font-medium leading-snug text-ink">
+                    {f.value}
+                  </div>
                 </div>
               </Card>
             );
@@ -505,17 +575,80 @@ function RegistersSection() {
  * 0x60 · HOST INTERFACE — centred, wide, the end of the line
  * ================================================================== */
 
+const ICON = {
+  width: 18,
+  height: 18,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+function CopyIcon() {
+  return (
+    <svg {...ICON} strokeWidth={1.8} aria-hidden>
+      <rect x="9" y="9" width="11" height="11" rx="1.5" />
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg {...ICON} strokeWidth={2.4} aria-hidden>
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+function ExternalIcon() {
+  return (
+    <svg {...ICON} strokeWidth={1.8} aria-hidden>
+      <path d="M15 3h6v6" />
+      <path d="M10 14 21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </svg>
+  );
+}
+
+/**
+ * Copy, with a fallback.
+ *
+ * The async clipboard API is refused outright in some embeddings even over a
+ * secure context. Swallowing that silently was survivable when the control
+ * said "COPY"; with an icon-only button a dead click is indistinguishable
+ * from a broken one, so fall back to the legacy path and report success so
+ * the tick only ever appears when something was really copied.
+ */
+async function writeClipboard(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
 function IoSection() {
   const [copied, setCopied] = useState<string | null>(null);
 
   const copy = async (label: string, value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(label);
-      setTimeout(() => setCopied((c) => (c === label ? null : c)), 1600);
-    } catch {
-      /* clipboard unavailable — the link still works */
-    }
+    if (!(await writeClipboard(value))) return;
+    setCopied(label);
+    setTimeout(() => setCopied((c) => (c === label ? null : c)), 1600);
   };
 
   return (
@@ -525,7 +658,7 @@ function IoSection() {
       <div className="relative flex h-full items-center justify-center px-6">
         <Settle className="w-full max-w-3xl">
           <div className="text-center">
-            <Tag region="io" align="center" />
+            <Tag region="io" align="center" note="CONTACT" size="xl" />
             <h2 className="mt-3 font-display text-[clamp(2rem,5vw,3.4rem)] font-bold tracking-tight text-ink">
               Open a link
             </h2>
@@ -538,41 +671,62 @@ function IoSection() {
           <div className="mt-8 flex flex-col gap-px border border-white/10 bg-white/8">
             {CONTACT.map((c) => {
               const color = ACCENT[c.accent];
-              return (
-                <div
-                  key={c.label}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-void/92 px-4 py-3.5"
-                >
-                  <span
-                    className="hud-label w-16 shrink-0"
-                    style={{ color }}
-                  >
-                    {c.label}
-                  </span>
-                  <a
-                    href={c.href}
-                    target={c.href.startsWith("http") ? "_blank" : undefined}
-                    rel="noreferrer noopener"
-                    className="pointer-events-auto min-w-0 flex-1 truncate font-display text-[15px] text-ink underline-offset-4 transition-colors hover:underline sm:text-[17px]"
-                    style={{ textDecorationColor: color }}
-                  >
-                    {c.value}
-                  </a>
-                  <span className="hud-label hidden shrink-0 text-faint sm:inline">
+              const done = copied === c.label;
+              // The whole finger is the target — the value is plain text, and
+              // the trailing glyph only advertises what the row will do.
+              const row =
+                "group pointer-events-auto flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 bg-void/92 px-4 py-3.5 text-left transition-colors hover:bg-[#131a27]/92";
+              const body = (
+                <>
+                  <span className="hud-label w-14 shrink-0 text-faint">
                     {c.lane}
                   </span>
-                  {c.copyable && (
-                    <button
-                      type="button"
-                      onClick={() => copy(c.label, c.value)}
-                      className="pointer-events-auto shrink-0 cursor-pointer border border-white/12 px-2.5 py-1 transition-colors hover:bg-white/[0.06]"
-                    >
-                      <span className="hud-label text-faint">
-                        {copied === c.label ? "COPIED" : "COPY"}
-                      </span>
-                    </button>
-                  )}
-                </div>
+                  <span className="hud-label w-16 shrink-0" style={{ color }}>
+                    {c.label}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate font-display text-[15px] text-ink sm:text-[17px]">
+                    {c.value}
+                  </span>
+                  <span
+                    className="shrink-0 p-1 text-faint transition-colors group-hover:text-ink"
+                    style={done ? { color } : undefined}
+                  >
+                    {c.copyable ? (
+                      done ? (
+                        <CheckIcon />
+                      ) : (
+                        <CopyIcon />
+                      )
+                    ) : (
+                      <ExternalIcon />
+                    )}
+                  </span>
+                </>
+              );
+
+              return c.copyable ? (
+                <button
+                  key={c.label}
+                  type="button"
+                  onClick={() => copy(c.label, c.value)}
+                  title={done ? "Copied" : `Copy ${c.value}`}
+                  aria-label={done ? `${c.label} copied` : `Copy ${c.label}`}
+                  className={row}
+                >
+                  {body}
+                </button>
+              ) : (
+                <a
+                  key={c.label}
+                  href={c.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  title="Jump off-chip"
+                  aria-label={`Open ${c.label} in a new tab`}
+                  className={row}
+                >
+                  {body}
+                </a>
               );
             })}
           </div>
@@ -596,12 +750,12 @@ export function Panels() {
   return (
     <>
       <AnimatePresence mode="wait">
-      {region === "host" && <HostSection key="host" />}
-      {region === "cache" && <CacheSection key="cache" />}
-      {region === "kernels" && <KernelsSection key="kernels" />}
-      {region === "memory" && <MemorySection key="memory" />}
-      {region === "sm" && <SMSection key="sm" />}
-      {region === "registers" && <RegistersSection key="registers" />}
+        {region === "host" && <HostSection key="host" />}
+        {region === "cache" && <CacheSection key="cache" />}
+        {region === "kernels" && <KernelsSection key="kernels" />}
+        {region === "memory" && <MemorySection key="memory" />}
+        {region === "sm" && <SMSection key="sm" />}
+        {region === "registers" && <RegistersSection key="registers" />}
         {region === "io" && <IoSection key="io" />}
       </AnimatePresence>
 

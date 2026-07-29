@@ -18,7 +18,9 @@
       "Bash(lsof -ti:3000)",
       "Bash(cat)",
       "Bash(node /tmp/zones.mjs)",
-      "Bash(node /tmp/pitch.mjs)"
+      "Bash(node /tmp/pitch.mjs)",
+      "Bash(sed -n '/^function KernelsSection/,/^}/p' src/components/panels/Panels.tsx)",
+      "Bash(sed -n '/export function Bullets/,/^}/p' src/components/panels/layout.tsx)"
     ]
   }
 }

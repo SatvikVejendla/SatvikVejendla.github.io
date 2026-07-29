@@ -98,6 +98,8 @@ export type Job = {
   active: boolean;
   accent: AccentName;
   bullets: string[];
+  /** Path under /public. The card reserves the space either way. */
+  logo?: string;
 };
 
 export const EXPERIENCE: Job[] = [

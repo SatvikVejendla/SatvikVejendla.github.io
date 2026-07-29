@@ -59,13 +59,14 @@ export function Settle({
 /**
  * The block identifier every section wears.
  *
- * `lg` is for sections where the tag *is* the heading rather than a label
- * above one — it has to carry the weight of a title on its own.
+ * `lg` and `xl` are for sections where the tag *is* the heading rather than a
+ * label above one — it has to carry the weight of a title on its own.
  */
 const TAG_BASE = "font-mono uppercase leading-none";
 const TAG_SIZE = {
   sm: "text-[0.5625rem] tracking-[0.24em]",
   lg: "text-[0.78rem] tracking-[0.18em] sm:text-[0.9rem]",
+  xl: "text-[0.95rem] tracking-[0.15em] sm:text-[1.15rem]",
 } as const;
 
 export function Tag({
@@ -85,7 +86,7 @@ export function Tag({
   return (
     <div
       className={`flex flex-wrap items-center ${
-        size === "lg" ? "gap-x-3 gap-y-1.5" : "gap-2"
+        size === "sm" ? "gap-2" : "gap-x-3 gap-y-1.5"
       } ${align === "center" ? "justify-center" : ""}`}
     >
       <span className={`${cls} tabular`} style={{ color: r.color }}>
@@ -124,24 +125,32 @@ export function Chip({
 }
 
 /** A bullet rendered as a retired instruction. */
+const BULLET_SIZE = {
+  sm: { list: "gap-2", text: "text-[12.5px]", dot: "mt-[7px]" },
+  lg: { list: "gap-4", text: "text-[17px]", dot: "mt-[11px]" },
+} as const;
+
 export function Bullets({
   items,
   color,
   className = "",
+  size = "sm",
 }: {
   items: readonly string[];
   color: string;
   className?: string;
+  size?: keyof typeof BULLET_SIZE;
 }) {
+  const v = BULLET_SIZE[size];
   return (
-    <ul className={`flex flex-col gap-2 ${className}`}>
+    <ul className={`flex flex-col ${v.list} ${className}`}>
       {items.map((b, i) => (
         <li
           key={i}
-          className="flex gap-2.5 text-[12.5px] leading-relaxed text-dim"
+          className={`flex gap-2.5 leading-relaxed text-dim ${v.text}`}
         >
           <span
-            className="mt-[7px] size-1 shrink-0"
+            className={`size-1 shrink-0 ${v.dot}`}
             style={{ background: color, boxShadow: `0 0 6px ${color}` }}
           />
           <span>{b}</span>
