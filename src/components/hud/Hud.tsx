@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
 import { rangeOf, weightOf } from "@/lib/journey";
 import { REGIONS, REGION_ORDER } from "@/lib/regions";
 import { useApp } from "@/lib/store";
@@ -78,37 +77,6 @@ function TopBar() {
   );
 }
 
-/** A hairline across the very bottom showing overall scroll position. */
-function ScrollBar() {
-  const [pct, setPct] = useState(0);
-
-  useEffect(() => {
-    const on = () => {
-      const max = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight,
-      );
-      setPct((window.scrollY / max) * 100);
-    };
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => {
-      window.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
-    };
-  }, []);
-
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-px bg-white/8">
-      <div
-        className="h-full bg-[color:var(--accent)]"
-        style={{ width: `${pct}%`, boxShadow: "0 0 8px var(--accent)" }}
-      />
-    </div>
-  );
-}
-
 export function Hud() {
   return (
     <motion.div
@@ -118,7 +86,6 @@ export function Hud() {
       className="pointer-events-none fixed inset-0 z-40"
     >
       <TopBar />
-      <ScrollBar />
     </motion.div>
   );
 }

@@ -356,10 +356,7 @@ function MemorySection() {
 
       <div className="absolute inset-x-6 top-[5.5rem] flex items-start justify-between gap-6 lg:inset-x-10">
         <div>
-          <Tag region="memory" />
-          <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink lg:text-3xl">
-            Projects
-          </h2>
+          <Tag region="memory" note="PROJECTS" size="xl" />
         </div>
 
         <Settle className="hidden text-right sm:block">
@@ -427,10 +424,7 @@ function SMSection() {
   return (
     <Section region="sm">
       <div className="absolute left-6 top-[5.5rem] lg:left-10">
-        <Tag region="sm" />
-        <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink">
-          SM Array
-        </h2>
+        <Tag region="sm" note="SKILLS" size="xl" />
       </div>
 
       {/* The grid maps one-to-one onto the physical clusters below it. */}
