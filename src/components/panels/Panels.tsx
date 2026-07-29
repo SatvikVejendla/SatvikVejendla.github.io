@@ -660,7 +660,7 @@ function IoSection() {
           <div className="text-center">
             <Tag region="io" align="center" note="CONTACT" size="xl" />
             <h2 className="mt-3 font-display text-[clamp(2rem,5vw,3.4rem)] font-bold tracking-tight text-ink">
-              Open a link
+              Jump off-chip
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-[13px] leading-relaxed text-dim">
               Four lanes out to the host. Open to GPU/ML systems work, research
@@ -721,7 +721,7 @@ function IoSection() {
                   href={c.href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  title="Jump off-chip"
+                  title={`Open ${c.value}`}
                   aria-label={`Open ${c.label} in a new tab`}
                   className={row}
                 >
