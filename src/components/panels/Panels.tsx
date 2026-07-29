@@ -328,7 +328,7 @@ function KernelsSection() {
                   {j.short}
                 </div>
                 <div className="hud-label mt-1 truncate text-faint">
-                  {j.active ? "RUNNING" : j.end}
+                  {j.active ? "PRESENT" : j.start}
                 </div>
               </button>
             );
@@ -656,9 +656,8 @@ function IoSection() {
             <h2 className="mt-3 font-display text-[clamp(2rem,5vw,3.4rem)] font-bold tracking-tight text-ink">
               Jump off-chip
             </h2>
-            <p className="mx-auto mt-3 max-w-lg text-[13px] leading-relaxed text-dim">
-              Four lanes out to the host. Open to GPU/ML systems work, research
-              collaborations, and anything that needs kernels made faster.
+            <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-dim">
+              Four lanes out to the host. Happy to talk GPUs, ML systems, hobbies, or what's next.
             </p>
           </div>
 
@@ -725,11 +724,6 @@ function IoSection() {
             })}
           </div>
 
-          <div className="mt-6 text-center text-[11px] leading-relaxed text-faint">
-            {IDENTITY.name} · {IDENTITY.headline}
-            <br />
-            Built with Next.js, React Three Fiber and Tailwind CSS.
-          </div>
         </Settle>
       </div>
     </Section>
