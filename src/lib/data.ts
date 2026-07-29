@@ -261,13 +261,25 @@ export type Project = {
   accent: AccentName;
   category: string;
   bank: string;
-  capacity: string;
   bullets: string[];
   links: { github?: string; live?: string };
   status: ProjectStatus;
 };
 
 export const PROJECTS: Project[] = [
+  {
+    id: "xec",
+    name: "Xec",
+    tagline: "Developer CLI tool for using local LLMs to debug workflows",
+    tech: ["Go", "Cobra", "Ollama"],
+    date: "June 2026",
+    accent: "orange",
+    category: "LLM",
+    bank: "BANK-0",
+    bullets: ["Developer CLI tool for using local LLMs to debug workflows"],
+    links: { github: "#" },
+    status: "COMPLETE",
+  },
   {
     id: "cuda-gpt",
     name: "CUDA GPT",
@@ -276,8 +288,7 @@ export const PROJECTS: Project[] = [
     date: "Apr 2026",
     accent: "orange",
     category: "COMPUTE",
-    bank: "BANK-0",
-    capacity: "96 GB",
+    bank: "BANK-1",
     bullets: [
       "GPT-style Transformer inference and training engine from the ground up in C++/CUDA, bypassing high-level libraries (PyTorch/TensorFlow/Thrust)",
       "Fused Multi-Head Attention & LayerNorm reducing global memory round-trips and maximizing arithmetic intensity",
@@ -289,6 +300,41 @@ export const PROJECTS: Project[] = [
     status: "IN_PROGRESS",
   },
   {
+    id: "rl-agents",
+    name: "CUDA RL Environment",
+    tagline: "RL environment for training and evaluating RL agents in CUDA",
+    tech: ["CUDA", "C++", "Python", "Torch", "RL", "Docker"],
+    date: "Apr 2026",
+    accent: "cyan",
+    category: "AI",
+    bank: "BANK-2",
+    bullets: [
+      "Designed RL training environment for LLM agents to synthesize CUDA/C++ attention kernels (targeting FlashAttention)",
+      "Formulating multi-objective reward infrastructure for RL agents operating over program space, integrating stress testing, numerical stability, and GPU memory throughput into a unified objective for iterative policy optimization",
+      "Built a containerized Docker sandbox for agent execution in isolated environments with GPU/CUDA support for scoring",
+    ],
+    links: {},
+    status: "COMPLETE",
+  },
+  {
+    id: "snn",
+    name: "SNN Quadruped Locomotion",
+    tagline:
+      "Diffusion-generated quadruped locomotion with SNN temporal extractors",
+    tech: ["Python", "Gymnasium", "Torch", "Mujoco", "PPO", "SNN"],
+    date: "Nov 2025",
+    accent: "orange",
+    category: "ROBOTICS",
+    bank: "BANK-3",
+    bullets: [
+      "Designed a hybrid locomotion system with adaptive spiking neural networks (ALIF) as temporal extractors",
+      "Trained diffusion models on path trajectories in Mujoco quadruped environments",
+      "Combined temporal extractors with PPO to generate efficient locomotion policies",
+    ],
+    links: { github: "#" },
+    status: "RESEARCH",
+  },
+  {
     id: "sqlengine",
     name: "GPU-Accelerated SQL Query Engine",
     tagline: "GPU-accelerated SQL query engine for large-scale data processing",
@@ -296,60 +342,10 @@ export const PROJECTS: Project[] = [
     date: "Apr 2026",
     accent: "orange",
     category: "COMPUTE",
-    bank: "BANK-1",
-    capacity: "64 GB",
+    bank: "BANK-4",
     bullets: [
       "GPU-accelerated SQL query engine for large-scale data processing",
       "Profiled on NVIDIA Blackwell (RTX 5080) via Nsight Compute — resolved cache bottlenecks",
-    ],
-    links: {},
-    status: "IN_PROGRESS",
-  },
-  {
-    id: "kernelsearch",
-    name: "Kernel Configuration Search",
-    tagline: "Automated CUDA kernel performance exploration",
-    tech: ["CUDA", "C++", "Nsight Compute", "RTX 5080"],
-    date: "Mar 2026",
-    accent: "orange",
-    category: "COMPUTE",
-    bank: "BANK-8",
-    capacity: "64 GB",
-    bullets: [
-      "Designed a CUDA kernel performance exploration system that automates structured parameter sweeps across execution configurations",
-      "Supports block size, warp scheduling, memory tiling hierarchy, and grid decomposition strategies",
-    ],
-    links: {},
-    status: "IN_PROGRESS",
-  },
-  {
-    id: "xec",
-    name: "Xec",
-    tagline: "Developer CLI tool for using local LLMs to debug workflows",
-    tech: ["Go", "Cobra", "Ollama"],
-    date: "June 2026",
-    accent: "orange",
-    category: "LLM",
-    bank: "BANK-0",
-    capacity: "96 GB",
-    bullets: ["Developer CLI tool for using local LLMs to debug workflows"],
-    links: { github: "#" },
-    status: "COMPLETE",
-  },
-  {
-    id: "gemma",
-    name: "DebugERR",
-    tagline:
-      "Fine-tuned LLM for automatically detecting errors and providing actionable fixes",
-    tech: ["Python", "LangChain", "LoRA", "Gemma 4", "Testing"],
-    date: "Apr 2026",
-    accent: "pink",
-    category: "LLM",
-    bank: "BANK-2",
-    capacity: "48 GB",
-    bullets: [
-      "Fine-tuned Gemma 4 model with QLoRA and RLHF for error detection and code repair in software codebases",
-      "Developed a pipeline that maps stack traces and error messages to likely root causes and generates targeted code fixes using the fine-tuned model",
     ],
     links: {},
     status: "IN_PROGRESS",
@@ -362,8 +358,7 @@ export const PROJECTS: Project[] = [
     date: "Jan 2025",
     accent: "pink",
     category: "LLM",
-    bank: "BANK-3",
-    capacity: "48 GB",
+    bank: "BANK-5",
     bullets: [
       "Reverse-engineered iMessage SQLite schema with SQL-based data extraction pipelines for entity data",
       "Fine-tuned Llama 3.1 8B with LoRA on RTX A4500 to replicate personal linguistic style",
@@ -372,23 +367,20 @@ export const PROJECTS: Project[] = [
     status: "RESEARCH",
   },
   {
-    id: "snn",
-    name: "SNN Quadruped Locomotion",
-    tagline:
-      "Diffusion-generated quadruped locomotion with SNN temporal extractors",
-    tech: ["Python", "Gymnasium", "Torch", "Mujoco", "PPO", "SNN"],
-    date: "Nov 2025",
+    id: "kernelsearch",
+    name: "Kernel Configuration Search",
+    tagline: "Automated CUDA kernel performance exploration",
+    tech: ["CUDA", "C++", "Nsight Compute", "RTX 5080"],
+    date: "Mar 2026",
     accent: "orange",
-    category: "ROBOTICS",
-    bank: "BANK-5",
-    capacity: "32 GB",
+    category: "COMPUTE",
+    bank: "BANK-6",
     bullets: [
-      "Designed a hybrid locomotion system with adaptive spiking neural networks (ALIF) as temporal extractors",
-      "Trained diffusion models on path trajectories in Mujoco quadruped environments",
-      "Combined temporal extractors with PPO to generate efficient locomotion policies",
+      "Designed a CUDA kernel performance exploration system that automates structured parameter sweeps across execution configurations",
+      "Supports block size, warp scheduling, memory tiling hierarchy, and grid decomposition strategies",
     ],
-    links: { github: "#" },
-    status: "RESEARCH",
+    links: {},
+    status: "IN_PROGRESS",
   },
   {
     id: "vex",
@@ -398,8 +390,7 @@ export const PROJECTS: Project[] = [
     date: "Apr 2023",
     accent: "cyan",
     category: "ROBOTICS",
-    bank: "BANK-4",
-    capacity: "32 GB",
+    bank: "BANK-7",
     bullets: [
       "Modular robot control framework with PID motion tuning, Odometry, and Pure Pursuit path tracking",
       "React Native scouting app with optimized heuristics to predict match performance from live telemetry data",
@@ -415,8 +406,7 @@ export const PROJECTS: Project[] = [
     date: "Dec 2025",
     accent: "purple",
     category: "FULLSTACK",
-    bank: "BANK-6",
-    capacity: "64 GB",
+    bank: "BANK-8",
     bullets: [
       "AI-driven journaling platform with automatic mood classification and semantic tag extraction using Llama 3.2",
       "LLM companion with context-aware responses via RAG and semantic embedding search pipelines",
@@ -442,8 +432,7 @@ export const PROJECTS: Project[] = [
     date: "Oct 2025",
     accent: "purple",
     category: "FULLSTACK",
-    bank: "BANK-7",
-    capacity: "64 GB",
+    bank: "BANK-9",
     bullets: [
       "Jira-inspired productivity platform featuring time blocking, task management, and Kanban workflows",
       "Implemented custom OAuth2 authentication, user analytics, and calendar integrations with Google API",
@@ -469,8 +458,7 @@ export const PROJECTS: Project[] = [
     date: "Feb 2021",
     accent: "pink",
     category: "NLP",
-    bank: "BANK-9",
-    capacity: "48 GB",
+    bank: "BANK-10",
     bullets: [
       "Built Mentalth, an AI-powered Discord bot for real-time detection of cyberbullying and mental health risk signals across user conversations",
       "Developed a dual-model architecture combining a TensorFlow toxicity classifier (Node.js) and a custom NLP pipeline (Python + Keras) for depression and suicide risk detection",
@@ -489,8 +477,7 @@ export const PROJECTS: Project[] = [
     date: "Mar 2021",
     accent: "cyan",
     category: "AI",
-    bank: "BANK-10",
-    capacity: "48 GB",
+    bank: "BANK-11",
     bullets: [
       "Implemented NeuroEvolution of Augmenting Topologies (NEAT) from scratch in JavaScript, creating a flexible and extensible framework for evolving artificial neural networks",
       "Built genetic algorithm components including mutation, crossover, and speciation to evolve neural network architectures over generations",

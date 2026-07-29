@@ -72,9 +72,9 @@ export function useJourney() {
       // it change on the spot at the midpoint.
       const i0 = Math.floor(scroll.progress);
       const i1 = Math.min(LAST_STOP, i0 + 1);
-      const within =
-        STOPS[i0].region === STOPS[i1].region &&
-        INSTANT_WITHIN.includes(STOPS[i0].region);
+      const sameRegion = STOPS[i0].region === STOPS[i1].region;
+      const within = sameRegion && INSTANT_WITHIN.includes(STOPS[i0].region);
+      scroll.crossing = !sameRegion;
 
       const settle = within ? 1 : settleAt(Math.abs(scroll.progress - index));
       scroll.settle = settle;

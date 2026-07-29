@@ -479,8 +479,8 @@ function MemorySection() {
             </span>
           ))}
         </Settle>
-        <span className="hud-label text-faint">
-          CLICK A BANK TO READ IT · SCROLL FOR THE NEXT ROW
+        <span className="hud-label text-faint text-lg">
+          CLICK A BANK TO READ IT
         </span>
       </div>
     </Section>
@@ -506,8 +506,8 @@ function SMSection() {
 
       {/* The grid maps one-to-one onto the physical clusters below it. */}
       <div
-        className="absolute inset-x-3 bottom-6 top-[7.5rem] mx-auto grid w-auto
-                      grid-cols-2 grid-rows-3 gap-2 lg:inset-x-0 lg:bottom-12
+        className="absolute inset-x-3 bottom-16 top-[7.5rem] mx-auto grid w-auto
+                      grid-cols-2 grid-rows-3 gap-2 lg:inset-x-0 lg:bottom-20
                       lg:top-[9rem] lg:w-[min(64rem,92vw)] lg:grid-cols-3
                       lg:grid-rows-2 lg:gap-3"
       >
@@ -570,6 +570,14 @@ function SMSection() {
             </button>
           );
         })}
+      </div>
+
+      {/* Hover drives this section, so say so — the same note the memory
+          array carries about clicking a bank. */}
+      <div className="absolute inset-x-0 bottom-6 flex justify-center px-6 lg:bottom-10">
+        <span className="hud-label text-faint text-lg">
+          HOVER A CLUSTER TO SEE SPECIFIC SKILLS
+        </span>
       </div>
     </Section>
   );

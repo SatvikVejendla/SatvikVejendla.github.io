@@ -72,7 +72,7 @@ export function ProjectModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.98 }}
             transition={{ duration: 0.42, ease: EASE }}
-            className="hud-panel bracket scanlines relative flex max-h-[86svh] w-full max-w-3xl flex-col"
+            className="hud-panel scanlines relative flex max-h-[86svh] w-full max-w-3xl flex-col"
             style={{ "--accent": ACCENT[p.accent] } as React.CSSProperties}
           >
             <header className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-7 sm:py-5">
@@ -84,9 +84,7 @@ export function ProjectModal() {
                   >
                     {p.bank}
                   </span>
-                  <span className="hud-label text-faint">
-                    {p.capacity} · {p.category}
-                  </span>
+                  <span className="hud-label text-faint">{p.category}</span>
                   <span
                     className="hud-label border px-2 py-0.5"
                     style={{
@@ -114,9 +112,20 @@ export function ProjectModal() {
                 type="button"
                 onClick={close}
                 aria-label="Close"
-                className="shrink-0 cursor-pointer border border-white/15 px-3 py-1.5 transition-colors hover:bg-white/[0.07]"
+                className="shrink-0 cursor-pointer p-1 text-faint transition-colors hover:text-ink"
               >
-                <span className="hud-label text-dim">ESC ✕</span>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  aria-hidden
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
               </button>
             </header>
 

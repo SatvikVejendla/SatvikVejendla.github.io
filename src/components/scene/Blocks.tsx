@@ -2,9 +2,10 @@
 
 import { Edges, Html } from "@react-three/drei";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { damp, hash } from "@/lib/anim";
+import { scroll } from "@/lib/journey";
 import {
   ACCENT,
   EXPERIENCE,
@@ -59,22 +60,27 @@ const PLATE_D = MEM_CELL.d - GUTTER;
  */
 const LABEL_UNITS = PLATE_W - 0.4;
 const LABEL_PX = 420;
+/** Rules flanking the plate's address line. */
+const HAIRLINE = { flex: 1, height: 1, opacity: 0.5 } as const;
 const LABEL_DISTANCE_FACTOR = (400 * LABEL_UNITS) / LABEL_PX;
 
 function MemoryPlate({
   index,
   active,
   inSection,
+  labelled,
 }: {
   index: number;
   /** True when this plate's row is the one the camera is parked on. */
   active: boolean;
   /**
-   * True while the journey is in the projects region. Gates both the label
-   * and the interactivity: elsewhere on the die these plates are just
-   * scenery you happen to fly over, so they must not react to the pointer.
+   * True while the journey is in the projects region. Gates the
+   * interactivity: elsewhere on the die these plates are just scenery you
+   * happen to fly over, so they must not react to the pointer.
    */
   inSection: boolean;
+  /** True once the camera has settled enough for the label to sit true. */
+  labelled: boolean;
 }) {
   const project = PROJECTS[index];
   const accent = ACCENT[project.accent];
@@ -196,7 +202,7 @@ function MemoryPlate({
           drei maps one world unit to 400/distanceFactor pixels, so at
           distanceFactor 4 the 420px block is 4.2 units wide — a comfortable
           fit inside a plate of PLATE_W. */}
-      {inSection && (
+      {labelled && (
         <Html
           transform
           rotation-x={-Math.PI / 2}
@@ -235,44 +241,70 @@ function MemoryPlate({
               opacity: active ? 1 : 0.32,
             }}
           >
+            {/* Bank and category read as the plate's address, so they get
+                the HUD's tracking and sit between two rules like a stamp. */}
             <div
               style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: 15,
-                letterSpacing: "0.24em",
-                textTransform: "uppercase",
-                color: accent,
-                marginBottom: 10,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 12,
+                marginBottom: 14,
+                paddingInline: 22,
               }}
             >
-              {project.bank} · {project.category}
+              <span style={{ ...HAIRLINE, background: accent }} />
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 15,
+                  letterSpacing: "0.24em",
+                  textTransform: "uppercase",
+                  color: accent,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {project.bank} · {project.category}
+              </span>
+              <span style={{ ...HAIRLINE, background: accent }} />
             </div>
             <div
               style={{
                 fontFamily: "var(--font-display)",
-                fontSize: 38,
-                fontWeight: 600,
-                lineHeight: 1.06,
-                letterSpacing: "-0.025em",
-                color: "#e8f1f8",
-                textShadow: "0 2px 22px rgba(0,0,0,0.95)",
-                paddingInline: 14,
+                fontSize: 44,
+                fontWeight: 700,
+                lineHeight: 1.02,
+                letterSpacing: "-0.035em",
+                color: "#ffffff",
+                // A dark bed for contrast over a lit plate, then a wash of the
+                // plate's own accent so the name reads as etched into it
+                // rather than as text dropped on top.
+                textShadow: `0 2px 24px rgba(0,0,0,0.95), 0 0 38px ${accent}66`,
+                paddingInline: 12,
               }}
             >
               {project.name}
             </div>
-            {/* Only the row under the camera carries its tagline; otherwise
-                three rows of body copy compete at once. */}
+            <span
+              style={{
+                display: "block",
+                width: 44,
+                height: 2,
+                margin: "16px auto 14px",
+                background: accent,
+                boxShadow: `0 0 12px ${accent}`,
+              }}
+            />
+            {/* Every plate carries its tagline; the row under the camera is
+                told apart by the whole label lifting out of its dimmed rest
+                state, not by being the only one with body copy. */}
             <div
               style={{
                 fontFamily: "var(--font-mono)",
-                fontSize: 16,
-                lineHeight: 1.45,
-                color: "#8ea3b8",
-                marginTop: 12,
-                paddingInline: 26,
-                transition: "opacity 420ms ease",
-                opacity: active ? 1 : 0,
+                fontSize: 21,
+                lineHeight: 1.4,
+                color: "#c2d3e2",
+                paddingInline: 22,
               }}
             >
               {project.tagline}
@@ -289,6 +321,23 @@ export function MemoryArray() {
   const focus = useApp((s) => s.focus);
   const inSection = region === "memory";
 
+  /**
+   * The labels are DOM, laid onto the plates by a CSS 3D matrix that drei
+   * derives from the camera's view and projection matrices — but not from the
+   * projection *view offset*, which the rig applies to slide the framed block
+   * clear of the copy over it. Every region offsets by a different amount, so
+   * while a crossing interpolates between two of them the labels drift off
+   * their plates by as much as the offset itself: the die is shifted, the text
+   * over it is not. Hold them until the offset is steady and they line up.
+   */
+  const [labelled, setLabelled] = useState(false);
+  useFrame(() => {
+    // `settle` covers being parked on the region's last stop, where the span
+    // ahead already belongs to the next region but the camera has not moved.
+    const show = inSection && (!scroll.crossing || scroll.settle > 0.5);
+    if (show !== labelled) setLabelled(show);
+  });
+
   return (
     <group>
       {PROJECTS.map((p, i) => (
@@ -297,6 +346,7 @@ export function MemoryArray() {
           index={i}
           active={inSection && memRowOf(i) === focus}
           inSection={inSection}
+          labelled={labelled}
         />
       ))}
     </group>
@@ -520,7 +570,6 @@ function SMCluster({ index, focused }: { index: number; focused: boolean }) {
     }
   });
 
-
   return (
     <group position={[p.x, 0, p.z]}>
       <mesh position-y={0.06}>
@@ -550,7 +599,7 @@ function SMCluster({ index, focused }: { index: number; focused: boolean }) {
       </instancedMesh>
 
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[0, 0.24, s * (SM_CELL.d - GUTTER) / 2]}>
+        <mesh key={s} position={[0, 0.24, (s * (SM_CELL.d - GUTTER)) / 2]}>
           <boxGeometry args={[SM_CELL.w - GUTTER, 0.28, 0.12]} />
           <meshStandardMaterial
             color="#0a121c"
@@ -645,7 +694,6 @@ export function L2Cache() {
     }
   });
 
-
   return (
     <group position={[L2.x, 0, L2.z]}>
       <mesh position-y={0.24}>
@@ -690,7 +738,12 @@ export function RegisterFile() {
   useFrame((_, dt) => {
     mats.current.forEach((m) => {
       if (!m) return;
-      m.emissiveIntensity = damp(m.emissiveIntensity, focused ? 0.22 : 0.05, 5, dt);
+      m.emissiveIntensity = damp(
+        m.emissiveIntensity,
+        focused ? 0.22 : 0.05,
+        5,
+        dt,
+      );
     });
     caps.current.forEach((m) => {
       if (!m) return;

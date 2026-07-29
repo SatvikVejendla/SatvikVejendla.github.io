@@ -17,6 +17,14 @@ const LINES: [string, string][] = [
   ["0.219", "READY"],
 ];
 
+/*
+ * Budget for the whole readout, hand-off included: 200 + 8 x 130 + 260 =
+ * 1500ms. The last line lands and the die takes over on top of it.
+ */
+const FIRST_LINE_MS = 200;
+const LINE_MS = 130;
+const HANDOFF_MS = 260;
+
 /**
  * A short POST readout that dissolves on its own. No gate, no button — as
  * soon as the lines have run and the canvas has painted, the die takes over.
@@ -31,7 +39,10 @@ export function Boot() {
 
   useEffect(() => {
     if (booted || done) return;
-    const t = setTimeout(() => setShown((s) => s + 1), shown === 0 ? 200 : 82);
+    const t = setTimeout(
+      () => setShown((s) => s + 1),
+      shown === 0 ? FIRST_LINE_MS : LINE_MS,
+    );
     return () => clearTimeout(t);
   }, [shown, booted, done]);
 
@@ -45,7 +56,7 @@ export function Boot() {
 
   useEffect(() => {
     if (booted || !done || !(ready || timedOut)) return;
-    const t = setTimeout(() => useApp.getState().boot(), 320);
+    const t = setTimeout(() => useApp.getState().boot(), HANDOFF_MS);
     return () => clearTimeout(t);
   }, [booted, done, ready, timedOut]);
 
@@ -58,18 +69,20 @@ export function Boot() {
           key="boot"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, filter: "blur(14px)" }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
           className="scanlines fixed inset-0 z-50 flex items-center justify-center bg-void px-6"
         >
-          <div className="w-full max-w-[min(46rem,90vw)]">
-            <div className="mb-5 flex items-baseline justify-between border-b border-cyan/20 pb-2">
-              <span className="hud-label text-cyan">$ nvidia-smi --query</span>
-              <span className="hud-label tabular text-faint">
+          <div className="w-full max-w-[min(62rem,92vw)]">
+            <div className="mb-7 flex items-baseline justify-between border-b border-cyan/20 pb-3">
+              <span className="hud-label text-[0.8rem] text-cyan sm:text-[0.95rem]">
+                $ nvidia-smi --query
+              </span>
+              <span className="hud-label tabular text-[0.8rem] text-faint sm:text-[0.95rem]">
                 POST {progress.toFixed(0)}%
               </span>
             </div>
 
-            <div className="min-h-[14rem] font-mono text-[11px] leading-[1.65] sm:text-xs">
+            <div className="mb-7 font-mono text-[15px] leading-[1.7] sm:text-[17px]">
               {LINES.slice(0, shown).map(([ts, text], i) => {
                 const last = i === LINES.length - 1;
                 return (
@@ -78,7 +91,7 @@ export function Boot() {
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.16 }}
-                    className="flex gap-3"
+                    className="flex gap-4"
                   >
                     <span className="shrink-0 tabular text-faint">[{ts}]</span>
                     <span className={last ? "text-cyan" : "text-dim"}>
@@ -88,34 +101,17 @@ export function Boot() {
                 );
               })}
               {!done && (
-                <span className="anim-blink inline-block h-3 w-2 bg-cyan align-middle" />
+                <span className="anim-blink inline-block h-4 w-2.5 bg-cyan align-middle" />
               )}
             </div>
 
-            <div className="relative mt-5 h-px w-full overflow-hidden bg-cyan/15">
+            <div className="relative mt-1 h-[2px] w-full overflow-hidden bg-cyan/15">
               <motion.div
                 className="absolute inset-y-0 left-0 bg-cyan"
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.18 }}
               />
             </div>
-
-            <AnimatePresence>
-              {done && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1, duration: 0.45 }}
-                  className="mt-8"
-                >
-                  <div className="hud-label mb-2 text-faint">DEVICE 0</div>
-                  <div className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-                    {IDENTITY.name}
-                  </div>
-                  <div className="hud-label mt-2 text-cyan">{IDENTITY.arch}</div>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         </motion.div>
       )}

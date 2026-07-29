@@ -154,4 +154,6 @@ export const scroll = {
   progress: 0,
   /** 1 when parked on a stop, 0 mid-transition. Drives content opacity. */
   settle: 1,
+  /** True while the span under way joins two different regions. */
+  crossing: false,
 };
