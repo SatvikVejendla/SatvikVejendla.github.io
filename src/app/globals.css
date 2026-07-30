@@ -207,3 +207,12 @@ html::-webkit-scrollbar {
   white-space: nowrap;
   border-width: 0;
 }
+
+/* Cancels the camera's projection view offset for DOM laid onto the die.
+   See the note in CameraRig — WebGL honours the offset, CSS does not. */
+.die-label-layer {
+  transform: translate(
+    calc(var(--view-dx, 0px) * -1),
+    calc(var(--view-dy, 0px) * -1)
+  );
+}

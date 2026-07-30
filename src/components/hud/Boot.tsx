@@ -75,16 +75,16 @@ export function Boot() {
           className="scanlines fixed inset-0 z-50 flex items-center justify-center bg-void px-6"
         >
           <div className="w-full max-w-[min(62rem,92vw)]">
-            <div className="mb-7 flex items-baseline justify-between border-b border-cyan/20 pb-3">
-              <span className="hud-label text-[0.8rem] text-cyan sm:text-[0.95rem]">
+            <div className="mb-5 flex items-baseline justify-between border-b border-cyan/20 pb-2.5 sm:mb-7 sm:pb-3">
+              <span className="hud-label text-[0.62rem] text-cyan sm:text-[0.95rem]">
                 $ nvidia-smi --query
               </span>
-              <span className="hud-label tabular text-[0.8rem] text-faint sm:text-[0.95rem]">
+              <span className="hud-label tabular text-[0.62rem] text-faint sm:text-[0.95rem]">
                 POST {progress.toFixed(0)}%
               </span>
             </div>
 
-            <div className="mb-7 font-mono text-[15px] leading-[1.7] sm:text-[17px]">
+            <div className="mb-5 font-mono text-[11.5px] leading-[1.75] sm:mb-7 sm:text-[17px] sm:leading-[1.7]">
               {LINES.slice(0, shown).map(([ts, text], i) => {
                 const last = i === LINES.length - 1;
                 return (
@@ -93,7 +93,7 @@ export function Boot() {
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.16 }}
-                    className="flex gap-4"
+                    className="flex gap-2.5 sm:gap-4"
                   >
                     <span className="shrink-0 tabular text-faint">[{ts}]</span>
                     <span className={last ? "text-cyan" : "text-dim"}>
@@ -103,7 +103,7 @@ export function Boot() {
                 );
               })}
               {!done && (
-                <span className="anim-blink inline-block h-4 w-2.5 bg-cyan align-middle" />
+                <span className="anim-blink inline-block h-3 w-2 bg-cyan align-middle sm:h-4 sm:w-2.5" />
               )}
             </div>
 

@@ -65,8 +65,8 @@ export function Settle({
 const TAG_BASE = "font-mono uppercase leading-none";
 const TAG_SIZE = {
   sm: "text-[0.5625rem] tracking-[0.24em]",
-  lg: "text-[0.78rem] tracking-[0.18em] sm:text-[0.9rem]",
-  xl: "text-[0.95rem] tracking-[0.15em] sm:text-[1.15rem]",
+  lg: "text-[0.68rem] tracking-[0.16em] sm:text-[0.9rem] sm:tracking-[0.18em]",
+  xl: "text-[0.8rem] tracking-[0.14em] sm:text-[1.15rem] sm:tracking-[0.15em]",
 } as const;
 
 export function Tag({
@@ -112,7 +112,7 @@ export function Chip({
 }) {
   return (
     <span
-      className="inline-flex items-center border px-2 py-[3px] text-[10px] tracking-wide text-dim"
+      className="inline-flex items-center border px-1.5 py-[2px] text-[9.5px] tracking-wide text-dim sm:px-2 sm:py-[3px] sm:text-[10px]"
       style={{
         borderColor: color ? `${color}55` : "#ffffff1f",
         color: color ?? undefined,
@@ -127,7 +127,11 @@ export function Chip({
 /** A bullet rendered as a retired instruction. */
 const BULLET_SIZE = {
   sm: { list: "gap-2", text: "text-[12.5px]", dot: "mt-[7px]" },
-  lg: { list: "gap-4", text: "text-[17px]", dot: "mt-[11px]" },
+  lg: {
+    list: "gap-2.5 lg:gap-4",
+    text: "text-[13.5px] lg:text-[17px]",
+    dot: "mt-[7px] lg:mt-[11px]",
+  },
 } as const;
 
 export function Bullets({

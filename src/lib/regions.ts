@@ -45,6 +45,13 @@ export const memPos = (i: number) => ({
   x: memColX(i % MEM_COLS),
   z: memRowZ(memRowOf(i)),
 });
+/**
+ * Where a portrait camera aims. North of the array's own centre, so the grid
+ * lands below the section header rather than under it — the projection view
+ * offset has already lifted everything by a fifth of the viewport.
+ */
+export const MEM_VIEW_Z = (MEM_Z0 + memRowZ(MEM_ROWS - 1)) / 2 - 3.4;
+
 export const MEM_W = MEM_COLS * MEM_CELL.w;
 export const MEM_D = MEM_ROWS * MEM_CELL.d;
 
@@ -89,13 +96,7 @@ export const KERNEL_SPINE_X = LANE_X0 - 0.9;
 export const MEM_BUS_Z = MEM_Z0 - MEM_CELL.d / 2 - GUTTER / 2;
 
 export type RegionId =
-  | "host"
-  | "memory"
-  | "kernels"
-  | "sm"
-  | "cache"
-  | "registers"
-  | "io";
+  "host" | "memory" | "kernels" | "sm" | "cache" | "registers" | "io";
 
 export type Pose = {
   pos: [number, number, number];
@@ -114,7 +115,12 @@ export type Region = {
   label: string;
   accent: AccentName;
   color: string;
-  pose: (focus: number) => Pose;
+  /**
+   * `narrow` is set on portrait viewports, where the horizontal field of view
+   * collapses to under half the vertical one. A block that fits across a
+   * desktop can fall off both sides of a phone unless the pose says otherwise.
+   */
+  pose: (focus: number, narrow?: boolean) => Pose;
   /**
    * Where this section's layout leaves room for the die, as a fraction of the
    * viewport. Applied as a projection view offset, so the framed block slides
@@ -146,11 +152,25 @@ export const REGIONS: Record<RegionId, Region> = {
     color: ACCENT.purple,
     // Straight down over one row of three. Scrolling walks the array north,
     // so the rows travel down the screen the way a list would.
-    pose: (f) => ({
-      pos: [0, 10.4, memRowZ(f) + 2.6],
-      target: [0, 0.5, memRowZ(f)],
-      fov: 42,
-    }),
+    /*
+     * Three banks across is 9.6 units wide. A portrait camera at desktop
+     * height sees barely four of them, so the outer columns fall off both
+     * edges — pull back until the whole array is on screen at once. From
+     * there a row is picked out by lighting rather than by flying to it, so
+     * the pose holds still and only the highlight moves.
+     */
+    pose: (f, narrow) =>
+      narrow
+        ? {
+            pos: [0, 26, MEM_VIEW_Z + 6.2],
+            target: [0, 0.5, MEM_VIEW_Z],
+            fov: 42,
+          }
+        : {
+            pos: [0, 10.4, memRowZ(f) + 2.6],
+            target: [0, 0.5, memRowZ(f)],
+            fov: 42,
+          },
     frame: { x: 0, y: -0.02 },
   },
 
@@ -177,9 +197,22 @@ export const REGIONS: Record<RegionId, Region> = {
     accent: "green",
     color: ACCENT.green,
     // Near top-down: the on-screen 3x2 grid sits over the physical 3x2 array.
-    pose: (f) => {
+    pose: (f, narrow) => {
       const p = smPos(f);
       const { x: cx, z: cz } = SM_CENTRE;
+      // Three clusters across is 9.3 units; a portrait camera at this height
+      // sees under half of that, so the array spills off both edges. Pull
+      // back and stop drifting — with the whole grid framed there is nowhere
+      // to drift to, and the overlay picks the cluster out anyway.
+      if (narrow) {
+        // Aim north of the array so it lands in the middle of the frame: the
+        // view offset has already lifted everything by a fifth of the
+        // viewport, which at this distance is about 4.7 units of die.
+        // As far forward as the array's own width allows: any closer and the
+        // outer columns start leaving the frame again.
+        const z = cz - 4.7;
+        return { pos: [cx, 22.5, z + 5], target: [cx, 0.3, z], fov: 40 };
+      }
       // Drift a fifth of the way toward the cluster being read.
       return {
         pos: [cx + (p.x - cx) * 0.22, 10.8, cz + (p.z - cz) * 0.22 + 2.2],
@@ -208,9 +241,12 @@ export const REGIONS: Record<RegionId, Region> = {
     label: "Off-Clock",
     accent: "pink",
     color: ACCENT.pink,
-    pose: () => ({
-      pos: [REG.x, 4.6, REG.z + 8.7],
-      target: [REG.x, 0.7, REG.z + 0.3],
+    // The block is 9.3 units wide, so portrait needs the same retreat the
+    // arrays do — along the same sight line, roughly two and a half times
+    // out, and aimed north of the block so it sits centred under the lift.
+    pose: (_f, narrow) => ({
+      pos: narrow ? [REG.x, 9.8, REG.z + 16] : [REG.x, 4.6, REG.z + 8.7],
+      target: narrow ? [REG.x, 0.7, REG.z - 4] : [REG.x, 0.7, REG.z + 0.3],
       fov: 44,
     }),
     frame: { x: 0, y: -0.17 },
@@ -223,7 +259,11 @@ export const REGIONS: Record<RegionId, Region> = {
     label: "Contact",
     accent: "yellow",
     color: ACCENT.yellow,
-    pose: () => ({ pos: [0, 4.0, 16], target: [0, 0.3, PCIE.z + 0.6], fov: 48 }),
+    pose: () => ({
+      pos: [0, 4.0, 16],
+      target: [0, 0.3, PCIE.z + 0.6],
+      fov: 48,
+    }),
     frame: { x: 0, y: -0.2 },
   },
 };

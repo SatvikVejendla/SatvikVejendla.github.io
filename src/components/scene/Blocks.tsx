@@ -1,7 +1,7 @@
 "use client";
 
 import { Edges, Html } from "@react-three/drei";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { damp, hash } from "@/lib/anim";
@@ -69,6 +69,7 @@ function MemoryPlate({
   active,
   inSection,
   labelled,
+  narrow,
 }: {
   index: number;
   /** True when this plate's row is the one the camera is parked on. */
@@ -81,6 +82,13 @@ function MemoryPlate({
   inSection: boolean;
   /** True once the camera has settled enough for the label to sit true. */
   labelled: boolean;
+  /**
+   * Portrait viewports read the array from much further back, so the plate is
+   * a third of its desktop width on screen. The eyebrow and tagline would
+   * come out at five or six pixels — the name alone, set large, is all that
+   * survives the distance.
+   */
+  narrow: boolean;
 }) {
   const project = PROJECTS[index];
   const accent = ACCENT[project.accent];
@@ -205,6 +213,7 @@ function MemoryPlate({
       {labelled && (
         <Html
           transform
+          wrapperClass="die-label-layer"
           rotation-x={-Math.PI / 2}
           position={[0, 0.44, 0]}
           distanceFactor={LABEL_DISTANCE_FACTOR}
@@ -243,35 +252,37 @@ function MemoryPlate({
           >
             {/* Bank and category read as the plate's address, so they get
                 the HUD's tracking and sit between two rules like a stamp. */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 12,
-                marginBottom: 14,
-                paddingInline: 22,
-              }}
-            >
-              <span style={{ ...HAIRLINE, background: accent }} />
-              <span
+            {!narrow && (
+              <div
                 style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 15,
-                  letterSpacing: "0.24em",
-                  textTransform: "uppercase",
-                  color: accent,
-                  whiteSpace: "nowrap",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 12,
+                  marginBottom: 14,
+                  paddingInline: 22,
                 }}
               >
-                {project.bank} · {project.category}
-              </span>
-              <span style={{ ...HAIRLINE, background: accent }} />
-            </div>
+                <span style={{ ...HAIRLINE, background: accent }} />
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 15,
+                    letterSpacing: "0.24em",
+                    textTransform: "uppercase",
+                    color: accent,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {project.bank} · {project.category}
+                </span>
+                <span style={{ ...HAIRLINE, background: accent }} />
+              </div>
+            )}
             <div
               style={{
                 fontFamily: "var(--font-display)",
-                fontSize: 44,
+                fontSize: narrow ? 72 : 44,
                 fontWeight: 700,
                 lineHeight: 1.02,
                 letterSpacing: "-0.035em",
@@ -280,35 +291,39 @@ function MemoryPlate({
                 // plate's own accent so the name reads as etched into it
                 // rather than as text dropped on top.
                 textShadow: `0 2px 24px rgba(0,0,0,0.95), 0 0 38px ${accent}66`,
-                paddingInline: 12,
+                paddingInline: narrow ? 10 : 12,
               }}
             >
               {project.name}
             </div>
-            <span
-              style={{
-                display: "block",
-                width: 44,
-                height: 2,
-                margin: "16px auto 14px",
-                background: accent,
-                boxShadow: `0 0 12px ${accent}`,
-              }}
-            />
-            {/* Every plate carries its tagline; the row under the camera is
-                told apart by the whole label lifting out of its dimmed rest
-                state, not by being the only one with body copy. */}
-            <div
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: 21,
-                lineHeight: 1.4,
-                color: "#c2d3e2",
-                paddingInline: 22,
-              }}
-            >
-              {project.tagline}
-            </div>
+            {!narrow && (
+              <>
+                <span
+                  style={{
+                    display: "block",
+                    width: 44,
+                    height: 2,
+                    margin: "16px auto 14px",
+                    background: accent,
+                    boxShadow: `0 0 12px ${accent}`,
+                  }}
+                />
+                {/* Every plate carries its tagline; the row under the camera
+                    is told apart by the whole label lifting out of its dimmed
+                    rest state, not by being the only one with body copy. */}
+                <div
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 21,
+                    lineHeight: 1.4,
+                    color: "#c2d3e2",
+                    paddingInline: 22,
+                  }}
+                >
+                  {project.tagline}
+                </div>
+              </>
+            )}
           </div>
         </Html>
       )}
@@ -320,6 +335,7 @@ export function MemoryArray() {
   const region = useApp((s) => s.region);
   const focus = useApp((s) => s.focus);
   const inSection = region === "memory";
+  const narrow = useThree((s) => s.size.width / s.size.height <= 1.05);
 
   /**
    * The labels are DOM, laid onto the plates by a CSS 3D matrix that drei
@@ -344,9 +360,12 @@ export function MemoryArray() {
         <MemoryPlate
           key={p.id}
           index={i}
-          active={inSection && memRowOf(i) === focus}
+          // With the array framed whole there is no row to single out, so
+          // none of them are dimmed as background either.
+          active={inSection && (narrow || memRowOf(i) === focus)}
           inSection={inSection}
           labelled={labelled}
+          narrow={narrow}
         />
       ))}
     </group>

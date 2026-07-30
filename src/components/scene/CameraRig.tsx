@@ -34,6 +34,13 @@ export function CameraRig({
   const look = useRef(new THREE.Vector3(0, 0, -1.5));
   const frame = useRef({ x: 0, y: -0.24 });
 
+  /**
+   * Last offset pushed to CSS, so the frame loop is not writing every tick.
+   * Infinity rather than NaN: every comparison against NaN is false, which
+   * would suppress the first write and leave the sentinel in place forever.
+   */
+  const written = useRef({ x: Infinity, y: Infinity });
+
   const scratch = useRef({
     a: new THREE.Vector3(),
     b: new THREE.Vector3(),
@@ -56,8 +63,9 @@ export function CameraRig({
     const rb = REGIONS[sb.region];
     const focusOf = (stop: typeof sa) =>
       stop.region === "sm" ? smHover : stop.focus;
-    const pa = ra.pose(focusOf(sa));
-    const pb = rb.pose(focusOf(sb));
+    const wide = size.width / size.height > 1.05;
+    const pa = ra.pose(focusOf(sa), !wide);
+    const pb = rb.pose(focusOf(sb), !wide);
 
     tmp.a.set(pa.pos[0], pa.pos[1], pa.pos[2]);
     tmp.b.set(pb.pos[0], pb.pos[1], pb.pos[2]);
@@ -93,7 +101,6 @@ export function CameraRig({
     camera.lookAt(look.current);
 
     /* ---- framing: leave room for whatever layout is on screen ------ */
-    const wide = size.width / size.height > 1.05;
     camera.fov = lerp(pa.fov, pb.fov, f) + (wide ? 0 : 7);
 
     // On narrow screens every layout becomes a bottom sheet, so the subject
@@ -103,14 +110,24 @@ export function CameraRig({
     frame.current.x = damp(frame.current.x, fx, 8, dt);
     frame.current.y = damp(frame.current.y, fy, 8, dt);
 
-    camera.setViewOffset(
-      size.width,
-      size.height,
-      frame.current.x * size.width,
-      frame.current.y * size.height,
-      size.width,
-      size.height,
-    );
+    const dx = frame.current.x * size.width;
+    const dy = frame.current.y * size.height;
+    camera.setViewOffset(size.width, size.height, dx, dy, size.width, size.height);
+
+    // The view offset shifts what WebGL draws, but drei's <Html transform>
+    // builds its CSS matrix from the view and projection matrices alone and
+    // never sees it — so labels laid onto the die would sit the offset's own
+    // distance away from their plates. Publish it for them to cancel out.
+    // Narrow screens lift by a fixed fifth of the viewport, which is where
+    // this was most obvious: 160px of drift on a phone.
+    if (Math.abs(dx - written.current.x) > 0.1) {
+      written.current.x = dx;
+      document.documentElement.style.setProperty("--view-dx", `${dx}px`);
+    }
+    if (Math.abs(dy - written.current.y) > 0.1) {
+      written.current.y = dy;
+      document.documentElement.style.setProperty("--view-dy", `${dy}px`);
+    }
   });
   /* eslint-enable react-hooks/immutability */
 

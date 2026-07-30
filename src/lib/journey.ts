@@ -58,11 +58,41 @@ export const LAST_STOP = STOPS.length - 1;
  */
 export const INSTANT_WITHIN: RegionId[] = ["kernels"];
 
+/**
+ * Portrait viewports read the whole memory array from one pose — every bank is
+ * on screen at once, so walking a row at a time would be four scrolls that
+ * change nothing. The stops stay in the list, keeping every index, range and
+ * HUD segment intact; they simply collapse onto one position, so the region
+ * costs a crossing to enter and a crossing to leave and nothing in between.
+ */
+let flatMemory = false;
+
+export function setFlatMemory(v: boolean) {
+  if (v === flatMemory) return false;
+  flatMemory = v;
+  rebuild();
+  return true;
+}
+
+export function isMemoryFlat() {
+  return flatMemory;
+}
+
+/**
+ * What a collapsed memory stop still costs. Zero read as too brisk — the
+ * section went by in a single flick — so the rows keep a fraction of their
+ * span. The camera holds still through all of it, so this is dwell on one
+ * view rather than travel between four.
+ */
+const FLAT_MEMORY_WEIGHT = 0.09;
+
 export function stopWeight(s: Stop) {
+  if (flatMemory && s.region === "memory") return FLAT_MEMORY_WEIGHT;
   return s.weight ?? 1;
 }
 
 export function stopPad(s: Stop) {
+  if (flatMemory && s.region === "memory") return 0;
   return s.pad ?? 0;
 }
 
@@ -76,9 +106,17 @@ export function stopPad(s: Stop) {
  */
 export const CROSSING_SPAN = 0.4;
 
-/** Cumulative position of each stop (stop 0 at 0). */
-export const STOP_POS: number[] = (() => {
-  const pos: number[] = [0];
+/**
+ * Cumulative position of each stop (stop 0 at 0), and the full track length
+ * including the last stop's dwell. Both are rebuilt in place when the memory
+ * region collapses, so every module holding a reference sees the new figures.
+ */
+export const STOP_POS: number[] = [];
+export const track = { length: 0 };
+
+function rebuild() {
+  STOP_POS.length = 0;
+  STOP_POS.push(0);
   for (let i = 1; i < STOPS.length; i++) {
     // A heavier stop widens both the approach into it and the exit out of it,
     // but only while travelling inside a single region.
@@ -88,14 +126,15 @@ export const STOP_POS: number[] = (() => {
         : CROSSING_SPAN;
     // Padding widens the span on both sides of the stop that asked for it.
     const span = base + stopPad(STOPS[i - 1]) + stopPad(STOPS[i]);
-    pos.push(pos[i - 1] + span);
+    STOP_POS.push(STOP_POS[i - 1] + span);
   }
-  return pos;
-})();
+  track.length =
+    STOP_POS[LAST_STOP] +
+    stopWeight(STOPS[LAST_STOP]) +
+    stopPad(STOPS[LAST_STOP]);
+}
 
-/** Full track length, including the last stop's dwell. */
-export const TRACK_LENGTH =
-  STOP_POS[LAST_STOP] + stopWeight(STOPS[LAST_STOP]) + stopPad(STOPS[LAST_STOP]);
+rebuild();
 
 /** How tall one weight unit is, as a fraction of the viewport. */
 export const STOP_HEIGHT = 0.88;

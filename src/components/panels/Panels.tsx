@@ -75,7 +75,7 @@ function HostSection() {
 function CourseChip({ name, grad }: { name: string; grad: boolean }) {
   return (
     <span
-      className="border px-2.5 py-1 text-[11px] text-dim"
+      className="border px-1.5 py-[2px] text-[9.5px] text-dim sm:px-2.5 sm:py-1 sm:text-[11px]"
       style={{
         borderColor: grad ? `${ACCENT.purple}44` : "#ffffff14",
         background: grad ? `${ACCENT.purple}0f` : "transparent",
@@ -84,7 +84,7 @@ function CourseChip({ name, grad }: { name: string; grad: boolean }) {
       {name}
       {grad && (
         <span
-          className="ml-2 font-mono text-[10px] uppercase leading-none tracking-[0.16em]"
+          className="ml-1.5 font-mono text-[9px] uppercase leading-none tracking-[0.14em] sm:ml-2 sm:text-[10px] sm:tracking-[0.16em]"
           style={{ color: ACCENT.purple }}
         >
           GRAD
@@ -140,7 +140,7 @@ function SchoolMark({ entry }: { entry: Degree }) {
 /** Labelled hairline; both degree cards head their coursework with one. */
 function CourseRule() {
   return (
-    <div className="mb-2.5 mt-4 flex items-center gap-3">
+    <div className="mb-1.5 mt-2.5 flex items-center gap-2.5 sm:mb-2.5 sm:mt-4 sm:gap-3">
       <span className="hud-label shrink-0 text-faint">
         CACHE LINES — COURSEWORK
       </span>
@@ -159,34 +159,34 @@ function CacheSection() {
       <Scrim from="top" height="50%" />
       <Scrim from="bottom" height="56%" />
 
-      <div className="relative flex h-full flex-col justify-between px-6 pb-14 pt-[5.4rem] lg:px-10 lg:pt-[7rem]">
+      <div className="relative flex h-full flex-col justify-between px-4 pb-6 pt-14 sm:px-6 sm:pb-14 sm:pt-[5.4rem] lg:px-10 lg:pt-[7rem]">
         <Settle className="mx-auto w-full max-w-5xl">
           <Tag region="cache" align="center" note="EDUCATION" size="lg" />
 
-          <div className="mt-4 grid gap-3 md:grid-cols-5">
-            <Card accent={ACCENT.cyan} className="p-4 md:col-span-3">
-              <div className="flex items-start gap-3">
+          <div className="mt-3 grid gap-2 sm:mt-4 sm:gap-3 md:grid-cols-5">
+            <Card accent={ACCENT.cyan} className="p-3 sm:p-4 md:col-span-3">
+              <div className="flex items-start gap-2.5 sm:gap-3">
                 <SchoolMark entry={masters} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-3">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                     <span
-                      className="font-display text-[18px] font-semibold leading-tight"
+                      className="font-display text-[15px] font-semibold leading-tight sm:text-[18px]"
                       style={{ color: masters.color }}
                     >
                       {masters.school}
                     </span>
-                    <span className="shrink-0 font-mono text-[11.5px] uppercase leading-none tracking-[0.16em] text-faint">
+                    <span className="shrink-0 font-mono text-[10.5px] uppercase leading-none tracking-[0.14em] text-faint sm:text-[11.5px] sm:tracking-[0.16em]">
                       {masters.span}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-[12.5px] text-dim">
+                  <div className="mt-1.5 text-[11.5px] text-dim sm:text-[12.5px]">
                     {masters.degree}
                   </div>
                 </div>
               </div>
 
               <CourseRule />
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1 sm:gap-1.5">
                 {courseworkFor(masters.short).map((c) => (
                   <CourseChip key={c.name} name={c.name} grad={c.grad} />
                 ))}
@@ -198,14 +198,17 @@ function CacheSection() {
               className="grid grid-cols-2 gap-px bg-white/8 md:col-span-2"
             >
               {STATS.map((s) => (
-                <div key={s.label} className="bg-void/90 px-3 py-3">
-                  <div className="font-display text-lg font-semibold tabular text-ink">
+                <div
+                  key={s.label}
+                  className="bg-void/90 px-2.5 py-2 sm:px-3 sm:py-3"
+                >
+                  <div className="font-display text-[15px] font-semibold tabular text-ink sm:text-lg">
                     {s.value}
                     <span className="ml-0.5 text-xs text-cyan">{s.unit}</span>
                   </div>
                   {/* Wider cells since the 2x2, so the caption can carry more
                       weight than the 9px hud-label used elsewhere. */}
-                  <div className="mt-1.5 font-mono text-[0.7rem] uppercase leading-none tracking-[0.15em] text-faint">
+                  <div className="mt-1 font-mono text-[0.58rem] uppercase leading-none tracking-[0.1em] text-faint sm:mt-1.5 sm:text-[0.7rem] sm:tracking-[0.15em]">
                     {s.label}
                   </div>
                 </div>
@@ -214,29 +217,29 @@ function CacheSection() {
           </div>
         </Settle>
 
-        <Settle className="thin-scroll mx-auto max-h-[46svh] w-full max-w-5xl overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible">
-          <Card accent={ACCENT.cyan} className="p-4 lg:p-5">
-            <div className="flex items-start gap-3">
+        <Settle className="thin-scroll mx-auto max-h-[52svh] w-full max-w-5xl overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible">
+          <Card accent={ACCENT.cyan} className="p-3 sm:p-4 lg:p-5">
+            <div className="flex items-start gap-2.5 sm:gap-3">
               <SchoolMark entry={undergrad} />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                     <span
-                      className="font-display text-[18px] font-semibold leading-tight"
+                      className="font-display text-[15px] font-semibold leading-tight sm:text-[18px]"
                       style={{ color: undergrad.color }}
                     >
                       {undergrad.school}
                     </span>
-                    <span className="text-[12.5px] text-dim">
+                    <span className="text-[11.5px] text-dim sm:text-[12.5px]">
                       {undergrad.degree}
                     </span>
                   </div>
-                  <span className="shrink-0 font-mono text-[11.5px] uppercase leading-none tracking-[0.16em] text-faint">
+                  <span className="shrink-0 font-mono text-[10.5px] uppercase leading-none tracking-[0.14em] text-faint sm:text-[11.5px] sm:tracking-[0.16em]">
                     {undergrad.span}
                   </span>
                 </div>
 
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap gap-1 sm:mt-3 sm:gap-1.5">
                   {undergrad.honors.map((h) => (
                     <Chip key={h} color={ACCENT.green}>
                       {h}
@@ -248,7 +251,7 @@ function CacheSection() {
 
             {/* coursework reads as the cache lines this degree left resident */}
             <CourseRule />
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1 sm:gap-1.5">
               {courseworkFor(undergrad.short).map((c) => (
                 <CourseChip key={c.name} name={c.name} grad={c.grad} />
               ))}
@@ -285,15 +288,15 @@ function KernelsSection() {
       {/* Identity on the left, what you did on the right. Both live in the
           upper band so the lanes stay readable underneath. */}
       <Settle
-        className="absolute inset-x-3 bottom-6 max-lg:hud-panel max-lg:max-h-[52svh]
-                   max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:p-4
+        className="absolute inset-x-2 bottom-4 max-lg:hud-panel max-lg:max-h-[69svh]
+                   max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:p-3.5
                    thin-scroll lg:inset-x-10 lg:bottom-auto lg:top-[5.5rem]
                    lg:grid lg:grid-cols-12 lg:gap-10"
       >
         <div className="lg:col-span-5 xl:col-span-4">
           {/* Reserved for the org mark; holds its space until one exists. */}
           <div
-            className="flex size-16 items-center justify-center overflow-hidden"
+            className="flex size-11 items-center justify-center overflow-hidden sm:size-16"
             style={{ background: LOGO_BACKING }}
           >
             {job.logo ? (
@@ -323,16 +326,16 @@ function KernelsSection() {
           </div>
 
           <div
-            className="mt-4 font-display text-[clamp(1.75rem,3.1vw,2.75rem)] font-semibold leading-[1.05] tracking-tight"
+            className="mt-2.5 font-display text-[clamp(1.35rem,5.4vw,2.75rem)] font-semibold leading-[1.05] tracking-tight sm:mt-4"
             style={{ color }}
           >
             {job.org}
           </div>
-          <div className="mt-2 text-[16px] leading-snug text-ink">
+          <div className="mt-1.5 text-[13.5px] leading-snug text-ink sm:mt-2 sm:text-[16px]">
             {job.role}
           </div>
 
-          <div className="mt-4 font-mono text-[13px] uppercase tracking-[0.14em] text-dim">
+          <div className="mt-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-dim sm:mt-4 sm:text-[13px] sm:tracking-[0.14em]">
             {job.start} → {job.end}
           </div>
 
@@ -371,7 +374,7 @@ function KernelsSection() {
           />
           <div className="relative">
             <Tag region="kernels" note="EXPERIENCE" size="lg" />
-            <div className="mb-4 mt-4 h-px w-full bg-white/10" />
+            <div className="mb-2.5 mt-2.5 h-px w-full bg-white/10 sm:mb-4 sm:mt-4" />
             <Bullets items={job.bullets} color={color} size="lg" />
           </div>
         </div>
@@ -464,7 +467,7 @@ function MemorySection() {
 
       {/* Which banks are under the camera right now, and how to open one. */}
       <div className="absolute inset-x-0 bottom-10 flex flex-col items-center gap-2.5 px-6">
-        <Settle className="flex flex-wrap justify-center gap-1.5">
+        <Settle className="flex flex-wrap justify-center gap-1.5 [@media(max-aspect-ratio:21/20)]:hidden">
           {row.map((proj) => (
             <span
               key={proj.id}
@@ -479,7 +482,7 @@ function MemorySection() {
             </span>
           ))}
         </Settle>
-        <span className="hud-label text-faint text-lg">
+        <span className="hud-label text-faint text-[10px] sm:text-lg">
           CLICK A BANK TO READ IT
         </span>
       </div>
@@ -521,7 +524,7 @@ function SMSection() {
               onPointerEnter={() => setSmHover(i)}
               onFocus={() => setSmHover(i)}
               onClick={() => setSmHover(i)}
-              className="pointer-events-auto relative cursor-pointer border p-3 text-left transition-all duration-150"
+              className="pointer-events-auto relative cursor-pointer overflow-hidden border p-2.5 text-left transition-all duration-150 sm:p-3"
               style={{
                 borderColor: on ? `${color}aa` : `${color}33`,
                 background: on
@@ -533,12 +536,12 @@ function SMSection() {
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span
-                  className="font-mono text-[11.5px] uppercase leading-none tracking-[0.18em] transition-colors duration-150"
+                  className="font-mono text-[10px] uppercase leading-none tracking-[0.14em] transition-colors duration-150 sm:text-[11.5px] sm:tracking-[0.18em]"
                   style={{ color }}
                 >
                   {c.label}
                 </span>
-                <span className="font-mono text-[9.5px] uppercase leading-none tracking-[0.18em] text-dim">
+                <span className="hidden font-mono text-[9.5px] uppercase leading-none tracking-[0.18em] text-dim sm:inline">
                   {c.sublabel}
                 </span>
               </div>
@@ -550,20 +553,20 @@ function SMSection() {
                   appeared. */}
               {on ? (
                 <div
-                  className="mt-3 flex flex-wrap gap-1.5"
+                  className="mt-2 flex flex-wrap gap-1 sm:mt-3 sm:gap-1.5"
                   style={{ opacity: "var(--settle, 1)" }}
                 >
                   {c.skills.map((s) => (
                     <span
                       key={s}
-                      className="border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[13px] text-ink"
+                      className="border border-white/15 bg-white/[0.06] px-1.5 py-[2px] text-[10px] leading-tight text-ink sm:px-2.5 sm:py-1 sm:text-[13px]"
                     >
                       {s}
                     </span>
                   ))}
                 </div>
               ) : (
-                <div className="mt-2.5 font-mono text-[11px] uppercase leading-none tracking-[0.18em] text-dim">
+                <div className="mt-2 font-mono text-[9.5px] uppercase leading-none tracking-[0.14em] text-dim sm:mt-2.5 sm:text-[11px] sm:tracking-[0.18em]">
                   {c.skills.length} CORES
                 </div>
               )}
@@ -575,7 +578,7 @@ function SMSection() {
       {/* Hover drives this section, so say so — the same note the memory
           array carries about clicking a bank. */}
       <div className="absolute inset-x-0 bottom-6 flex justify-center px-6 lg:bottom-10">
-        <span className="hud-label text-faint text-lg">
+        <span className="hud-label text-faint text-[10px] sm:text-lg">
           HOVER A CLUSTER TO SEE SPECIFIC SKILLS
         </span>
       </div>
@@ -593,14 +596,17 @@ function RegistersSection() {
       <Scrim from="top" height="52%" />
       <Scrim from="bottom" height="40%" />
 
-      <div className="relative flex h-full flex-col justify-between px-6 pb-14 pt-20 lg:px-10">
+      <div className="relative flex h-full flex-col justify-between px-4 pb-8 pt-16 sm:px-6 sm:pb-14 sm:pt-20 lg:px-10">
         <Settle className="mx-auto max-w-3xl text-center">
           {/* The tag carries the section name here, as it does in Education —
               no separate heading above the copy. */}
           <Tag region="registers" align="center" note="OFF-CLOCK" size="xl" />
-          <div className="mt-6 flex flex-col gap-4">
+          <div className="mt-4 flex flex-col gap-3 sm:mt-6 sm:gap-4">
             {PERSONAL_BLURB.map((p, i) => (
-              <p key={i} className="text-[18px] leading-relaxed text-dim">
+              <p
+                key={i}
+                className="text-[14.5px] leading-relaxed text-dim sm:text-[18px]"
+              >
                 {p}
               </p>
             ))}
@@ -616,11 +622,11 @@ function RegistersSection() {
               <Card
                 key={f.reg}
                 accent={color}
-                className="flex min-h-[10rem] flex-col justify-between p-5 sm:p-6"
+                className="flex min-h-[7.5rem] flex-col justify-between p-3.5 sm:min-h-[10rem] sm:p-6"
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className="font-mono text-[12px] uppercase leading-none tracking-[0.16em] tabular"
+                    className="font-mono text-[10.5px] uppercase leading-none tracking-[0.14em] tabular sm:text-[12px] sm:tracking-[0.16em]"
                     style={{ color }}
                   >
                     {f.reg}
@@ -634,10 +640,10 @@ function RegistersSection() {
                   />
                 </div>
                 <div>
-                  <div className="font-mono text-[11px] uppercase leading-none tracking-[0.16em] text-dim">
+                  <div className="font-mono text-[9.5px] uppercase leading-none tracking-[0.14em] text-dim sm:text-[11px] sm:tracking-[0.16em]">
                     {f.label}
                   </div>
-                  <div className="mt-2 font-display text-[19px] font-medium leading-snug text-ink">
+                  <div className="mt-1.5 font-display text-[15px] font-medium leading-snug text-ink sm:mt-2 sm:text-[19px]">
                     {f.value}
                   </div>
                 </div>

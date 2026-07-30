@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
-import { STOP_HEIGHT, TRACK_LENGTH } from "@/lib/journey";
+import { STOP_HEIGHT, track } from "@/lib/journey";
 import { REGIONS } from "@/lib/regions";
 import { useApp } from "@/lib/store";
 import { Boot } from "./hud/Boot";
@@ -12,6 +12,9 @@ import { Panels } from "./panels/Panels";
 import { useJourney } from "./useJourney";
 
 const Scene = dynamic(() => import("./scene/Scene"), { ssr: false });
+
+/** Track height before any collapse — read at import, so it is the full one. */
+const DEFAULT_TRACK = track.length * STOP_HEIGHT * 100;
 
 export function Shell() {
   const region = useApp((s) => s.region);
@@ -31,9 +34,13 @@ export function Shell() {
     <>
       {/* The scroll track. Nothing renders here — its height *is* the journey,
           and every visible layer below is fixed to the viewport. */}
+      {/* The track can be shorter on a phone, where the memory array is read
+          from one pose instead of a row at a time. `useJourney` keeps the
+          variable current; this literal is the landscape figure, and serves as
+          the server-rendered fallback so hydration matches. */}
       <div
         aria-hidden
-        style={{ height: `${TRACK_LENGTH * STOP_HEIGHT * 100}svh` }}
+        style={{ height: `var(--track-h, ${DEFAULT_TRACK}svh)` }}
       />
 
       {/* The canvas sits above the spacer in the stacking order so clicks on
