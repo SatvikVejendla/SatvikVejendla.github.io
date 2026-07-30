@@ -31,11 +31,13 @@ function HostSection() {
   return (
     <Section region="host">
       <Scrim from="top" height="72%" />
-      <div className="relative flex h-full flex-col items-center px-5 pt-[15vh]">
+      <div className="relative flex h-full flex-col items-center justify-center px-4 pb-16 sm:justify-start sm:px-5 sm:pb-0 sm:pt-[15vh]">
         <Settle className="w-full max-w-3xl text-center">
-          <div className="hud-label mb-5 text-cyan">◆ DEVICE 0 · ONLINE</div>
+          <div className="hud-label mb-5 text-[0.7rem] text-cyan sm:text-[0.5625rem]">
+            ◆ DEVICE 0 · ONLINE
+          </div>
 
-          <h1 className="font-display text-[clamp(2.2rem,7vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.035em] text-ink">
+          <h1 className="font-display text-[clamp(3.1rem,15vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.035em] text-ink">
             <span className="block">{IDENTITY.first}</span>
             <span
               className="block"
@@ -48,10 +50,10 @@ function HostSection() {
             </span>
           </h1>
 
-          <p className="mx-auto max-w-xl mt-6 whitespace-pre-line text-[16px] leading-relaxed text-dim sm:text-[18px]">
+          <p className="mx-auto mt-6 max-w-xl whitespace-pre-line text-[17.5px] leading-relaxed text-dim sm:text-[18px]">
             {IDENTITY.blurb}
           </p>
-          <p className="mt-4 text-dim sm:text-[18px] uppercase">
+          <p className="mt-4 text-[17px] uppercase text-dim sm:text-[18px]">
             <span style={{ color: "#FF9900" }}>SDE @ AWS</span>
             {" · "}
             <span style={{ color: "#E84A27" }}>Masters CS @ UIUC</span>
@@ -60,7 +62,9 @@ function HostSection() {
       </div>
 
       <div className="absolute inset-x-0 bottom-12 flex flex-col items-center gap-2">
-        <span className="hud-label text-faint">SCROLL TO TRAVERSE THE DIE</span>
+        <span className="hud-label text-[0.62rem] text-faint sm:text-[0.5625rem]">
+          SCROLL TO TRAVERSE THE DIE
+        </span>
         <span className="anim-drift hud-label text-cyan">▼</span>
       </div>
     </Section>
