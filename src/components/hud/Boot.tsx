@@ -18,12 +18,14 @@ const LINES: [string, string][] = [
 ];
 
 /*
- * Budget for the whole readout, hand-off included: 200 + 8 x 130 + 260 =
- * 1500ms. The last line lands and the die takes over on top of it.
+ * The lines rattle off at POST speed — 90 + 8 x 55 = 530ms for the lot —
+ * and then the readout sits on READY for the rest of its 1300ms budget
+ * before the die takes over. Reading the last line is the point; watching
+ * the ones above it arrive is not.
  */
-const FIRST_LINE_MS = 200;
-const LINE_MS = 130;
-const HANDOFF_MS = 260;
+const FIRST_LINE_MS = 90;
+const LINE_MS = 55;
+const HANDOFF_MS = 770;
 
 /**
  * A short POST readout that dissolves on its own. No gate, no button — as
