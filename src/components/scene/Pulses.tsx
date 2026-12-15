@@ -5,9 +5,11 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { damp } from "@/lib/anim";
 import { PCB } from "@/lib/chip";
+import type { Group } from "@/lib/chip";
 import type { Route } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { VIEWS } from "@/lib/views";
+import { selected } from "./Heat";
 
 /**
  * Signal pulses running down the copper. One ribbon mesh for every pulsed
@@ -19,6 +21,11 @@ const vert = /* glsl */ `
   attribute float aDist;
   attribute float aLen;
   attribute float aSeed;
+  attribute float aGroup;
+  attribute float aIdx;
+  uniform float uGroup[7];
+  uniform float uSel[7];
+  varying float vI;
   varying float vDist;
   varying float vLen;
   varying float vSeed;
@@ -28,14 +35,18 @@ const vert = /* glsl */ `
     vLen = aLen;
     vSeed = aSeed;
     vXZ = position.xz;
+    int g = int(aGroup + 0.5);
+    float sel = uSel[g];
+    float boost = sel < 0.0 ? 1.0 : abs(aIdx - sel) < 0.5 ? 1.9 : 0.3;
+    vI = uGroup[g] * boost;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
 const frag = /* glsl */ `
   uniform float uTime;
-  uniform float uIntensity;
   uniform vec3 uColor;
+  varying float vI;
   varying float vDist;
   varying float vLen;
   varying float vSeed;
@@ -48,17 +59,20 @@ const frag = /* glsl */ `
     float tail = 6.0;
     float body = step(0.0, d) * pow(1.0 - clamp(d / tail, 0.0, 1.0), 2.2);
     float tip = exp(-abs(d) * 3.0);
-    float fade = 1.0 - smoothstep(26.0, 48.0, length(vXZ));
-    float a = (body * 0.9 + tip * 1.6) * fade * uIntensity;
+    float a = min(2.2, (body * 0.9 + tip * 1.4) * vI);
     gl_FragColor = vec4(uColor * a, 1.0);
   }
 `;
+
+const GROUPS: (Group | null)[] = [null, "work", "projects", "skills", "education", "life", "contact"];
 
 function ribbon(routes: Route[], width: number) {
   const pos: number[] = [];
   const dist: number[] = [];
   const len: number[] = [];
   const seed: number[] = [];
+  const group: number[] = [];
+  const index: number[] = [];
   const idx: number[] = [];
   let base = 0;
   routes.forEach((r, ri) => {
@@ -71,6 +85,7 @@ function ribbon(routes: Route[], width: number) {
       const [x0, z0] = r.pts[i - 1];
       const [x1, z1] = r.pts[i];
       const L = Math.hypot(x1 - x0, z1 - z0);
+      if (L < 1e-4) continue;
       const nx = (-(z1 - z0) / L) * (width / 2);
       const nz = ((x1 - x0) / L) * (width / 2);
       const y = PCB.top + 0.02;
@@ -79,6 +94,8 @@ function ribbon(routes: Route[], width: number) {
       for (let k = 0; k < 4; k++) {
         len.push(total);
         seed.push(Math.abs(sd));
+        group.push(r.group ? GROUPS.indexOf(r.group) : 0);
+        index.push(r.index);
       }
       // Wound so the ribbon faces up (+y), toward the camera.
       idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
@@ -91,6 +108,8 @@ function ribbon(routes: Route[], width: number) {
   g.setAttribute("aDist", new THREE.Float32BufferAttribute(dist, 1));
   g.setAttribute("aLen", new THREE.Float32BufferAttribute(len, 1));
   g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
+  g.setAttribute("aGroup", new THREE.Float32BufferAttribute(group, 1));
+  g.setAttribute("aIdx", new THREE.Float32BufferAttribute(index, 1));
   g.setIndex(idx);
   return g;
 }
@@ -106,7 +125,8 @@ export function Pulses({ routes }: { routes: Route[] }) {
       fragmentShader: frag,
       uniforms: {
         uTime: { value: 0 },
-        uIntensity: { value: 0 },
+        uGroup: { value: new Array(7).fill(0) },
+        uSel: { value: new Array(7).fill(-1) },
         uColor: { value: new THREE.Color("#ff8a3d").multiplyScalar(1.4) },
       },
       transparent: true,
@@ -121,10 +141,15 @@ export function Pulses({ routes }: { routes: Route[] }) {
   useFrame((state, delta) => {
     const s = useApp.getState();
     const v = VIEWS[s.view].id;
-    const want = !s.booted ? 0 : v === "contact" ? 2.2 : v === "index" ? 1 : 0.4;
     const u = material.uniforms;
+    const dt = Math.min(delta, 0.05);
     u.uTime.value = state.clock.elapsedTime;
-    u.uIntensity.value = damp(u.uIntensity.value, want, 2, Math.min(delta, 0.05));
+    GROUPS.forEach((g, k) => {
+      const want = !s.booted ? 0 : v === "index" ? 0.9 : g === v ? (g === "contact" ? 1.4 : 1.1) : 0.2;
+      u.uGroup.value[k] = damp(u.uGroup.value[k], want, 2.2, dt);
+      const sel = g && g === v ? selected(g, s) : null;
+      u.uSel.value[k] = sel ?? -1;
+    });
   });
   /* eslint-enable react-hooks/immutability */
 

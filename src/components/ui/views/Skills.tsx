@@ -1,35 +1,28 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef } from "react";
-import { screen } from "@/lib/anchors";
 import { SKILL_CLUSTERS } from "@/lib/data";
 import { useApp } from "@/lib/store";
-import { RoomHeader, Sheet, useNarrow } from "./shared";
+import { pad, RoomHeader, Sheet, useNarrow, usePin } from "./shared";
 
 const title = (s: string) =>
-  s === "AI / ML" ? "AI / ML" : s.split(" ").map((w) => (w === "&" || w === "DB" ? w : w[0] + w.slice(1).toLowerCase())).join(" ");
+  s === "AI / ML"
+    ? "AI / ML"
+    : s
+        .split(" ")
+        .map((w) => (w === "&" || w === "DB" ? w : w[0] + w.slice(1).toLowerCase()))
+        .join(" ");
 
 /** One tag per GPC, pinned to the cluster it names. */
 function Tags() {
   const skill = useApp((s) => s.skill);
   const set = useApp((s) => s.set);
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  useEffect(() => {
-    let raf = 0;
-    const loop = () => {
-      SKILL_CLUSTERS.forEach((_, i) => {
-        const a = screen[`gpc-${i}`];
-        const el = refs.current[i];
-        if (a && el) el.style.transform = `translate3d(${a.x}px, ${a.y}px, 0) translate(-50%, -50%)`;
-      });
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
+  const refs = usePin<HTMLButtonElement>(
+    SKILL_CLUSTERS.map((_, i) => `gpc-${i}`),
+    (el, p) => {
+      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, -50%)`;
+    },
+  );
   return (
     <>
       {SKILL_CLUSTERS.map((c, i) => {
@@ -43,12 +36,12 @@ function Tags() {
             onPointerEnter={() => set({ skill: i, hover: `gpc-${i}` })}
             onPointerLeave={() => set({ hover: null })}
             onClick={() => set({ skill: i })}
-            className={`pointer-events-auto absolute top-0 left-0 flex flex-col items-center gap-0.5 rounded-2xl px-3.5 py-2 text-center transition-[background,border-color,box-shadow] duration-300 ${on ? "border border-ember/60 bg-[#1b0e08]/85 shadow-[0_0_40px_-6px_rgb(255_90_31/0.7)]" : "glass-soft hover:bg-white/10"}`}
+            className={`pointer-events-auto absolute top-0 left-0 flex items-stretch transition-colors duration-200 ${on ? "border border-ember bg-[#170b06]/90" : "outline-box hover:border-white/40"}`}
           >
-            <span className={`font-mono text-[9.5px] tracking-widest ${on ? "text-ember" : "text-ink-3"}`}>
+            <span className={`grid place-items-center px-1.5 font-mono text-[9.5px] ${on ? "bg-ember text-black" : "border-r border-white/10 text-ink-3"}`}>
               GPC{i}
             </span>
-            <span className={`text-[13px] font-medium whitespace-nowrap ${on ? "text-ink" : "text-ink-2"}`}>
+            <span className={`px-2.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap ${on ? "text-ink" : "text-ink-2"}`}>
               {title(c.label)}
             </span>
           </button>
@@ -68,30 +61,28 @@ function Wall() {
         initial="hide"
         animate="show"
         exit="hide"
-        variants={{ show: { transition: { staggerChildren: 0.025 } }, hide: {} }}
+        variants={{ show: { transition: { staggerChildren: 0.022 } }, hide: {} }}
       >
-        <div className="flex items-baseline gap-3">
+        <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-3">
           <motion.h3
-            variants={{ hide: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
-            className="display text-[clamp(36px,3.6vw,60px)] italic text-ember-2"
+            variants={{ hide: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }}
+            className="wide text-[clamp(22px,2.2vw,34px)] leading-none font-extrabold uppercase"
           >
             {title(c.label)}
           </motion.h3>
           <span className="label">
-            {c.skills.length} · {c.sublabel}
+            {pad(c.skills.length)} · {c.sublabel}
           </span>
         </div>
-        <ul className="mt-6 flex flex-wrap gap-x-2 gap-y-2.5">
-          {c.skills.map((s) => (
+        <ul className="mt-4 grid grid-cols-2 gap-x-6 sm:grid-cols-3">
+          {c.skills.map((s, k) => (
             <motion.li
               key={s}
-              variants={{
-                hide: { opacity: 0, y: 12, filter: "blur(6px)" },
-                show: { opacity: 1, y: 0, filter: "blur(0px)" },
-              }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="glass rounded-xl px-3.5 py-2 text-[clamp(14px,1.15vw,17px)] text-ink"
+              variants={{ hide: { opacity: 0, x: -6 }, show: { opacity: 1, x: 0 } }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="flex items-baseline gap-2.5 border-b border-white/[0.06] py-2 text-[clamp(14px,1.1vw,16px)] text-ink"
             >
+              <span className="font-mono text-[10px] text-ink-3">{pad(k + 1)}</span>
               {s}
             </motion.li>
           ))}
@@ -105,7 +96,7 @@ function Switcher() {
   const skill = useApp((s) => s.skill);
   const set = useApp((s) => s.set);
   return (
-    <div className="pointer-events-auto grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+    <div className="pointer-events-auto grid grid-cols-2 gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
       {SKILL_CLUSTERS.map((c, i) => {
         const on = i === skill;
         return (
@@ -114,12 +105,10 @@ function Switcher() {
             onPointerEnter={() => set({ skill: i, hover: `gpc-${i}` })}
             onPointerLeave={() => set({ hover: null })}
             onClick={() => set({ skill: i })}
-            className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left text-[12.5px] transition-colors ${on ? "border-ember/50 bg-ember/10 text-ink" : "border-white/[0.08] text-ink-2 hover:border-white/20"}`}
+            className={`flex items-center justify-between px-3 py-2.5 text-left text-[12.5px] transition-colors ${on ? "bg-ember text-black" : "bg-[#09090a] text-ink-2 hover:text-ink"}`}
           >
             {title(c.label)}
-            <span className={`font-mono text-[10px] ${on ? "text-ember-2" : "text-ink-3"}`}>
-              {c.skills.length}
-            </span>
+            <span className={`font-mono text-[10px] ${on ? "text-black/60" : "text-ink-3"}`}>GPC{i}</span>
           </button>
         );
       })}
@@ -134,7 +123,7 @@ export function Skills() {
   if (narrow) {
     return (
       <section className="absolute inset-0">
-        <RoomHeader n={4} kicker="Skills" className="absolute top-20 left-5">
+        <RoomHeader n={4} className="absolute top-20 left-5" size="text-[40px]">
           The <em>toolkit</em>
         </RoomHeader>
         <Sheet>
@@ -151,24 +140,21 @@ export function Skills() {
     <section className="absolute inset-0">
       <div
         className="absolute inset-0"
-        style={{
-          background: "linear-gradient(90deg, rgb(5 5 6 / 0.92) 0%, rgb(5 5 6 / 0.6) 34%, transparent 52%)",
-        }}
+        style={{ background: "linear-gradient(90deg, rgb(6 6 7 / 0.95) 0%, rgb(6 6 7 / 0.7) 34%, transparent 50%)" }}
       />
       <Tags />
-      <div className="absolute top-[14vh] left-[5vw] w-[min(560px,40vw)]">
-        <RoomHeader n={4} kicker="Skills">
+      <div className="absolute top-[13vh] left-[5vw] w-[min(560px,40vw)]">
+        <RoomHeader n={4}>
           The <em>toolkit</em>
         </RoomHeader>
-        <p className="rise mt-5 max-w-[26rem] text-[15px] leading-relaxed text-ink-2">
-          {total} tools across six clusters — each one a GPC on the die. Point at a cluster to
-          light it up.
+        <p className="rise mt-5 max-w-[26rem] text-[14.5px] leading-relaxed text-ink-2">
+          {total} tools in six clusters, each one a GPC on the die. Point at a cluster to light it.
         </p>
-        <div className="rise-2 mt-10 min-h-[260px]">
-          <Wall />
-        </div>
         <div className="rise mt-8">
           <Switcher />
+        </div>
+        <div className="rise-2 mt-8 min-h-[240px]">
+          <Wall />
         </div>
       </div>
     </section>

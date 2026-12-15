@@ -1,19 +1,13 @@
 /**
- * The rooms of the site. Each one is a camera pose over the package plus a
- * full-screen composition laid out around whatever the pose frames.
+ * The rooms of the site. Each one is a camera pose over its own part of the
+ * card plus a full-screen composition laid out around what the pose frames.
  *
- * A pose is orbital — a target, a distance and two angles — so the flight
- * between two rooms swings around the package instead of cutting through it.
+ * A pose is orbital (a target, a distance and two angles) so a flight between
+ * rooms swings across the board instead of cutting through it. `follow` is
+ * how far the camera leans toward whatever is selected inside the room.
  */
 
-export type ViewId =
-  | "index"
-  | "work"
-  | "projects"
-  | "skills"
-  | "education"
-  | "life"
-  | "contact";
+export type ViewId = "index" | "work" | "projects" | "skills" | "education" | "life" | "contact";
 
 export type Pose = {
   target: [number, number, number];
@@ -31,75 +25,90 @@ export type Pose = {
 export type View = {
   id: ViewId;
   label: string;
-  /** What the room is called on the die. */
+  /** What the room is on the board. */
   part: string;
+  /** Silkscreen designator of that part. */
+  ref: string;
   wide: Pose;
   narrow: Pose;
+  /** 0..1: how far the target moves toward the selected part. */
+  follow: number;
+  /** The same on a phone, where the shot is tighter and follows harder. */
+  nfollow?: number;
 };
 
 export const VIEWS: View[] = [
   {
     id: "index",
     label: "Index",
-    part: "AD-SV26 package",
-    wide: { target: [0.6, 0.6, 0.4], dist: 60, az: 28, el: 38, fov: 30, fx: -0.2, fy: -0.03 },
-    narrow: { target: [0, 0.6, 0], dist: 52, az: 24, el: 44, fov: 34, fx: 0, fy: 0.2 },
+    part: "SV-PG26 board",
+    ref: "PCB",
+    wide: { target: [-2, 0, -3], dist: 205, az: 24, el: 52, fov: 28, fx: -0.25, fy: 0 },
+    narrow: { target: [-2, 0, -3], dist: 230, az: 14, el: 62, fov: 34, fx: 0, fy: 0.18 },
+    follow: 0,
   },
   {
     id: "work",
     label: "Work",
-    part: "Warp scheduler",
-    wide: { target: [-5.2, 1.1, 0], dist: 25, az: -30, el: 52, fov: 34, fx: 0.03, fy: 0.03 },
-    narrow: { target: [-5.7, 1.1, 0], dist: 21, az: -30, el: 52, fov: 38, fx: 0, fy: 0.24 },
+    part: "Power stage",
+    ref: "L1–L7",
+    wide: { target: [-6, 1.2, -24], dist: 76, az: -2, el: 38, fov: 30, fx: 0, fy: 0.19 },
+    narrow: { target: [-6, 1.2, -24], dist: 82, az: 0, el: 44, fov: 36, fx: 0, fy: 0.18 },
+    follow: 0.12,
+    nfollow: 0.85,
   },
   {
     id: "projects",
     label: "Projects",
-    part: "HBM3e stacks",
-    wide: { target: [9, 1.4, 0.4], dist: 27, az: 24, el: 56, fov: 34, fx: -0.22, fy: 0.1 },
-    narrow: { target: [9.4, 1.4, 0], dist: 34, az: 12, el: 62, fov: 38, fx: 0, fy: 0.27 },
+    part: "Memory array",
+    ref: "U2–U13",
+    wide: { target: [38.5, 0.9, -3.8], dist: 68, az: -10, el: 60, fov: 32, fx: -0.22, fy: 0.02 },
+    narrow: { target: [38.5, 0.9, -3.8], dist: 100, az: -4, el: 64, fov: 38, fx: 0, fy: 0.2 },
+    follow: 0.14,
+    nfollow: 0.55,
   },
   {
     id: "skills",
     label: "Skills",
     part: "GPC array",
-    wide: { target: [0.5, 1.1, 0], dist: 24, az: 6, el: 66, fov: 36, fx: -0.2, fy: 0.02 },
-    narrow: { target: [0.5, 1.1, 0], dist: 23, az: 0, el: 72, fov: 40, fx: 0, fy: 0.25 },
+    ref: "U1",
+    wide: { target: [0.9, 1.1, 0], dist: 23, az: 8, el: 62, fov: 34, fx: -0.2, fy: 0.02 },
+    narrow: { target: [0.9, 1.1, 0], dist: 36, az: 0, el: 70, fov: 38, fx: 0, fy: 0.2 },
+    follow: 0.3,
   },
   {
     id: "education",
     label: "Education",
-    part: "L2 cache",
-    wide: { target: [0.5, 1.1, 0], dist: 17, az: -12, el: 34, fov: 34, fx: 0, fy: 0.14 },
-    narrow: { target: [0.5, 1.1, 0], dist: 18, az: -10, el: 40, fov: 40, fx: 0, fy: 0.27 },
+    part: "Boot ROMs",
+    ref: "U20–U21",
+    wide: { target: [-35, 0.9, -1], dist: 36, az: -36, el: 46, fov: 32, fx: -0.22, fy: 0.02 },
+    narrow: { target: [-35, 0.9, -1], dist: 62, az: -20, el: 54, fov: 36, fx: 0, fy: 0.2 },
+    follow: 0.35,
   },
   {
     id: "life",
     label: "Life",
-    part: "Register file",
-    wide: { target: [5.7, 1.1, 3.2], dist: 16, az: 52, el: 44, fov: 34, fx: -0.18, fy: 0.06 },
-    narrow: { target: [5.7, 1.1, 3.2], dist: 15, az: 40, el: 48, fov: 40, fx: 0, fy: 0.25 },
+    part: "Display outputs",
+    ref: "J1–J4",
+    wide: { target: [-64, 1.3, -6], dist: 50, az: -98, el: 18, fov: 30, fx: 0, fy: -0.14 },
+    narrow: { target: [-64, 1.4, -6], dist: 92, az: -100, el: 24, fov: 36, fx: 0, fy: 0.18 },
+    follow: 0.15,
   },
   {
     id: "contact",
     label: "Contact",
-    part: "Host interface",
-    wide: { target: [0, 0.4, 14], dist: 38, az: 0, el: 34, fov: 36, fx: 0, fy: 0.08 },
-    narrow: { target: [0, 0.4, 14], dist: 40, az: 0, el: 22, fov: 42, fx: 0, fy: 0.12 },
+    part: "PCIe x16 edge",
+    ref: "P1",
+    wide: { target: [-8, 0.3, 30], dist: 44, az: 0, el: 34, fov: 32, fx: 0, fy: -0.16 },
+    narrow: { target: [-8, 0.3, 30], dist: 74, az: 0, el: 30, fov: 36, fx: 0, fy: -0.06 },
+    follow: 0,
   },
 ];
 
-export const VIEW_INDEX: Record<ViewId, number> = Object.fromEntries(
-  VIEWS.map((v, i) => [v.id, i]),
-) as Record<ViewId, number>;
+export const VIEW_INDEX: Record<ViewId, number> = Object.fromEntries(VIEWS.map((v, i) => [v.id, i])) as Record<
+  ViewId,
+  number
+>;
 
 /** Where the camera starts, before the first room is reached: far and high. */
-export const INTRO_POSE: Pose = {
-  target: [0, 0, 0],
-  dist: 120,
-  az: 70,
-  el: 70,
-  fov: 30,
-  fx: 0,
-  fy: 0,
-};
+export const INTRO_POSE: Pose = { target: [0, 0, 0], dist: 320, az: 70, el: 72, fov: 28, fx: 0, fy: 0 };

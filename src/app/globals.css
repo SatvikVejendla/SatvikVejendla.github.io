@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #050506;
-  --color-ink: #f3f1ec;
-  --color-ink-2: #a9a8a3;
-  --color-ink-3: #64635f;
-  --color-line: rgb(255 255 255 / 0.08);
+  --color-bg: #060607;
+  --color-ink: #ecebe6;
+  --color-ink-2: #a5a49e;
+  --color-ink-3: #66655f;
+  --color-line: rgb(255 255 255 / 0.1);
   --color-ember: #ff5a1f;
-  --color-ember-2: #ffb07a;
+  --color-ember-2: #ffa36e;
 
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -42,81 +42,155 @@ body {
 }
 
 /* ------------------------------------------------------------------ *
- * Primitives
+ * Type
  * ------------------------------------------------------------------ */
 
-/* Frosted panel. The inner highlight on the top edge is what makes it read
- * as glass rather than as a grey box. */
-.glass {
-  background: linear-gradient(180deg, rgb(22 22 24 / 0.62), rgb(12 12 14 / 0.5));
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgb(255 255 255 / 0.075);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 30px 60px -30px rgb(0 0 0 / 0.8);
+/* Headlines: Archivo at full width, set like a marking on a part. A second
+ * tone (em) dims part of the line instead of switching typeface or colour. */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+.display em {
+  font-style: normal;
+  color: var(--color-ink-3);
 }
 
-.glass-soft {
-  background: rgb(14 14 16 / 0.38);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgb(255 255 255 / 0.06);
+.wide {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
 }
 
 .label {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-ink-3);
 }
 
-.display {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.9;
-}
+/* ------------------------------------------------------------------ *
+ * Surfaces
+ * ------------------------------------------------------------------ */
 
-.display em {
-  font-style: italic;
-  color: var(--color-ember-2);
-}
-
-/* A hairline with a hot spot that follows the pointer (--mx set in JS). */
-.spot {
+/* A datasheet panel: square, hairline, with registration ticks at the
+ * corners. Only a light blur, enough to keep text over the render legible. */
+.panel {
+  --tick: rgb(255 255 255 / 0.5);
   position: relative;
-  isolation: isolate;
+  background-color: rgb(9 9 10 / 0.8);
+  background-image:
+    linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick));
+  background-repeat: no-repeat;
+  background-size:
+    9px 1px, 1px 9px, 9px 1px, 1px 9px,
+    9px 1px, 1px 9px, 9px 1px, 1px 9px;
+  background-position:
+    0 0, 0 0, 100% 0, 100% 0,
+    0 100%, 0 100%, 100% 100%, 100% 100%;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
-.spot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(255 120 60 / 0.55),
-    transparent 60%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.3s;
-  pointer-events: none;
-  z-index: 1;
+.panel-hot {
+  --tick: var(--color-ember);
+  border-color: rgb(255 90 31 / 0.35);
 }
-.spot:hover::before {
-  opacity: 1;
+
+/* Hairline outline only: for tags pinned over the render. */
+.outline-box {
+  background: rgb(6 6 7 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--color-ink-2);
+}
+.tag-hot {
+  border-color: rgb(255 90 31 / 0.5);
+  color: var(--color-ember-2);
+  background: rgb(255 90 31 / 0.08);
+}
+.tag-quiet {
+  border-color: rgb(255 255 255 / 0.06);
+  color: var(--color-ink-3);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: rgb(6 6 7 / 0.6);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.btn:hover {
+  border-color: rgb(255 255 255 / 0.4);
+}
+.btn-hot {
+  background: var(--color-ember);
+  border-color: var(--color-ember);
+  color: #0a0605;
+}
+.btn-hot:hover {
+  background: #ff7a45;
+  border-color: #ff7a45;
+}
+
+/* Status LED: a square, like the ones on the board. */
+@keyframes led {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.led {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--color-ember);
+  box-shadow: 0 0 8px rgb(255 90 31 / 0.9);
+  animation: led 2s steps(2, jump-none) infinite;
 }
 
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
 }
 .no-scrollbar {
   scrollbar-width: none;
@@ -124,8 +198,6 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-
-/* Fade the edges of horizontally scrolling rails. */
 .rail-mask {
   mask-image: linear-gradient(90deg, transparent, #000 4%, #000 92%, transparent);
 }
@@ -141,23 +213,6 @@ body {
   z-index: 60;
 }
 
-@keyframes pulse-dot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(255 90 31 / 0.6);
-  }
-  50% {
-    box-shadow: 0 0 0 5px rgb(255 90 31 / 0);
-  }
-}
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--color-ember);
-  animation: pulse-dot 2.2s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -168,13 +223,12 @@ body {
 }
 
 :focus-visible {
-  outline: 1.5px solid var(--color-ember);
+  outline: 1px solid var(--color-ember);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
 /* ------------------------------------------------------------------ *
- * Rooms — Stage.tsx writes --p (presence, 0..1) on each room.
+ * Rooms: Stage.tsx writes --p (presence, 0..1) on each room.
  * ------------------------------------------------------------------ */
 
 .room[data-active="0"],
@@ -182,7 +236,6 @@ body {
   pointer-events: none !important;
 }
 
-/* Depth layers: deeper elements travel further as a room arrives. */
 .rise {
   transform: translate3d(0, calc((1 - var(--p, 1)) * 26px), 0);
 }

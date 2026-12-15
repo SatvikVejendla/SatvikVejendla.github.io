@@ -10,7 +10,9 @@ import {
   Vignette,
 } from "@react-three/postprocessing";
 import { BlendFunction, ToneMappingMode } from "postprocessing";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { cam } from "@/lib/anchors";
 import { makeRoutes } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { CameraRig } from "./CameraRig";
@@ -18,6 +20,40 @@ import { Heat } from "./Heat";
 import { Package } from "./Package";
 import { Pulses } from "./Pulses";
 import { makeTextures } from "./textures";
+
+/** The key light and its shadow frustum follow the shot around the board. */
+function KeyLight() {
+  const ref = useRef<THREE.DirectionalLight>(null);
+  useFrame(() => {
+    const l = ref.current;
+    if (!l) return;
+    l.position.set(cam.tx - 16, 30, cam.tz + 14);
+    l.target.position.set(cam.tx, 0, cam.tz);
+    l.target.updateMatrixWorld();
+    const r = Math.min(70, Math.max(26, cam.dist * 0.55));
+    const c = l.shadow.camera;
+    if (c.right !== r) {
+      c.left = -r;
+      c.right = r;
+      c.top = r;
+      c.bottom = -r;
+      c.updateProjectionMatrix();
+    }
+  });
+  return (
+    <directionalLight
+      ref={ref}
+      intensity={1.5}
+      color="#fff4ea"
+      castShadow
+      shadow-mapSize={[2048, 2048]}
+      shadow-bias={-0.0004}
+      shadow-normalBias={0.03}
+      shadow-camera-near={1}
+      shadow-camera-far={90}
+    />
+  );
+}
 
 /** Marks the store ready once a real frame has been drawn. */
 function Ready() {
@@ -35,7 +71,7 @@ function World({ low }: { low: boolean }) {
   return (
     <>
       <color attach="background" args={["#050506"]} />
-      <fogExp2 attach="fog" args={["#050506", 0.022]} />
+      <fogExp2 attach="fog" args={["#050506", 0.008]} />
 
       <Environment resolution={256} frames={1} environmentIntensity={1.5}>
         {/* Overhead softbox */}
@@ -66,21 +102,7 @@ function World({ low }: { low: boolean }) {
       </Environment>
 
       <ambientLight intensity={0.08} />
-      <directionalLight
-        position={[-16, 28, 14]}
-        intensity={1.5}
-        color="#fff4ea"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
-        shadow-camera-left={-24}
-        shadow-camera-right={24}
-        shadow-camera-top={24}
-        shadow-camera-bottom={-24}
-        shadow-camera-near={1}
-        shadow-camera-far={80}
-      />
+      <KeyLight />
 
       <Package tex={tex} />
       <Heat tex={tex} />
@@ -109,7 +131,25 @@ function detectTier(): "low" | "high" {
   return "high";
 }
 
+/** Part markings are drawn with the page's fonts, so wait for them. */
+function useFonts() {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    const css = getComputedStyle(document.documentElement);
+    const display = css.getPropertyValue("--font-archivo").trim();
+    const mono = css.getPropertyValue("--font-plex-mono").trim();
+    const loads = [
+      display && document.fonts.load(`800 40px ${display}`),
+      mono && document.fonts.load(`500 20px ${mono}`),
+    ].filter(Boolean);
+    const timeout = new Promise((r) => setTimeout(r, 2500));
+    Promise.race([Promise.all(loads), timeout]).finally(() => setOk(true));
+  }, []);
+  return ok;
+}
+
 export default function Scene() {
+  const fonts = useFonts();
   const [tier] = useState(detectTier);
   const low = tier === "low";
   const [dpr, setDpr] = useState(low ? 0.75 : 1.5);
@@ -119,7 +159,7 @@ export default function Scene() {
     <Canvas
       dpr={dpr}
       shadows={low ? false : "soft"}
-      camera={{ position: [0, 60, 80], fov: 30, near: 0.5, far: 300 }}
+      camera={{ position: [0, 60, 80], fov: 30, near: 0.5, far: 900 }}
       gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       style={{ touchAction: "none" }}
       onCreated={({ gl }) => {
@@ -144,7 +184,7 @@ export default function Scene() {
           setMs(0);
         }}
       />
-      <World low={low} />
+      {fonts && <World low={low} />}
       <EffectComposer multisampling={ms} enableNormalPass={false}>
         <Bloom intensity={0.9} luminanceThreshold={0.85} luminanceSmoothing={0.2} mipmapBlur radius={0.72} />
         <Vignette eskil={false} offset={0.28} darkness={0.72} />

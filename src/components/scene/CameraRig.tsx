@@ -11,20 +11,50 @@ import { useApp } from "@/lib/store";
 import { INTRO_POSE, VIEWS, type Pose } from "@/lib/views";
 
 const D2R = Math.PI / 180;
-const smooth = (t: number) => t * t * (3 - 2 * t);
+
+const copy = (p: Pose): Pose => ({ ...p, target: [...p.target] });
+
+/** The part a room has selected, if any: the camera leans toward it. */
+function selectedAnchor(id: string, s: ReturnType<typeof useApp.getState>) {
+  const key =
+    id === "work"
+      ? `vrm-${s.job}`
+      : id === "projects"
+        ? `mem-${s.project}`
+        : id === "skills"
+          ? `gpc-${s.skill}`
+          : id === "education" && s.school !== null
+            ? `rom-${s.school}`
+            : id === "life" && s.fav !== null
+              ? `port-${s.fav}`
+              : null;
+  return key ? ANCHORS[key] : null;
+}
+
+function destination(i: number, narrow: boolean, s: ReturnType<typeof useApp.getState>): Pose {
+  const v = VIEWS[i];
+  const p = copy(narrow ? v.narrow : v.wide);
+  const a = selectedAnchor(v.id, s);
+  const f = narrow ? (v.nfollow ?? v.follow) : v.follow;
+  if (a && f > 0) for (let k = 0; k < 3; k++) p.target[k] = lerp(p.target[k], a[k], f);
+  return p;
+}
 
 /**
- * Orbital camera. The pose between two rooms is interpolated in orbit space
- * (target, distance, azimuth, elevation) and lifted in the middle of the
- * flight, so the camera swings over the package. The real camera chases that
- * pose with a damped spring, which also turns every hard jump (the first
- * frame, a mid-flight change of destination) into a glide.
+ * Orbital camera. A flight takes off from wherever the camera is (so a new
+ * destination mid-flight never jumps), interpolates target, distance and
+ * angles along the eased flight time, and climbs in the middle in proportion
+ * to how far it travels. In a room it settles on the room's pose, leaning
+ * toward the selected part.
  */
 export function CameraRig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
+  const scene = useThree((s) => s.scene);
 
-  const cur = useRef<Pose>({ ...INTRO_POSE, target: [...INTRO_POSE.target] });
+  const cur = useRef<Pose>(copy(INTRO_POSE));
+  const start = useRef<Pose>(copy(INTRO_POSE));
+  const seq = useRef(-1);
   const pointer = useRef({ x: 0, y: 0, sx: 0, sy: 0 });
   const v = useRef(new THREE.Vector3());
 
@@ -42,48 +72,53 @@ export function CameraRig() {
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1);
     const narrow = size.width / size.height < 0.9;
-    const key = narrow ? "narrow" : "wide";
-    const a = VIEWS[nav.from][key];
-    const b = VIEWS[nav.to][key];
-    const t = smooth(Math.min(1, Math.max(0, nav.t)));
-
-    const booted = useApp.getState().booted;
+    const s = useApp.getState();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    let azB = b.az;
-    while (azB - a.az > 180) azB -= 360;
-    while (azB - a.az < -180) azB += 360;
-
-    const lift = Math.sin(Math.PI * t);
-    const hop = Math.min(nav.hop, 4);
-    const want: Pose = {
-      target: [
-        lerp(a.target[0], b.target[0], t),
-        lerp(a.target[1], b.target[1], t),
-        lerp(a.target[2], b.target[2], t),
-      ],
-      dist: lerp(a.dist, b.dist, t) + lift * (3 + hop * 3.5),
-      az: lerp(a.az, azB, t),
-      el: lerp(a.el, b.el, t) + lift * (4 + hop * 2),
-      fov: lerp(a.fov, b.fov, t),
-      fx: lerp(a.fx, b.fx, t),
-      fy: lerp(a.fy, b.fy, t),
-    };
-
-    // Until the loader lifts, hold far out; then the spring flies us in.
-    const target = booted ? want : INTRO_POSE;
     const c = cur.current;
-    const k = booted ? 3.2 : 30;
 
-    for (let i = 0; i < 3; i++) c.target[i] = damp(c.target[i], target.target[i], k, dt);
-    c.dist = damp(c.dist, target.dist, k * 0.85, dt);
-    while (target.az - c.az > 180) c.az += 360;
-    while (target.az - c.az < -180) c.az -= 360;
-    c.az = damp(c.az, target.az, k, dt);
-    c.el = damp(c.el, target.el, k, dt);
-    c.fov = damp(c.fov, target.fov, k, dt);
-    c.fx = damp(c.fx, target.fx, k, dt);
-    c.fy = damp(c.fy, target.fy, k, dt);
+    if (nav.seq !== seq.current) {
+      seq.current = nav.seq;
+      start.current = copy(c);
+    }
+
+    let want: Pose;
+    let k: number;
+    if (!s.booted) {
+      want = INTRO_POSE;
+      k = 40;
+    } else if (nav.anim) {
+      const a = start.current;
+      const b = destination(nav.to, narrow, s);
+      const t = nav.t;
+      let azB = b.az;
+      while (azB - a.az > 180) azB -= 360;
+      while (azB - a.az < -180) azB += 360;
+      const travel = Math.hypot(a.target[0] - b.target[0], a.target[2] - b.target[2]);
+      const lift = Math.sin(Math.PI * t);
+      want = {
+        target: [lerp(a.target[0], b.target[0], t), lerp(a.target[1], b.target[1], t), lerp(a.target[2], b.target[2], t)],
+        dist: lerp(a.dist, b.dist, t) + lift * travel * 0.38,
+        az: lerp(a.az, azB, t),
+        el: lerp(a.el, b.el, t) + lift * Math.min(14, travel * 0.22),
+        fov: lerp(a.fov, b.fov, t),
+        fx: lerp(a.fx, b.fx, t),
+        fy: lerp(a.fy, b.fy, t),
+      };
+      k = 14;
+    } else {
+      want = destination(nav.from, narrow, s);
+      k = 3.2;
+    }
+
+    for (let i = 0; i < 3; i++) c.target[i] = damp(c.target[i], want.target[i], k, dt);
+    c.dist = damp(c.dist, want.dist, k, dt);
+    while (want.az - c.az > 180) c.az += 360;
+    while (want.az - c.az < -180) c.az -= 360;
+    c.az = damp(c.az, want.az, k, dt);
+    c.el = damp(c.el, want.el, k, dt);
+    c.fov = damp(c.fov, want.fov, k, dt);
+    c.fx = damp(c.fx, want.fx, k, dt);
+    c.fy = damp(c.fy, want.fy, k, dt);
 
     // Pointer parallax and a slow breath, so the frame is never dead still.
     const p = pointer.current;
@@ -91,8 +126,8 @@ export function CameraRig() {
     p.sy = damp(p.sy, reduced ? 0 : p.y, 2.5, dt);
     const time = state.clock.elapsedTime;
     const breath = reduced ? 0 : 1;
-    const az = (c.az + p.sx * 2.4 + Math.sin(time * 0.21) * 0.8 * breath) * D2R;
-    const el = (c.el - p.sy * 1.6 + Math.sin(time * 0.33) * 0.5 * breath) * D2R;
+    const az = (c.az + p.sx * 2 + Math.sin(time * 0.21) * 0.7 * breath) * D2R;
+    const el = (c.el - p.sy * 1.4 + Math.sin(time * 0.33) * 0.45 * breath) * D2R;
 
     camera.position.set(
       c.target[0] + c.dist * Math.cos(el) * Math.sin(az),
@@ -100,29 +135,27 @@ export function CameraRig() {
       c.target[2] + c.dist * Math.cos(el) * Math.cos(az),
     );
     camera.lookAt(c.target[0], c.target[1], c.target[2]);
-    camera.fov = c.fov + (narrow ? 4 : 0);
-    camera.setViewOffset(
-      size.width,
-      size.height,
-      c.fx * size.width,
-      c.fy * size.height,
-      size.width,
-      size.height,
-    );
+    camera.fov = c.fov;
+    camera.setViewOffset(size.width, size.height, c.fx * size.width, c.fy * size.height, size.width, size.height);
     camera.updateMatrixWorld();
+
+    // Fog scales with the shot, so the subject is always clear and the far
+    // edge of the board always falls away into the dark.
+    if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0.3 / Math.max(18, c.dist);
 
     cam.az = ((c.az % 360) + 360) % 360;
     cam.el = c.el;
     cam.dist = c.dist;
+    cam.tx = c.target[0];
+    cam.tz = c.target[2];
 
-    // Project DOM anchors.
     for (const id in ANCHORS) {
       const w = ANCHORS[id];
       v.current.set(w[0], w[1], w[2]).project(camera);
       const o = screen[id] ?? (screen[id] = { x: 0, y: 0, on: false });
       o.x = (v.current.x * 0.5 + 0.5) * size.width;
       o.y = (-v.current.y * 0.5 + 0.5) * size.height;
-      o.on = v.current.z < 1;
+      o.on = v.current.z < 1 && Math.abs(v.current.x) < 1.1 && Math.abs(v.current.y) < 1.1;
     }
   });
   /* eslint-enable react-hooks/immutability */

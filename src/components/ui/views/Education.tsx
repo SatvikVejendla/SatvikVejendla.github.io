@@ -4,7 +4,7 @@ import { animate, useInView } from "motion/react";
 import { useEffect, useRef } from "react";
 import { courseworkFor, EDUCATION, STATS, type Degree } from "@/lib/data";
 import { useApp } from "@/lib/store";
-import { Chip, Logo, RoomHeader, Sheet, spot, useNarrow } from "./shared";
+import { Chip, Logo, RoomHeader, Sheet, useNarrow } from "./shared";
 
 function Count({ to }: { to: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -13,8 +13,8 @@ function Count({ to }: { to: number }) {
     if (!seen || !ref.current) return;
     const el = ref.current;
     const c = animate(0, to, {
-      duration: 1.4,
-      delay: 0.25,
+      duration: 1.2,
+      delay: 0.2,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => (el.textContent = String(Math.round(v))),
     });
@@ -25,14 +25,14 @@ function Count({ to }: { to: number }) {
 
 function Stats({ className = "" }: { className?: string }) {
   return (
-    <dl className={`grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4 ${className}`}>
-      {STATS.map((s) => (
-        <div key={s.label}>
-          <dd className="display text-[clamp(40px,3.8vw,64px)] tabular-nums">
+    <dl className={`grid grid-cols-4 border-y border-white/10 ${className}`}>
+      {STATS.map((s, i) => (
+        <div key={s.label} className={`py-3 ${i ? "border-l border-white/10 pl-4" : ""}`}>
+          <dd className="wide text-[clamp(26px,2.4vw,40px)] leading-none font-extrabold tabular-nums">
             <Count to={Number(s.value)} />
-            <span className="ml-1 font-sans text-[14px] tracking-normal text-ember-2">{s.unit}</span>
+            <span className="ml-1 font-mono text-[12px] font-normal tracking-normal text-ember-2">{s.unit}</span>
           </dd>
-          <dt className="label mt-1">{s.label}</dt>
+          <dt className="label mt-2 !text-[9.5px]">{s.label}</dt>
         </div>
       ))}
     </dl>
@@ -48,50 +48,46 @@ function School({ d, i }: { d: Degree; i: number }) {
 
   return (
     <article
-      onPointerMove={spot}
-      onPointerEnter={() => set({ school: i, hover: `l2-${i}` })}
-      onPointerLeave={() => set({ school: null, hover: null })}
-      className={`spot glass pointer-events-auto relative rounded-[26px] p-6 transition-[border-color,transform] duration-300 md:p-7 ${on ? "!border-ember/40 md:-translate-y-1" : ""}`}
+      onPointerEnter={() => set({ school: i, hover: `rom-${i}` })}
+      onPointerLeave={() => set({ hover: null })}
+      className={`panel pointer-events-auto p-5 transition-colors duration-200 md:p-6 ${on ? "panel-hot" : ""}`}
     >
       <div className="flex items-start gap-4">
-        <Logo src={d.logo} alt={d.short} size={48} scale={d.logoScale ?? 1} />
+        <Logo src={d.logo} alt={d.short} size={42} scale={d.logoScale ?? 1} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10.5px] text-ember">U{20 + i}</span>
             <span className="label">{d.span}</span>
             {live && (
               <Chip tone="ember">
-                <span className="live-dot !size-[5px]" /> In progress
+                <span className="led !size-[5px]" /> In progress
               </Chip>
             )}
           </div>
-          <h3 className="mt-2 text-[19px] leading-tight font-medium tracking-tight text-ink md:text-[21px]">
-            {d.school}
-          </h3>
-          <p className="mt-1 font-serif text-[18px] text-ink-2 italic">{d.degree}</p>
+          <h3 className="mt-1.5 text-[17px] leading-tight font-semibold text-ink md:text-[18px]">{d.school}</h3>
+          <p className="mt-0.5 text-[14px] text-ink-2">{d.degree}</p>
         </div>
       </div>
-
       {d.honors.length > 0 && (
-        <div className="mt-5 flex flex-wrap gap-1.5">
+        <div className="mt-4 flex flex-wrap gap-1.5">
           {d.honors.map((h) => (
             <Chip key={h} tone="ember">
-              ✦ {h}
+              {h}
             </Chip>
           ))}
         </div>
       )}
-
-      <div className="mt-5 border-t border-white/[0.07] pt-4">
-        <div className="label mb-3 flex justify-between">
+      <div className="mt-4 border-t border-white/[0.08] pt-3.5">
+        <div className="label mb-2.5 flex justify-between">
           <span>Coursework</span>
           <span>
-            <span className="text-ember-2">◆</span> graduate level
+            <span className="text-ember-2">■</span> graduate level
           </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {courses.map((c) => (
             <Chip key={c.name} tone={c.grad ? "default" : "quiet"}>
-              {c.grad && <span className="text-[9px] text-ember-2">◆</span>}
+              {c.grad && <span className="text-[8px] text-ember-2">■</span>}
               {c.name}
             </Chip>
           ))}
@@ -107,12 +103,12 @@ export function Education() {
   if (narrow) {
     return (
       <section className="absolute inset-0">
-        <RoomHeader n={5} kicker="Education" className="absolute top-20 left-5">
+        <RoomHeader n={5} className="absolute top-20 left-5" size="text-[40px]">
           Still <em>learning</em>
         </RoomHeader>
         <Sheet>
           <Stats />
-          <div className="mt-6 space-y-3">
+          <div className="mt-5 space-y-3">
             {EDUCATION.map((d, i) => (
               <School key={d.school} d={d} i={i} />
             ))}
@@ -126,21 +122,21 @@ export function Education() {
     <section className="absolute inset-0">
       <div
         className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(180deg, rgb(5 5 6 / 0.95) 0%, rgb(5 5 6 / 0.7) 22%, transparent 40%, transparent 50%, rgb(5 5 6 / 0.92) 72%)",
-        }}
+        style={{ background: "linear-gradient(90deg, rgb(6 6 7 / 0.95) 0%, rgb(6 6 7 / 0.8) 36%, transparent 54%)" }}
       />
-      <div className="absolute top-[13vh] right-[5vw] left-[5vw] flex items-start justify-between gap-10">
-        <RoomHeader n={5} kicker="Education">
+      <div
+        className="scroll-thin pointer-events-auto absolute top-[12vh] bottom-[6.2rem] left-[5vw] w-[min(600px,42vw)] overflow-y-auto pr-3"
+        data-scroll
+      >
+        <RoomHeader n={5}>
           Still <em>learning</em>
         </RoomHeader>
-        <Stats className="rise mt-6 max-w-[620px] flex-1" />
-      </div>
-      <div className="rise-2 absolute right-[5vw] bottom-[6.4rem] left-[5vw] grid grid-cols-2 items-end gap-4">
-        {EDUCATION.map((d, i) => (
-          <School key={d.school} d={d} i={i} />
-        ))}
+        <Stats className="rise mt-7" />
+        <div className="rise-2 mt-5 space-y-3">
+          {EDUCATION.map((d, i) => (
+            <School key={d.school} d={d} i={i} />
+          ))}
+        </div>
       </div>
     </section>
   );

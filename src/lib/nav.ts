@@ -7,11 +7,11 @@ import { VIEWS, VIEW_INDEX, type ViewId } from "./views";
 /**
  * Room-to-room navigation.
  *
- * The page never scrolls. Instead the site is always "between" two rooms:
- * `from` and `to`, with `t` running 0 → 1 across the flight. Trackpad scroll
- * scrubs `t` directly, so the camera follows your fingers, and lets go into a
- * snap; a mouse notch, a key, the dock, a block on the die or the command
- * palette starts a timed flight instead.
+ * The page never scrolls. The site is always in a room, or on a timed flight
+ * from one room to the next: `from` → `to`, with `t` easing 0 → 1. Every input
+ * (a scroll gesture, a key, the dock, a part on the board, the palette) asks
+ * for exactly one flight, and one scroll gesture is one room, however long
+ * the trackpad's inertia keeps sending events.
  *
  * Lives outside React: the camera and the room cross-fade read it every frame,
  * and only changes of `from`, `to` or the nearest room reach the store.
@@ -21,91 +21,76 @@ export const nav = {
   from: 0,
   to: 0,
   t: 0,
-  anim: null as null | { start: number; t0: number; t1: number; dur: number },
-  /** Ignore wheel input until it goes quiet (swallows trackpad inertia). */
-  locked: false,
-  lastWheel: 0,
-  /** Number of rooms the current flight spans (for arcing long hops). */
-  hop: 1,
+  anim: null as null | { start: number; dur: number },
+  /** Bumped on every new flight, so the camera knows to take off from where it is. */
+  seq: 0,
 };
 
 const LAST = VIEWS.length - 1;
 const reduced = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const easeInOut = (x: number) =>
-  x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
 function publish() {
   const s = useApp.getState();
   const view = nav.t >= 0.5 ? nav.to : nav.from;
-  if (s.from !== nav.from || s.to !== nav.to || s.view !== view) {
-    s.set({ from: nav.from, to: nav.to, view });
-  }
+  if (s.from !== nav.from || s.to !== nav.to || s.view !== view) s.set({ from: nav.from, to: nav.to, view });
 }
 
 function writeHash(i: number) {
   const id = VIEWS[i].id;
   const hash = id === "index" ? "" : `#${id}`;
-  if (location.hash !== hash) {
-    history.replaceState(null, "", hash || location.pathname + location.search);
-  }
+  if (location.hash !== hash) history.replaceState(null, "", hash || location.pathname + location.search);
 }
 
-function commit() {
-  nav.from = nav.to;
-  nav.t = 0;
-  nav.anim = null;
-  nav.hop = 1;
-  publish();
-  writeHash(nav.from);
+/** Flight time grows with the distance flown across the board. */
+function duration(a: number, b: number) {
+  const p = VIEWS[a].wide.target;
+  const q = VIEWS[b].wide.target;
+  const d = Math.hypot(p[0] - q[0], p[2] - q[2]) + Math.abs(VIEWS[a].wide.dist - VIEWS[b].wide.dist) * 0.5;
+  return clamp(950 + d * 8, 950, 2000);
 }
 
-function animateTo(t1: number, dur: number) {
-  nav.anim = { start: performance.now(), t0: nav.t, t1, dur: reduced() ? 1 : dur };
-}
-
-/** Fly to a room. Safe to call mid-flight: the camera is damped, so it glides. */
+/** Fly to a room. Safe mid-flight: the camera takes off from wherever it is. */
 export function goTo(i: number) {
   i = clamp(i, 0, LAST);
-  const here = nav.t >= 0.5 ? nav.to : nav.from;
-  if (i === here && nav.t === 0) return;
-  if (i === nav.to && nav.anim?.t1 === 1) return;
+  const here = nav.anim ? (nav.t >= 0.5 ? nav.to : nav.from) : nav.from;
+  if (!nav.anim && i === nav.from) return;
+  if (nav.anim && i === nav.to) return;
   nav.from = here;
   nav.to = i;
   nav.t = 0;
-  nav.hop = Math.abs(i - here);
-  if (i === here) {
-    publish();
-    return;
-  }
-  animateTo(1, 1150 + Math.min(nav.hop, 4) * 170);
+  nav.seq++;
+  nav.anim = { start: performance.now(), dur: reduced() ? 1 : duration(here, i) };
   publish();
 }
 
 export const goToId = (id: ViewId) => goTo(VIEW_INDEX[id]);
 
 export function step(dir: 1 | -1) {
-  const here = nav.anim ? nav.to : nav.t >= 0.5 ? nav.to : nav.from;
-  goTo(here + dir);
+  goTo((nav.anim ? nav.to : nav.from) + dir);
 }
 
-/** Advance the timed part of navigation. Called once per animation frame. */
+/** The first flight in, from far above the card to the room in the URL. */
+export function introFlight() {
+  nav.to = nav.from;
+  nav.t = 0;
+  nav.seq++;
+  nav.anim = { start: performance.now(), dur: reduced() ? 1 : 2600 };
+}
+
+/** Advance the flight. Called once per animation frame. */
 export function tick(now: number) {
   const a = nav.anim;
   if (!a) return;
   const k = clamp((now - a.start) / a.dur, 0, 1);
-  nav.t = a.t0 + (a.t1 - a.t0) * easeInOut(k);
+  nav.t = ease(k);
   if (k >= 1) {
-    if (a.t1 === 1) commit();
-    else {
-      nav.to = nav.from;
-      nav.t = 0;
-      nav.anim = null;
-      publish();
-    }
-    return;
+    nav.from = nav.to;
+    nav.t = 0;
+    nav.anim = null;
+    writeHash(nav.from);
   }
   publish();
 }
@@ -130,7 +115,12 @@ function scrollsNatively(target: EventTarget | null, dy: number) {
   return false;
 }
 
-let release: ReturnType<typeof setTimeout> | undefined;
+/**
+ * One gesture, one room. A gesture is a run of wheel events with no gap
+ * longer than 200ms. Trackpad inertia keeps a gesture alive with shrinking
+ * deltas, so a sudden swell in the middle of that tail is a new push.
+ */
+const wheel = { last: 0, dir: 0, acc: 0, locked: false, at: 0, hist: [] as number[] };
 
 function onWheel(e: WheelEvent) {
   if (useApp.getState().palette) return;
@@ -140,52 +130,35 @@ function onWheel(e: WheelEvent) {
   if (Math.abs(e.deltaX) > Math.abs(dy)) return; // horizontal: leave it to rails
   if (scrollsNatively(e.target, dy)) return;
   e.preventDefault();
+  if (dy === 0) return;
 
   const now = performance.now();
-  const gap = now - nav.lastWheel;
-  nav.lastWheel = now;
-  if (nav.locked) {
-    if (gap > 220) nav.locked = false;
-    else return;
+  const a = Math.abs(dy);
+  const dir = Math.sign(dy);
+  if (now - wheel.last > 200 || dir !== wheel.dir) {
+    wheel.acc = 0;
+    wheel.locked = false;
+    wheel.hist = [];
   }
-  if (nav.anim && nav.anim.t1 === 1) return; // mid-flight: let it land
+  wheel.last = now;
+  wheel.dir = dir;
 
-  // A single large delta is a mouse-wheel notch: one notch, one room.
-  if (Math.abs(dy) >= 60) {
-    step(dy > 0 ? 1 : -1);
-    nav.locked = true;
-    return;
+  const recent = wheel.hist.slice(-4);
+  const swell = wheel.locked && recent.length === 4 && a > Math.max(...recent) * 1.8 && a > 14 && now - wheel.at > 380;
+  wheel.hist.push(a);
+  if (wheel.hist.length > 8) wheel.hist.shift();
+  if (swell) {
+    wheel.locked = false;
+    wheel.acc = 0;
   }
+  if (wheel.locked) return;
 
-  // Otherwise it's a trackpad: scrub the flight with the fingers.
-  nav.anim = null;
-  if (nav.t === 0) {
-    const next = nav.from + Math.sign(dy);
-    if (next < 0 || next > LAST || dy === 0) return;
-    nav.to = next;
-    nav.hop = 1;
+  wheel.acc += a;
+  if (wheel.acc >= 36) {
+    step(dir as 1 | -1);
+    wheel.locked = true;
+    wheel.at = now;
   }
-  const dir = Math.sign(nav.to - nav.from) || 1;
-  nav.t += (dy * dir) / 650;
-  if (nav.t <= 0) {
-    nav.t = 0;
-    nav.to = nav.from;
-  }
-  if (nav.t >= 1) {
-    commit();
-    nav.locked = true;
-    clearTimeout(release);
-    return;
-  }
-  publish();
-
-  clearTimeout(release);
-  release = setTimeout(() => {
-    if (nav.anim || nav.t === 0) return;
-    if (nav.t > 0.14) animateTo(1, 300 + (1 - nav.t) * 700);
-    else animateTo(0, 280);
-    nav.locked = true;
-  }, 110);
 }
 
 let touch: { y: number; x: number; skip: boolean } | null = null;
@@ -195,8 +168,7 @@ function onTouchStart(e: TouchEvent) {
   let el = e.target as HTMLElement | null;
   let skip = false;
   while (el && el !== document.body) {
-    if (el.dataset?.scroll !== undefined && el.scrollHeight > el.clientHeight + 1)
-      skip = true;
+    if (el.dataset?.scroll !== undefined && el.scrollHeight > el.clientHeight + 1) skip = true;
     if (el.dataset?.rail !== undefined) skip = true;
     el = el.parentElement;
   }
@@ -220,8 +192,8 @@ function onKey(e: KeyboardEvent) {
     return;
   }
   if (s.palette) return;
-  const el = e.target as HTMLElement;
-  if (el.closest("input, textarea, [contenteditable]")) return;
+  const el = e.target as HTMLElement | null;
+  if (el?.closest?.("input, textarea, [contenteditable]")) return;
   if (e.key === "/") {
     e.preventDefault();
     s.set({ palette: true });
@@ -246,8 +218,7 @@ function fromHash() {
 
 /** Wire up input. Returns a cleanup. */
 export function startNav() {
-  const start = fromHash();
-  nav.from = nav.to = start;
+  nav.from = nav.to = fromHash();
   nav.t = 0;
   publish();
 
@@ -281,7 +252,7 @@ export function presence(i: number) {
   const { from, to, t } = nav;
   if (from === to) return i === from ? 1 : 0;
   const s = (x: number) => clamp(x, 0, 1) ** 2 * (3 - 2 * clamp(x, 0, 1));
-  if (i === from) return 1 - s(t / 0.42);
-  if (i === to) return s((t - 0.58) / 0.42);
+  if (i === from) return 1 - s(t / 0.38);
+  if (i === to) return s((t - 0.62) / 0.38);
   return 0;
 }

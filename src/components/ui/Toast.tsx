@@ -23,9 +23,9 @@ export function Toast() {
             initial={{ opacity: 0, y: 10, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
-            className="glass flex items-center gap-2.5 rounded-full px-4 py-2 text-[13px] text-ink"
+            className="panel flex items-center gap-2.5 px-4 py-2 font-mono text-[12px] text-ink"
           >
-            <span className="size-1.5 rounded-full bg-ember" />
+            <span className="led" />
             {toast.text}
           </motion.div>
         )}

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
-import { startNav } from "@/lib/nav";
+import { introFlight, startNav } from "@/lib/nav";
 import { useApp } from "@/lib/store";
 import { Chrome } from "./ui/Chrome";
 import { Loader } from "./ui/Loader";
@@ -27,6 +27,9 @@ export function App() {
   const booted = useApp((s) => s.booted);
 
   useEffect(() => startNav(), []);
+  useEffect(() => {
+    if (booted) introFlight();
+  }, [booted]);
 
   useEffect(() => {
     if (!hasWebGL()) useApp.getState().set({ fault: true, ready: true });

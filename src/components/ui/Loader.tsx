@@ -49,7 +49,7 @@ export function Loader() {
           transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
         >
           <div className="label flex justify-between whitespace-nowrap">
-            <span>AD-SV26 · Rev A1</span>
+            <span>SV-PG26 · Rev 3.0</span>
             <span className="hidden sm:inline">Satvik Vejendla — Portfolio</span>
           </div>
 
@@ -58,9 +58,9 @@ export function Loader() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="display text-center text-[clamp(40px,6vw,84px)]"
+              className="display text-center text-[clamp(34px,5.2vw,76px)]"
             >
-              Fabricating <em>the die</em>
+              Bringing up <em>the board</em>
             </motion.p>
           </div>
 
@@ -68,18 +68,18 @@ export function Loader() {
             <div className="label mb-3 flex justify-between tabular-nums">
               <span>
                 {pct < 30
-                  ? "Drawing floorplan"
+                  ? "Laying out the board"
                   : pct < 60
-                    ? "Etching interconnect"
+                    ? "Etching copper"
                     : pct < 90
-                      ? "Stacking HBM"
-                      : "Powering on"}
+                      ? "Placing parts"
+                      : "Power on"}
               </span>
               <span className="text-ink">{Math.round(pct)}%</span>
             </div>
             <div className="h-px w-full bg-white/10">
               <div
-                className="h-px bg-ember shadow-[0_0_12px_rgb(255_90_31/0.9)]"
+                className="h-[2px] bg-ember shadow-[0_0_12px_rgb(255_90_31/0.9)]"
                 style={{ width: `${pct}%` }}
               />
             </div>

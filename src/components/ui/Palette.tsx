@@ -171,7 +171,7 @@ function Dialog() {
     <motion.div
       role="dialog"
       aria-label="Jump to anything"
-      className="glass w-full max-w-[600px] overflow-hidden rounded-[22px] !bg-[#0e0e10]/90"
+      className="panel w-full max-w-[600px] overflow-hidden !bg-[#0b0b0c]/95"
       initial={{ opacity: 0, y: -10, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -190,7 +190,7 @@ function Dialog() {
           placeholder="Search projects, roles, skills, CUDA…"
           className="h-14 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:outline-none"
         />
-        <kbd className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink-3">
+        <kbd className="border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink-3">
           esc
         </kbd>
       </div>
@@ -208,7 +208,7 @@ function Dialog() {
                 data-sel={on ? "1" : "0"}
                 onPointerMove={() => setSel(k)}
                 onClick={() => run(it)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left ${on ? "bg-white/[0.07]" : ""}`}
+                className={`flex w-full items-center gap-3 border-l-2 px-3 py-2.5 text-left ${on ? "border-ember bg-white/[0.06]" : "border-transparent"}`}
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] text-ink">{it.title}</span>
@@ -225,7 +225,7 @@ function Dialog() {
       <div className="label flex gap-5 border-t border-white/[0.07] px-5 py-3 !text-[9.5px]">
         <span>↑↓ select</span>
         <span>↵ open</span>
-        <span className="ml-auto">1–7 jump · scroll to fly</span>
+        <span className="ml-auto">1–7 jump · scroll for the next part</span>
       </div>
     </motion.div>
   );

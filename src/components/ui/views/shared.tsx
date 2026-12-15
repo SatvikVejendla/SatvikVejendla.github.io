@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { screen } from "@/lib/anchors";
+import { VIEWS } from "@/lib/views";
 
 export function useNarrow() {
   const [n, setN] = useState(false);
@@ -15,25 +17,33 @@ export function useNarrow() {
   return n;
 }
 
+export const pad = (n: number, w = 2) => String(n).padStart(w, "0");
+
+/**
+ * A room's title block: number, the part of the board it lives on, and a
+ * two-tone headline (the dim tone is the <em>).
+ */
 export function RoomHeader({
   n,
-  kicker,
   children,
   className = "",
+  size = "text-[clamp(40px,4.6vw,76px)]",
 }: {
   n: number;
-  kicker: string;
   children: ReactNode;
   className?: string;
+  size?: string;
 }) {
+  const v = VIEWS[n - 1];
   return (
     <div className={className}>
       <div className="label rise flex items-center gap-3">
-        <span className="text-ember">{String(n).padStart(2, "0")}</span>
-        <span className="h-px w-8 bg-white/15" />
-        <span>{kicker}</span>
+        <span className="text-ember">{pad(n)}</span>
+        <span className="h-px w-6 bg-white/20" />
+        <span className="text-ink-2">{v.part}</span>
+        <span className="text-ink-3">· {v.ref}</span>
       </div>
-      <h2 className="display rise-2 mt-4 text-[clamp(44px,5.6vw,92px)]">{children}</h2>
+      <h2 className={`display rise-2 mt-4 ${size}`}>{children}</h2>
     </div>
   );
 }
@@ -43,8 +53,9 @@ export function Sheet({ children, className = "" }: { children: ReactNode; class
   return (
     <div
       data-scroll
-      className={`scroll-thin pointer-events-auto absolute inset-x-0 bottom-0 top-[44%] overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-white/10 bg-[#0b0b0d]/80 px-5 pt-6 pb-28 backdrop-blur-2xl md:hidden ${className}`}
+      className={`scroll-thin pointer-events-auto absolute inset-x-0 bottom-0 top-[46%] overflow-y-auto overscroll-contain border-t border-white/15 bg-[#08080a]/90 px-5 pt-5 pb-28 backdrop-blur-md md:hidden ${className}`}
     >
+      <div className="absolute top-0 left-5 h-px w-10 bg-ember" />
       {children}
     </div>
   );
@@ -59,19 +70,8 @@ export function Chip({
   tone?: "default" | "ember" | "quiet";
   className?: string;
 }) {
-  const t =
-    tone === "ember"
-      ? "border-ember/40 bg-ember/10 text-ember-2"
-      : tone === "quiet"
-        ? "border-white/[0.06] text-ink-3"
-        : "border-white/10 bg-white/[0.03] text-ink-2";
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] leading-none whitespace-nowrap ${t} ${className}`}
-    >
-      {children}
-    </span>
-  );
+  const t = tone === "ember" ? "tag-hot" : tone === "quiet" ? "tag-quiet" : "";
+  return <span className={`tag ${t} ${className}`}>{children}</span>;
 }
 
 export function Logo({
@@ -89,7 +89,7 @@ export function Logo({
 }) {
   return (
     <span
-      className={`grid shrink-0 place-items-center overflow-hidden rounded-[22%] bg-white ${className}`}
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-[3px] bg-white ${className}`}
       style={{ width: size, height: size }}
     >
       {src ? (
@@ -108,11 +108,46 @@ export function Logo({
   );
 }
 
-/** Tracks the pointer for the .spot hairline. */
-export function spot(e: React.PointerEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+/** A key/value line in a spec table, with a dotted leader between. */
+export function Spec({ k, v, className = "" }: { k: string; v: ReactNode; className?: string }) {
+  return (
+    <div className={`flex items-baseline gap-3 ${className}`}>
+      <span className="label shrink-0">{k}</span>
+      <span className="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-white/15" />
+      <span className="text-right text-[13.5px] text-ink">{v}</span>
+    </div>
+  );
+}
+
+/**
+ * Keeps an element pinned to a world anchor (see chip.ts). Writes transform
+ * and visibility straight to the DOM every frame.
+ */
+export function usePin<T extends HTMLElement>(
+  ids: string[],
+  place: (el: T, p: { x: number; y: number; on: boolean }, i: number) => void,
+) {
+  const refs = useRef<(T | null)[]>([]);
+  const placeRef = useRef(place);
+  useEffect(() => {
+    placeRef.current = place;
+  });
+  const key = ids.join("|");
+  useEffect(() => {
+    const list = key.split("|");
+    let raf = 0;
+    const loop = () => {
+      list.forEach((id, i) => {
+        const el = refs.current[i];
+        const p = screen[id];
+        if (el && p) placeRef.current(el, p, i);
+      });
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [key]);
+  return refs;
 }
 
 /** "Aug 2026" → fractional year. "Present" → now. */
@@ -126,3 +161,9 @@ export function when(s: string) {
   const mi = months.indexOf(m.slice(0, 3).toLowerCase());
   return Number(y) + (mi < 0 ? 0 : mi) / 12;
 }
+
+export const years = (start: string, end: string) => {
+  const a = start.slice(-4);
+  const b = /present/i.test(end) ? "now" : end.slice(-4);
+  return a === b ? a : `${a}–${b}`;
+};

@@ -1,15 +1,38 @@
 import * as THREE from "three";
-import { BLOCKS, DIE, DIE_D, DIE_W, HBM, HBM_GAP, HBM_M, PCB, SUBSTRATE, type Block } from "@/lib/chip";
+import {
+  BRACKET,
+  CHOKE,
+  DIE,
+  DIE_BLOCKS,
+  DIE_D,
+  DIE_W,
+  DRMOS,
+  FINGERS,
+  HBM,
+  MEM,
+  MEM_X,
+  MEM_Z,
+  PCB,
+  PORT,
+  QFP,
+  SUBSTRATE,
+  memCentre,
+  phaseX,
+  type DieBlock,
+  type Kind,
+} from "@/lib/chip";
+import { EDUCATION, EXPERIENCE, PROJECTS } from "@/lib/data";
 import type { Route } from "@/lib/routes";
 
 /**
- * Procedural textures. Every surface is drawn here at load time: there are no
- * image assets. The die is drawn twice from the same code: once as the
- * physical surface (albedo), once as a glow mask (white lines on black) that
- * the heat overlays sample, so a block "lights up" along its own circuitry.
+ * Procedural textures. Every surface is drawn here at load time; there are no
+ * image assets. Each marked part is drawn twice from the same code: once as
+ * the physical surface (albedo), once as a glow mask (white on black) that
+ * the heat overlays sample, so a part lights up along its own markings.
  */
 
 type Mode = "albedo" | "glow";
+type Ctx = CanvasRenderingContext2D;
 
 function rng(seed: number) {
   return () => {
@@ -23,8 +46,8 @@ function rng(seed: number) {
 
 function canvas(w: number, h: number) {
   const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
+  c.width = Math.max(2, Math.round(w));
+  c.height = Math.max(2, Math.round(h));
   const ctx = c.getContext("2d")!;
   return { c, ctx };
 }
@@ -39,11 +62,63 @@ function finish(c: HTMLCanvasElement, srgb = true) {
   return t;
 }
 
+/** Texture resolution multiplier; the low tier draws at half size. */
+let Q = 1;
+
+/* ------------------------------------------------------------------ *
+ * Type. The page's own fonts, read from the CSS variables next/font sets,
+ * so the markings on the parts match the type in the UI.
+ * ------------------------------------------------------------------ */
+
+const F = { display: "sans-serif", mono: "monospace" };
+function readFonts() {
+  const css = getComputedStyle(document.documentElement);
+  F.display = css.getPropertyValue("--font-archivo").trim() || "sans-serif";
+  F.mono = css.getPropertyValue("--font-plex-mono").trim() || "monospace";
+}
+
+function font(ctx: Ctx, weight: number, px: number, fam: "display" | "mono", wide = false) {
+  ctx.font = `${weight} ${px}px ${F[fam]}`;
+  try {
+    ctx.fontStretch = wide ? "expanded" : "normal";
+  } catch {}
+}
+
+/** Largest size, up to `max`, at which `text` fits in `w`. */
+function fit(ctx: Ctx, text: string, w: number, max: number, weight: number, fam: "display" | "mono", wide = false) {
+  let px = max;
+  font(ctx, weight, px, fam, wide);
+  const m = ctx.measureText(text).width;
+  if (m > w) px = Math.floor(px * (w / m));
+  font(ctx, weight, px, fam, wide);
+  return px;
+}
+
+/** Break `text` into at most `lines` lines that each fit `w` at `px`. */
+function wrap(ctx: Ctx, text: string, w: number, lines: number) {
+  const words = text.split(/\s+/);
+  const out: string[] = [];
+  let cur = "";
+  for (const word of words) {
+    const t = cur ? `${cur} ${word}` : word;
+    if (ctx.measureText(t).width <= w || !cur) cur = t;
+    else {
+      out.push(cur);
+      cur = word;
+    }
+  }
+  if (cur) out.push(cur);
+  if (out.length > lines) {
+    const head = out.slice(0, lines - 1);
+    head.push(out.slice(lines - 1).join(" "));
+    return head;
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ *
  * Drawing primitives
  * ------------------------------------------------------------------ */
-
-type Ctx = CanvasRenderingContext2D;
 
 function hlines(ctx: Ctx, x: number, y: number, w: number, h: number, pitch: number) {
   ctx.beginPath();
@@ -63,7 +138,6 @@ function vlines(ctx: Ctx, x: number, y: number, w: number, h: number, pitch: num
   ctx.stroke();
 }
 
-/** Standard-cell logic: rows of random short rectangles. Reads as "noise". */
 function cells(ctx: Ctx, x: number, y: number, w: number, h: number, r: () => number, ink: (a: number) => string, density = 1) {
   const pitch = 4;
   for (let yy = y; yy < y + h - 2; yy += pitch) {
@@ -85,35 +159,35 @@ function frame(ctx: Ctx, x: number, y: number, w: number, h: number, stroke: str
   ctx.strokeRect(x + lw / 2, y + lw / 2, w - lw, h - lw);
 }
 
+function speckle(ctx: Ctx, x: number, y: number, w: number, h: number, n: number, a: number, r: () => number) {
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${r() * a})`;
+    ctx.fillRect(x + r() * w, y + r() * h, 1.5, 1.5);
+  }
+}
+
 /* ------------------------------------------------------------------ *
- * Block patterns
+ * Die
  * ------------------------------------------------------------------ */
 
 function drawGPC(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a: number) => string, r: () => number) {
-  const g = 10;
+  const g = 10 * Q;
   const cols = 2;
   const rows = 3;
   const smw = (w - g * (cols + 1)) / cols;
   const smh = (h - g * (rows + 1)) / rows;
-
-  // Crossbar spine down the middle.
   ctx.strokeStyle = ink(0.35);
   ctx.lineWidth = 1;
   vlines(ctx, x + w / 2 - 4, y + g, 8, h - 2 * g, 2.5);
-
   for (let c = 0; c < cols; c++) {
     for (let rr = 0; rr < rows; rr++) {
       const sx = x + g + c * (smw + g);
       const sy = y + g + rr * (smh + g);
       frame(ctx, sx, sy, smw, smh, ink(0.5), 1.2);
-
-      // L1 / shared memory.
       const l1 = smh * 0.2;
       ctx.strokeStyle = ink(0.32);
       ctx.lineWidth = 1;
       hlines(ctx, sx + 6, sy + 6, smw - 12, l1 - 6, 3);
-
-      // Four processing blocks: CUDA cores + a tensor core each.
       const py = sy + l1 + 4;
       const ph = smh * 0.56;
       const pw = (smw - 18) / 2;
@@ -133,8 +207,6 @@ function drawGPC(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a: 
             ctx.fillRect(qx + 3 + i * cw + 1, qy + 4 + j * ch + 1, cw - 2.5, ch - 2.5);
           }
       }
-
-      // Register file.
       const ry = py + ph + 4;
       ctx.strokeStyle = ink(0.3);
       vlines(ctx, sx + 6, ry, smw - 12, sy + smh - ry - 6, 3);
@@ -145,7 +217,7 @@ function drawGPC(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a: 
 function drawL2(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a: number) => string) {
   const cols = 8;
   const g = 6;
-  const xbar = 22;
+  const xbar = 22 * Q;
   const bw = (w - g * (cols + 1)) / cols;
   const bh = (h - xbar - g * 2) / 2;
   for (let row = 0; row < 2; row++) {
@@ -161,14 +233,12 @@ function drawL2(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a: n
       ctx.fillRect(bx + bw / 2 - 2.5, by + 3, 5, bh - 6);
     }
   }
-  // Crossbar between the two rows of banks.
   ctx.strokeStyle = ink(0.4);
   vlines(ctx, x + g, y + g + bh + 4, w - 2 * g, xbar - 8, 4);
 }
 
 function drawSched(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a: number) => string, r: () => number) {
   cells(ctx, x + 4, y + 4, w - 8, h - 8, r, ink, 0.6);
-  // Warp slots down the left, an issue queue across the middle.
   const slot = (h - 20) / 3;
   for (let i = 0; i < 3; i++) {
     ctx.fillStyle = ink(0.3);
@@ -178,14 +248,8 @@ function drawSched(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a
   const qw = w - (qx - x) - 10;
   const n = 10;
   const sw = (qw - (n - 1) * 3) / n;
-  for (let row = 0; row < 2; row++) {
-    for (let i = 0; i < n; i++) {
-      frame(ctx, qx + i * (sw + 3), y + h * (0.24 + row * 0.3), sw, h * 0.22, ink(0.42), 1);
-    }
-  }
-  ctx.strokeStyle = ink(0.32);
-  ctx.lineWidth = 1;
-  hlines(ctx, qx, y + h * 0.82, qw, h * 0.12, 3);
+  for (let row = 0; row < 2; row++)
+    for (let i = 0; i < n; i++) frame(ctx, qx + i * (sw + 3), y + h * (0.24 + row * 0.3), sw, h * 0.22, ink(0.42), 1);
 }
 
 function drawIO(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a: number) => string) {
@@ -194,28 +258,19 @@ function drawIO(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a: n
   for (let i = 0; i < n; i++) {
     const ly = y + 6 + i * lh;
     frame(ctx, x + 6, ly + 2, w - lh - 14, lh - 4, ink(0.36), 1);
-    ctx.strokeStyle = ink(0.26);
-    vlines(ctx, x + 10, ly + 5, w - lh - 22, lh - 10, 4);
     ctx.fillStyle = ink(0.5);
     ctx.fillRect(x + w - lh - 4, ly + 3, lh - 6, lh - 6);
   }
 }
 
 function drawReg(ctx: Ctx, x: number, y: number, w: number, h: number, ink: (a: number) => string, r: () => number) {
-  const p = 7;
+  const p = 7 * Q;
   for (let yy = y + 6; yy < y + h - 8; yy += p)
     for (let xx = x + 6; xx < x + w - 8; xx += p) {
       ctx.fillStyle = ink(0.14 + r() * 0.3);
       ctx.fillRect(xx, yy, p - 2.5, p - 2.5);
     }
 }
-
-/* ------------------------------------------------------------------ *
- * Die
- * ------------------------------------------------------------------ */
-
-/** Texture resolution multiplier; the low tier draws at half size. */
-let Q = 1;
 
 function paintDie(mode: Mode) {
   const W = Math.round(2048 * Q);
@@ -228,96 +283,66 @@ function paintDie(mode: Mode) {
 
   ctx.fillStyle = mode === "albedo" ? "#0d0e12" : "#000";
   ctx.fillRect(0, 0, W, H);
-
   if (mode === "albedo") {
-    // Logic fill everywhere a block isn't, then a seal ring at the edge.
     cells(ctx, 0, 0, W, H, r, (a) => `rgba(${light},${a * 0.6})`);
     frame(ctx, 8, 8, W - 16, H - 16, `rgba(${light},0.4)`, 3);
     frame(ctx, 18, 18, W - 36, H - 36, `rgba(${light},0.2)`, 1.5);
   }
 
-  const toPx = (b: Block) => ({
-    x: (b.x0 - DIE.x0) * S,
-    y: (b.z0 - DIE.z0) * S,
-    w: (b.x1 - b.x0) * S,
-    h: (b.z1 - b.z0) * S,
-  });
-
-  const base: Record<string, string> = {
-    gpc: "#101116",
-    l2: "#16171c",
-    sched: "#121318",
-    io: "#131418",
-    reg: "#15161b",
-  };
-
-  for (const b of BLOCKS) {
-    if (b.pattern === "hbm") continue;
-    const { x, y, w, h } = toPx(b);
-    if (mode === "albedo") {
-      ctx.fillStyle = base[b.pattern];
-      ctx.fillRect(x, y, w, h);
-    } else {
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
-      ctx.fillRect(x, y, w, h);
-    }
+  const base: Record<string, string> = { gpc: "#101116", l2: "#16171c", sched: "#121318", io: "#131418", reg: "#15161b" };
+  for (const b of DIE_BLOCKS as DieBlock[]) {
+    const x = (b.x0 - DIE.x0) * S;
+    const y = (b.z0 - DIE.z0) * S;
+    const w = (b.x1 - b.x0) * S;
+    const h = (b.z1 - b.z0) * S;
+    // Only the GPCs carry heat, so only they are drawn into the glow mask.
+    if (mode === "glow" && b.pattern !== "gpc") continue;
+    ctx.fillStyle = mode === "albedo" ? base[b.pattern] : "rgba(255,255,255,0.06)";
+    ctx.fillRect(x, y, w, h);
     if (b.pattern === "gpc") drawGPC(ctx, x, y, w, h, ink, r);
     if (b.pattern === "l2") drawL2(ctx, x, y, w, h, ink);
     if (b.pattern === "sched") drawSched(ctx, x, y, w, h, ink, r);
     if (b.pattern === "io") drawIO(ctx, x, y, w, h, ink);
     if (b.pattern === "reg") drawReg(ctx, x, y, w, h, ink, r);
     frame(ctx, x, y, w, h, ink(0.6), 2);
-
     if (mode === "albedo") {
-      ctx.font = "600 15px ui-monospace, SFMono-Regular, Menlo, monospace";
+      font(ctx, 600, 15 * Q, "mono");
       ctx.fillStyle = `rgba(${light},0.5)`;
-      ctx.fillText(b.label, x + 8, y + h - 8);
+      ctx.fillText(b.label, x + 8 * Q, y + h - 8 * Q);
     }
   }
-
   if (mode === "albedo") {
-    ctx.font = "700 22px ui-monospace, SFMono-Regular, Menlo, monospace";
+    font(ctx, 600, 22 * Q, "mono");
     ctx.fillStyle = `rgba(${light},0.42)`;
-    ctx.fillText("AD-SV26  ·  REV A1  ·  © 2026 S.VEJENDLA", 34, H - 30);
+    ctx.fillText("SV26-A1  ·  REV A1  ·  © 2026 S.VEJENDLA", 34 * Q, H - 30 * Q);
   }
-
   return c;
 }
 
 /* ------------------------------------------------------------------ *
- * HBM
+ * HBM (decoration inside the package now)
  * ------------------------------------------------------------------ */
 
-function paintHbmTop(mode: Mode) {
-  const W = Math.round(640 * Q);
+function paintHbmTop() {
+  const W = Math.round(512 * Q);
   const H = Math.round((HBM.d / HBM.w) * W);
   const { c, ctx } = canvas(W, H);
-  const glow = mode === "glow";
-  const ink = (a: number) => `rgba(${glow ? "255,255,255" : "190,196,210"},${glow ? Math.min(1, a * 2) : a})`;
-  ctx.fillStyle = glow ? "#000" : "#121317";
+  const ink = (a: number) => `rgba(190,196,210,${a})`;
+  ctx.fillStyle = "#121317";
   ctx.fillRect(0, 0, W, H);
-
-  // Four pseudo-channels in a 2 x 2, each a 3 x 4 grid of banks.
-  const px = W / HBM.w;
-  const m = HBM_M * px;
-  const gap = HBM_GAP * px;
+  const m = 0.18 * (W / HBM.w);
+  const gap = 0.12 * (W / HBM.w);
   const w = (W - 2 * m - gap) / 2;
   const h = (H - 2 * m - gap) / 2;
   for (let ch = 0; ch < 4; ch++) {
     const x0 = m + (ch % 2) * (w + gap);
     const y0 = m + Math.floor(ch / 2) * (h + gap);
-    if (glow) {
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
-      ctx.fillRect(x0, y0, w, h);
-    }
     frame(ctx, x0, y0, w, h, ink(0.5), 2);
-    const cols = 3;
-    const rows = 4;
-    const g = 6;
-    const bw = (w - g * (cols + 1)) / cols;
-    const bh = (h - g * (rows + 1)) / rows;
-    for (let i = 0; i < cols; i++)
-      for (let j = 0; j < rows; j++) {
+    const g = 5;
+    const bw = (w - g * 4) / 3;
+    const bh = (h - g * 5) / 4;
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 4; j++) {
         const bx = x0 + g + i * (bw + g);
         const by = y0 + g + j * (bh + g);
         frame(ctx, bx, by, bw, bh, ink(0.35), 1);
@@ -333,7 +358,6 @@ function paintHbmSide() {
   const { c, ctx } = canvas(64, 256);
   ctx.fillStyle = "#1b1c21";
   ctx.fillRect(0, 0, 64, 256);
-  // Eight DRAM dies on a base logic die, with bond layers between.
   const layers = 9;
   const lh = 256 / layers;
   for (let i = 0; i < layers; i++) {
@@ -346,7 +370,265 @@ function paintHbmSide() {
 }
 
 /* ------------------------------------------------------------------ *
- * Substrate & board
+ * Marked parts, drawn into atlases: one cell per part.
+ * ------------------------------------------------------------------ */
+
+const LAYOUT: Record<Exclude<Kind, "gpc" | "edge">, { n: number; cols: number; cw: number; ch: number }> = {
+  choke: { n: 7, cols: 4, cw: 512, ch: 512 },
+  mem: { n: 12, cols: 4, cw: 512, ch: Math.round((512 * MEM.d) / MEM.w) },
+  qfp: { n: 2, cols: 2, cw: 512, ch: 512 },
+  port: { n: 4, cols: 4, cw: 512, ch: Math.round((512 * PORT.h) / PORT.w) },
+};
+
+/** UV rectangle [u0, u1, vBottom, vTop] of part `i`'s cell in its atlas. */
+export function atlasUV(kind: keyof typeof LAYOUT, i: number): [number, number, number, number] {
+  const L = LAYOUT[kind];
+  const rows = Math.ceil(L.n / L.cols);
+  const c = i % L.cols;
+  const r = Math.floor(i / L.cols);
+  return [c / L.cols, (c + 1) / L.cols, 1 - (r + 1) / rows, 1 - r / rows];
+}
+
+/** Remap a plane's UVs onto a sub-rectangle of its texture. */
+export function uvRect(geo: THREE.BufferGeometry, [u0, u1, v0, v1]: [number, number, number, number]) {
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+  uv.needsUpdate = true;
+  return geo;
+}
+
+type Painter = (ctx: Ctx, w: number, h: number, i: number, mode: Mode, r: () => number) => void;
+
+function atlas(kind: keyof typeof LAYOUT, mode: Mode, paint: Painter) {
+  const L = LAYOUT[kind];
+  const rows = Math.ceil(L.n / L.cols);
+  const cw = L.cw * Q;
+  const ch = L.ch * Q;
+  const { c, ctx } = canvas(cw * L.cols, ch * rows);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, c.width, c.height);
+  const r = rng(kind.length * 31 + (mode === "glow" ? 1 : 0));
+  for (let i = 0; i < L.n; i++) {
+    ctx.save();
+    ctx.translate((i % L.cols) * cw, Math.floor(i / L.cols) * ch);
+    ctx.beginPath();
+    ctx.rect(0, 0, cw, ch);
+    ctx.clip();
+    ctx.scale(Q, Q);
+    paint(ctx, L.cw, L.ch, i, mode, r);
+    ctx.restore();
+  }
+  return c;
+}
+
+const SILK = "rgba(222,224,228,0.8)";
+const SILK_DIM = "rgba(222,224,228,0.46)";
+const ink = (mode: Mode, a = 1) => (mode === "glow" ? `rgba(255,255,255,${a})` : a >= 0.9 ? SILK : SILK_DIM);
+
+const years = (start: string, end: string) => {
+  const a = start.slice(-4);
+  const b = /present/i.test(end) ? "NOW" : end.slice(-4);
+  return a === b ? a : `${a} — ${b}`;
+};
+
+/** Power-stage choke: a ferrite block, marked with the role it stands for. */
+const paintChoke: Painter = (ctx, w, h, i, mode, r) => {
+  const j = EXPERIENCE[i];
+  if (mode === "albedo") {
+    ctx.fillStyle = "#1d1e22";
+    ctx.fillRect(0, 0, w, h);
+    speckle(ctx, 0, 0, w, h, 2400, 0.05, r);
+    ctx.fillStyle = "#24262b";
+    ctx.fillRect(26, 26, w - 52, h - 52);
+    frame(ctx, 26, 26, w - 52, h - 52, "rgba(255,255,255,0.05)", 2);
+  } else {
+    frame(ctx, 26, 26, w - 52, h - 52, "rgba(255,255,255,0.55)", 3);
+  }
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = ink(mode, 0.5);
+  font(ctx, 500, 26, "mono");
+  ctx.textAlign = "left";
+  ctx.fillText(`PH${String(EXPERIENCE.length - i).padStart(2, "0")}`, 54, 84);
+  ctx.textAlign = "right";
+  ctx.fillText("R22 · 70A", w - 54, 84);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = ink(mode, 1);
+  const name = j.short.toUpperCase();
+  const lines = name.length > 9 && name.includes(" ") ? name.split(" ") : [name];
+  const px = Math.min(...lines.map((l) => fit(ctx, l, w - 120, lines.length > 1 ? 74 : 96, 800, "display", true)));
+  font(ctx, 800, px, "display", true);
+  const top = h / 2 - ((lines.length - 1) * px * 1.02) / 2 + px * 0.34;
+  lines.forEach((l, k) => ctx.fillText(l, w / 2, top + k * px * 1.02));
+
+  ctx.fillStyle = ink(mode, 0.5);
+  font(ctx, 500, 28, "mono");
+  ctx.fillText(years(j.start, j.end), w / 2, h - 108);
+  font(ctx, 500, 20, "mono");
+  ctx.fillText((j.team ?? j.role).toUpperCase().slice(0, 26), w / 2, h - 70);
+};
+
+/** Memory chip: black epoxy, laser-marked with the project it holds. */
+const paintMem: Painter = (ctx, w, h, i, mode, r) => {
+  const p = PROJECTS[i];
+  if (mode === "albedo") {
+    ctx.fillStyle = "#121316";
+    ctx.fillRect(0, 0, w, h);
+    speckle(ctx, 0, 0, w, h, 1800, 0.045, r);
+    // Pin-1 dimple.
+    ctx.fillStyle = "#0b0b0d";
+    ctx.beginPath();
+    ctx.arc(34, h - 34, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  } else {
+    frame(ctx, 10, 10, w - 20, h - 20, "rgba(255,255,255,0.4)", 3);
+  }
+  ctx.textAlign = "left";
+  ctx.fillStyle = ink(mode, 1);
+  font(ctx, 800, 30, "display", true);
+  ctx.fillText("SV", 30, 54);
+  ctx.fillStyle = ink(mode, 0.5);
+  font(ctx, 500, 20, "mono");
+  ctx.fillText(`U${i + 2}`, 88, 52);
+  ctx.textAlign = "right";
+  ctx.fillText(p.bank, w - 30, 52);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = ink(mode, 1);
+  const name = p.name.toUpperCase();
+  font(ctx, 800, 52, "display", true);
+  let lines = wrap(ctx, name, w - 60, 2);
+  let px = 52;
+  for (const l of lines) px = Math.min(px, fit(ctx, l, w - 60, 52, 800, "display", true));
+  font(ctx, 800, px, "display", true);
+  lines = wrap(ctx, name, w - 60, 2);
+  const y0 = h / 2 - ((lines.length - 1) * px * 1.05) / 2 + px * 0.3;
+  lines.forEach((l, k) => ctx.fillText(l, 30, y0 + k * px * 1.05));
+
+  ctx.fillStyle = ink(mode, 0.5);
+  font(ctx, 500, 20, "mono");
+  ctx.textAlign = "right";
+  const d = p.date.split(" ");
+  ctx.fillText(`${p.category} · ${d[0].slice(0, 3).toUpperCase()} ${d[1] ?? ""}`, w - 30, h - 28);
+};
+
+/** Boot ROM: a QFP marked with the school. */
+const paintQfp: Painter = (ctx, w, h, i, mode, r) => {
+  const d = EDUCATION[i];
+  if (mode === "albedo") {
+    ctx.fillStyle = "#141518";
+    ctx.fillRect(0, 0, w, h);
+    speckle(ctx, 0, 0, w, h, 2200, 0.045, r);
+    ctx.fillStyle = "#0b0b0d";
+    ctx.beginPath();
+    ctx.arc(44, h - 44, 14, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    frame(ctx, 10, 10, w - 20, h - 20, "rgba(255,255,255,0.45)", 3);
+  }
+  ctx.textAlign = "center";
+  ctx.fillStyle = ink(mode, 0.5);
+  font(ctx, 500, 22, "mono");
+  ctx.fillText(`U${20 + i} · BOOT ROM ${i}`, w / 2, 70);
+  ctx.fillStyle = ink(mode, 1);
+  const px = fit(ctx, d.short, w - 80, 110, 800, "display", true);
+  font(ctx, 800, px, "display", true);
+  ctx.fillText(d.short, w / 2, h / 2 + px * 0.3);
+  ctx.fillStyle = ink(mode, 0.5);
+  const deg = d.degree.replace("Master's in", "M.S.").toUpperCase();
+  fit(ctx, deg, w - 80, 26, 500, "mono");
+  ctx.fillText(deg, w / 2, h / 2 + px * 0.3 + 56);
+  font(ctx, 500, 22, "mono");
+  ctx.fillText(d.span.replace(/[A-Za-z]+ /g, "").replace("Present", "NOW").toUpperCase(), w / 2, h - 60);
+};
+
+/** The mouth of a display port: three DisplayPorts and an HDMI. */
+const paintPort: Painter = (ctx, w, h, i, mode) => {
+  const m = 26;
+  const x0 = m;
+  const y0 = m;
+  const x1 = w - m;
+  const y1 = h - m;
+  const shape = () => {
+    ctx.beginPath();
+    if (i < 3) {
+      // DisplayPort: one corner chamfered.
+      const k = (y1 - y0) * 0.36;
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y0);
+      ctx.lineTo(x1, y1);
+      ctx.lineTo(x0 + k, y1);
+      ctx.lineTo(x0, y1 - k);
+    } else {
+      // HDMI: a trapezoid.
+      const k = (y1 - y0) * 0.38;
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y0);
+      ctx.lineTo(x1 - k, y1);
+      ctx.lineTo(x0 + k, y1);
+    }
+    ctx.closePath();
+  };
+  if (mode === "albedo") {
+    ctx.fillStyle = "#8d9199";
+    ctx.fillRect(0, 0, w, h);
+    shape();
+    ctx.fillStyle = "#040405";
+    ctx.fill();
+    ctx.strokeStyle = "#c3c7ce";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.fillStyle = "#1c1d22";
+    ctx.fillRect(x0 + 40, (y0 + y1) / 2 - 18, x1 - x0 - 80, 36);
+    ctx.fillStyle = "#c9a55c";
+    for (let x = x0 + 48; x < x1 - 48; x += 18) ctx.fillRect(x, (y0 + y1) / 2 - 18, 8, 10);
+  } else {
+    shape();
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    for (let x = x0 + 48; x < x1 - 48; x += 18) ctx.fillRect(x, (y0 + y1) / 2 - 18, 8, 10);
+  }
+};
+
+/** Glow mask for the edge connector: every finger, lit. */
+function paintEdgeGlow() {
+  const fw = FINGERS.x1 - FINGERS.x0;
+  const fd = FINGERS.z1 - FINGERS.z0;
+  const W = Math.round(2048 * Q);
+  const H = Math.round((fd / fw) * W);
+  const s = W / fw;
+  const { c, ctx } = canvas(W, H);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#fff";
+  for (let x = FINGERS.x0; x <= FINGERS.x1 + 1e-6; x += FINGERS.pitch) {
+    if (x > FINGERS.notch[0] && x < FINGERS.notch[1]) continue;
+    ctx.fillRect((x - FINGERS.x0 - FINGERS.w / 2) * s, 0, FINGERS.w * s, H);
+  }
+  return c;
+}
+
+/** Soft spot of heat bleeding into the board around a hot part. */
+function paintHalo() {
+  const { c, ctx } = canvas(128, 128);
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.35, "rgba(255,255,255,0.4)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return c;
+}
+
+/* ------------------------------------------------------------------ *
+ * Substrate, bracket & board
  * ------------------------------------------------------------------ */
 
 function paintSubstrate() {
@@ -356,25 +638,19 @@ function paintSubstrate() {
   const r = rng(11);
   ctx.fillStyle = "#121613";
   ctx.fillRect(0, 0, W, H);
-  // Fine speckle so it reads as laminate, not plastic.
-  for (let i = 0; i < 9000; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${r() * 0.035})`;
-    ctx.fillRect(r() * W, r() * H, 1.5, 1.5);
-  }
-  // Ring of land pads.
+  speckle(ctx, 0, 0, W, H, 9000, 0.035, r);
   const s = W / SUBSTRATE.w;
   ctx.fillStyle = "rgba(196,160,92,0.55)";
   for (let x = 1.2; x < SUBSTRATE.w - 1; x += 0.55) {
     ctx.fillRect(x * s, 0.5 * s, 4, 4);
     ctx.fillRect(x * s, H - 0.5 * s, 4, 4);
   }
-  // Pin-1 marker and the part number.
   ctx.beginPath();
   ctx.moveTo(0.6 * s, 0.9 * s);
   ctx.lineTo(1.4 * s, 0.9 * s);
   ctx.lineTo(0.6 * s, 1.7 * s);
   ctx.fill();
-  ctx.font = "600 20px ui-monospace, SFMono-Regular, Menlo, monospace";
+  font(ctx, 500, 20 * Q, "mono");
   ctx.fillStyle = "rgba(220,225,230,0.42)";
   ctx.fillText("SV26-A1   ENGINEERING SAMPLE   2614", 1.6 * s, H - 1.0 * s);
   ctx.textAlign = "right";
@@ -382,10 +658,34 @@ function paintSubstrate() {
   return c;
 }
 
+function paintBracket() {
+  const W = Math.round(1024 * Q);
+  const H = Math.round(((BRACKET.y1 - BRACKET.y0) / (BRACKET.z1 - BRACKET.z0)) * W);
+  const { c, ctx } = canvas(W, H);
+  const r = rng(19);
+  ctx.fillStyle = "#6f737b";
+  ctx.fillRect(0, 0, W, H);
+  // Brushed steel.
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${r() * 0.05})`;
+    ctx.fillRect(0, r() * H, W, 1);
+  }
+  // Vent slots.
+  ctx.fillStyle = "#0b0c0e";
+  const sw = 7 * Q;
+  for (let x = 14 * Q; x < W - 14 * Q; x += 16 * Q) {
+    const y = H * 0.12;
+    ctx.beginPath();
+    ctx.roundRect(x, y, sw, H * 0.24, sw / 2);
+    ctx.fill();
+  }
+  return c;
+}
+
 function paintPCB(routes: Route[]) {
   const bw = PCB.x1 - PCB.x0;
   const bd = PCB.z1 - PCB.z0;
-  const W = Math.round(3072 * Q);
+  const W = Math.round(4096 * Q);
   const H = Math.round((bd / bw) * W);
   const s = W / bw;
   const { c, ctx } = canvas(W, H);
@@ -395,30 +695,42 @@ function paintPCB(routes: Route[]) {
 
   ctx.fillStyle = "#0a0d0c";
   ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 40000; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${r() * 0.02})`;
-    ctx.fillRect(r() * W, r() * H, 2, 2);
-  }
+  speckle(ctx, 0, 0, W, H, 60000, 0.02, r);
 
-  // Inner-layer ghosts: faint random traces for depth.
+  // Inner-layer ghosts: faint orthogonal traces for depth.
   ctx.lineCap = "round";
-  ctx.strokeStyle = "rgba(120,160,140,0.05)";
-  ctx.lineWidth = 3;
-  for (let i = 0; i < 180; i++) {
+  ctx.strokeStyle = "rgba(120,160,140,0.045)";
+  ctx.lineWidth = 0.1 * s;
+  for (let i = 0; i < 320; i++) {
     let x = PCB.x0 + r() * bw;
     let z = PCB.z0 + r() * bd;
     ctx.beginPath();
     ctx.moveTo(X(x), Z(z));
     for (let k = 0; k < 3; k++) {
-      if (r() < 0.5) x += (r() - 0.5) * 20;
-      else z += (r() - 0.5) * 20;
+      if (r() < 0.5) x += (r() - 0.5) * 24;
+      else z += (r() - 0.5) * 24;
       ctx.lineTo(X(x), Z(z));
     }
     ctx.stroke();
   }
 
+  // Ground pour hatch under the power stage.
+  ctx.strokeStyle = "rgba(150,190,165,0.05)";
+  ctx.lineWidth = 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(X(phaseX(6) - 5), Z(-36), (phaseX(0) - phaseX(6) + 10) * s, 20 * s);
+  ctx.clip();
+  for (let k = -40; k < 120; k += 0.6) {
+    ctx.beginPath();
+    ctx.moveTo(X(phaseX(6) - 5 + k), Z(-36));
+    ctx.lineTo(X(phaseX(6) - 5 + k - 20), Z(-16));
+    ctx.stroke();
+  }
+  ctx.restore();
+
   // Outer-layer copper under the mask.
-  ctx.strokeStyle = "rgba(150,190,165,0.16)";
+  ctx.strokeStyle = "rgba(150,190,165,0.17)";
   ctx.lineWidth = 0.13 * s;
   ctx.lineJoin = "round";
   for (const rt of routes) {
@@ -426,9 +738,8 @@ function paintPCB(routes: Route[]) {
     rt.pts.forEach(([x, z], i) => (i ? ctx.lineTo(X(x), Z(z)) : ctx.moveTo(X(x), Z(z))));
     ctx.stroke();
   }
-  // Vias at the bends.
-  ctx.strokeStyle = "rgba(190,200,190,0.22)";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(190,200,190,0.24)";
+  ctx.lineWidth = 0.05 * s;
   for (const rt of routes) {
     const [x, z] = rt.pts[1];
     ctx.beginPath();
@@ -436,22 +747,86 @@ function paintPCB(routes: Route[]) {
     ctx.stroke();
   }
 
-  // Silkscreen.
-  ctx.strokeStyle = "rgba(235,235,230,0.28)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(X(-SUBSTRATE.w / 2 - 0.8), Z(-SUBSTRATE.d / 2 - 0.8), (SUBSTRATE.w + 1.6) * s, (SUBSTRATE.d + 1.6) * s);
-  ctx.fillStyle = "rgba(235,235,230,0.4)";
-  ctx.font = `600 ${0.7 * s}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-  ctx.fillText("U1", X(-SUBSTRATE.w / 2 - 0.6), Z(-SUBSTRATE.d / 2 - 1.3));
-  ctx.font = `600 ${0.55 * s}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-  ctx.fillText("SV-PG26 REV 2.0  ·  PCIe Gen5 x16", X(-21.5), Z(20.6));
-  ctx.textAlign = "right";
-  ctx.fillText("DESIGNED IN NJ  ·  MADE OF CURIOSITY", X(21.5), Z(20.6));
+  // Mounting holes.
+  for (const [x, z] of [
+    [PCB.x0 + 4, PCB.z0 + 4],
+    [PCB.x1 - 4, PCB.z0 + 4],
+    [PCB.x1 - 4, PCB.z1 - 8],
+    [-46, PCB.z1 - 8],
+    [-20, -20],
+    [20, -20],
+    [-20, 18],
+    [20, 18],
+  ]) {
+    ctx.fillStyle = "rgba(205,170,100,0.55)";
+    ctx.beginPath();
+    ctx.arc(X(x), Z(z), 1.6 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#030303";
+    ctx.beginPath();
+    ctx.arc(X(x), Z(z), 1.0 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Silkscreen: part outlines, designators and section names.
+  const silk = "rgba(232,232,226,0.34)";
+  const silkText = "rgba(232,232,226,0.5)";
+  ctx.strokeStyle = silk;
+  ctx.lineWidth = 0.07 * s;
+  const outline = (x0: number, z0: number, x1: number, z1: number, pad = 0.6) =>
+    ctx.strokeRect(X(x0 - pad), Z(z0 - pad), (x1 - x0 + 2 * pad) * s, (z1 - z0 + 2 * pad) * s);
+  const label = (t: string, x: number, z: number, px = 0.7, align: CanvasTextAlign = "left", w = 500) => {
+    ctx.fillStyle = silkText;
+    font(ctx, w, px * s, "mono");
+    ctx.textAlign = align;
+    ctx.fillText(t, X(x), Z(z));
+  };
+  const section = (t: string, x: number, z: number, align: CanvasTextAlign = "left") => {
+    ctx.fillStyle = "rgba(232,232,226,0.26)";
+    font(ctx, 800, 1.5 * s, "display", true);
+    ctx.textAlign = align;
+    ctx.fillText(t, X(x), Z(z));
+  };
+
+  outline(-SUBSTRATE.w / 2, -SUBSTRATE.d / 2, SUBSTRATE.w / 2, SUBSTRATE.d / 2, 0.8);
+  label("U1", -SUBSTRATE.w / 2 - 0.6, -SUBSTRATE.d / 2 - 1.4);
+
+  for (let i = 0; i < 7; i++) {
+    const x = phaseX(i);
+    outline(x - CHOKE.s / 2, CHOKE.z - CHOKE.s / 2, x + CHOKE.s / 2, CHOKE.z + CHOKE.s / 2, 0.4);
+    outline(x - DRMOS.s / 2, DRMOS.z - DRMOS.s / 2, x + DRMOS.s / 2, DRMOS.z + DRMOS.s / 2, 0.3);
+    label(`L${7 - i}`, x - CHOKE.s / 2, CHOKE.z - CHOKE.s / 2 - 0.9);
+    label(`Q${7 - i}`, x + DRMOS.s / 2 + 0.6, DRMOS.z + 0.3);
+  }
+  section("POWER STAGE  ·  7 PHASES", phaseX(6) - CHOKE.s / 2, -35.4);
+  label("ONE PHASE PER ROLE  ·  OLDEST → NEWEST", phaseX(0) + CHOKE.s / 2, -35.4, 0.7, "right");
+
+  for (let i = 0; i < 12; i++) {
+    const m = memCentre(i);
+    outline(m.x - MEM.w / 2, m.z - MEM.d / 2, m.x + MEM.w / 2, m.z + MEM.d / 2, 0.45);
+  }
+  section("MEMORY  ·  12 CHANNELS", MEM_X[0] - MEM.w / 2, MEM_Z[0] - MEM.d / 2 - 2.2);
+  label("ONE PROJECT PER CHIP", MEM_X[2] + MEM.w / 2, MEM_Z[3] + MEM.d / 2 + 2.2, 0.7, "right");
+
+  QFP.z.forEach((z, i) => {
+    outline(QFP.x - QFP.s / 2 - 1.1, z - QFP.s / 2 - 1.1, QFP.x + QFP.s / 2 + 1.1, z + QFP.s / 2 + 1.1, 0.2);
+    label(`U${20 + i}`, QFP.x + QFP.s / 2 + 1.6, z - QFP.s / 2 - 0.4);
+  });
+  section("BOOT ROM", QFP.x - QFP.s / 2 - 1.3, QFP.z[0] - QFP.s / 2 - 2.4);
+
+  PORT.z.forEach((z, i) => {
+    outline(PCB.x0, z - PORT.w / 2, PORT.x1, z + PORT.w / 2, 0.3);
+    label(`J${i + 1}`, PORT.x1 + 1, z + 0.25);
+  });
+  section("DISPLAY OUT", PCB.x0 + 2, PORT.z[0] - PORT.w / 2 - 2.2);
+
+  label("SV-PG26  REV 3.0  ·  PCIe GEN5 x16", FINGERS.x0, FINGERS.z0 - 1.3, 0.8);
+  label("DESIGNED & BUILT BY S. VEJENDLA", FINGERS.x1, FINGERS.z0 - 1.3, 0.8, "right");
+  label("NJ  ·  IL  ·  2026", PCB.x1 - 4, PCB.z1 - 3, 0.9, "right");
   return c;
 }
 
-/** Thin-film thickness across the die (green channel), so the silicon
- *  shimmers through a band of colours instead of one flat tint. */
+/** Thin-film thickness across the die (green channel). */
 function paintFilm(seed: number) {
   const { c, ctx } = canvas(256, 256);
   const r = rng(seed);
@@ -479,17 +854,30 @@ function paintFilm(seed: number) {
 
 export function makeTextures(routes: Route[], low = false) {
   Q = low ? 0.5 : 1;
-  const dieAlbedo = finish(paintDie("albedo"));
-  const dieGlow = finish(paintDie("glow"), false);
-  const hbmTop = finish(paintHbmTop("albedo"));
-  const hbmGlow = finish(paintHbmTop("glow"), false);
+  readFonts();
   const hbmSide = finish(paintHbmSide());
   hbmSide.wrapS = hbmSide.wrapT = THREE.RepeatWrapping;
-  const substrate = finish(paintSubstrate());
-  const pcb = finish(paintPCB(routes));
-  const film = finish(paintFilm(5), false);
-  const hbmFilm = finish(paintFilm(9), false);
-  return { film, hbmFilm, dieAlbedo, dieGlow, hbmTop, hbmGlow, hbmSide, substrate, pcb };
+  return {
+    film: finish(paintFilm(5), false),
+    hbmFilm: finish(paintFilm(9), false),
+    dieAlbedo: finish(paintDie("albedo")),
+    dieGlow: finish(paintDie("glow"), false),
+    hbmTop: finish(paintHbmTop()),
+    hbmSide,
+    substrate: finish(paintSubstrate()),
+    pcb: finish(paintPCB(routes)),
+    bracket: finish(paintBracket()),
+    choke: finish(atlas("choke", "albedo", paintChoke)),
+    chokeGlow: finish(atlas("choke", "glow", paintChoke), false),
+    mem: finish(atlas("mem", "albedo", paintMem)),
+    memGlow: finish(atlas("mem", "glow", paintMem), false),
+    qfp: finish(atlas("qfp", "albedo", paintQfp)),
+    qfpGlow: finish(atlas("qfp", "glow", paintQfp), false),
+    port: finish(atlas("port", "albedo", paintPort)),
+    portGlow: finish(atlas("port", "glow", paintPort), false),
+    edgeGlow: finish(paintEdgeGlow(), false),
+    halo: finish(paintHalo(), false),
+  };
 }
 
 export type Textures = ReturnType<typeof makeTextures>;

@@ -1,248 +1,198 @@
 /**
- * The package, in world units. +x east, +z toward the viewer, y up.
+ * The card, in world units. +x east, +z toward the viewer, y up.
  *
- * Everything 3D, from geometry and textures to heat overlays, anchors and
- * camera targets, derives from these numbers, so the drawing on the die, the
- * glow over it and the labels pinned to it can never disagree.
+ * Every room lives on its own part of the board, far enough from the others
+ * that flying between rooms is a real journey across the card:
  *
- *            ┌──────── interposer ────────────────────────────────┐
- *            │ ┌─────┐ ┌───────────────────────────────┐ ┌─────┐ │
- *            │ │ HBM │ │ SCHED │  GPC0  GPC1  GPC2 │ IO  │ │ HBM │ │
- *            │ │  0  │ │  7    │──────  L2  ───────│     │ │  3  │ │
- *            │ │ ... │ │ lanes │  GPC3  GPC4  GPC5 │ REG │ │ ... │ │
- *            │ └─────┘ └───────────────────────────────┘ └─────┘ │
- *            └────────────────────────────────────────────────────┘
- *                         ║║║ traces to the edge fingers ║║║
+ *    z -40 ┌──────────────────────────────────────────────────────────────┐
+ *          │      ▣ ▣ ▣ ▣ ▣ ▣ ▣   power stage: one phase per role (Work)    │
+ *     ┌─┐  │                                                              │
+ *     │J│  │  ▤        ┌────────────┐          ▦ ▦ ▦                       │
+ *     │J│  │  boot     │  package   │  ─────   ▦ ▦ ▦   memory: one chip    │
+ *     │J│  │  ROMs     │ die + HBM  │          ▦ ▦ ▦   per project         │
+ *     │J│  │  ▤        │  (Skills)  │          ▦ ▦ ▦   (Projects)          │
+ *     └─┘  │ (Edu)     └────────────┘                                     │
+ *   display│                ║║║║║║║║                                      │
+ *   (Life) │        ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮ edge fingers (Contact)             │
+ *    z 34  └──────────────────────────────────────────────────────────────┘
+ *
+ * Geometry, textures, heat overlays, DOM anchors and camera targets all derive
+ * from these numbers, so a label pinned to a part can never drift off it.
  */
 
 import type { ViewId } from "./views";
 
-export const PCB = { x0: -50, x1: 50, z0: -50, z1: 25, top: 0, thick: 0.3 };
-export const FINGERS = { x0: -22, x1: 22, z0: 21.6, z1: 24.6, pitch: 0.5, w: 0.32 };
+export const PCB = { x0: -66, x1: 62, z0: -40, z1: 34, top: 0, thick: 0.32 };
+export const FINGERS = { x0: -32, x1: 16, z0: 30.4, z1: 33.6, pitch: 0.55, w: 0.34, notch: [-18.7, -17.3] };
 
+/* ---- Package (centre) ---- */
 export const SUBSTRATE = { w: 30, d: 22, y0: 0, y1: 0.6 };
 export const INTERPOSER = { w: 25.4, d: 14.6, y0: 0.6, y1: 0.72 };
-
 export const DIE = { x0: -7, x1: 7, z0: -6.5, z1: 6.5, y0: 0.72, y1: 1.12 };
 export const DIE_W = DIE.x1 - DIE.x0;
 export const DIE_D = DIE.z1 - DIE.z0;
-
 export const HBM = { w: 4.3, d: 4.0, y0: 0.72, y1: 1.42 };
 export const HBM_X = 9.95;
 export const HBM_Z = [-4.3, 0, 4.3];
 
-/** Stack centre for stack s (0..2 west, 3..5 east), back to front. */
-export const hbmCentre = (s: number) => ({
-  x: s < 3 ? -HBM_X : HBM_X,
-  z: HBM_Z[s % 3],
-});
+/* ---- Power stage (north): seven phases, newest role on the right ---- */
+export const CHOKE = { s: 5.2, h: 3.0, z: -25 };
+export const DRMOS = { s: 2.2, h: 0.5, z: -19.4 };
+export const VCAP = { r: 0.8, h: 2.4, z: -31 };
+export const phaseX = (i: number) => 18 - i * 8;
 
-export type Pattern = "sched" | "gpc" | "l2" | "io" | "reg" | "hbm";
+/* ---- Memory (east): twelve chips, 3 columns x 4 rows ---- */
+export const MEM = { w: 6.4, d: 5.2, h: 0.9 };
+export const MEM_X = [29, 38.5, 48];
+export const MEM_Z = [-15, -7.5, 0, 7.5];
+export const memCentre = (i: number) => ({ x: MEM_X[i % 3], z: MEM_Z[Math.floor(i / 3)] });
 
-export type Block = {
-  id: string;
-  /** The room that owns this block. Clicking it flies there. */
-  group: Exclude<ViewId, "index">;
-  /** Index of the item inside its room (job, project, cluster, ...). */
-  index: number;
-  x0: number;
-  z0: number;
-  x1: number;
-  z1: number;
-  /** Height of the surface the block is drawn on. */
-  y: number;
-  pattern: Pattern;
-  label: string;
-  /** HBM only: the stack the block sits on. */
-  stack?: number;
-};
+/* ---- Boot ROMs (west): two QFPs ---- */
+export const QFP = { s: 7.6, h: 0.9, x: -35, z: [-8, 6], legs: 14 };
 
-const M = 0.25; // die-edge margin
-const blocks: Block[] = [];
+/* ---- Display outputs (west edge): four ports through the bracket ---- */
+export const PORT = { x0: -67.35, x1: -59.6, w: 5.6, h: 2.6, z: [-19.5, -10.5, -1.5, 7.5] };
+export const BRACKET = { x0: -67.2, x1: -66.8, z0: -27, z1: 15, y0: -1.4, y1: 4.4 };
 
-/* Scheduler: seven lanes stacked down the west strip — one per role. */
-const SCHED_X0 = DIE.x0 + M;
-const SCHED_X1 = SCHED_X0 + 2.1;
+/* ------------------------------------------------------------------ *
+ * The die floorplan. Only the GPCs are interactive (Skills); the rest is
+ * drawn so the silicon reads as a real chip.
+ * ------------------------------------------------------------------ */
+
+export type Pattern = "sched" | "gpc" | "l2" | "io" | "reg";
+export type DieBlock = { id: string; x0: number; z0: number; x1: number; z1: number; pattern: Pattern; label: string };
+
+const M = 0.25;
+export const DIE_BLOCKS: DieBlock[] = [];
+const SCHED_X1 = DIE.x0 + M + 2.1;
 {
   const gap = 0.12;
-  const n = 7;
-  const span = DIE_D - 2 * M;
-  const d = (span - gap * (n - 1)) / n;
-  for (let i = 0; i < n; i++) {
+  const d = (DIE_D - 2 * M - gap * 6) / 7;
+  for (let i = 0; i < 7; i++) {
     const z0 = DIE.z0 + M + i * (d + gap);
-    blocks.push({
-      id: `sched-${i}`,
-      group: "work",
-      index: i,
-      x0: SCHED_X0,
-      x1: SCHED_X1,
-      z0,
-      z1: z0 + d,
-      y: DIE.y1,
-      pattern: "sched",
-      label: `WS${i}`,
-    });
+    DIE_BLOCKS.push({ id: `sched-${i}`, x0: DIE.x0 + M, x1: SCHED_X1, z0, z1: z0 + d, pattern: "sched", label: `WS${i}` });
   }
 }
-
-/* GPCs: two rows of three either side of the L2 band — one per skill set. */
 const GPC_X0 = SCHED_X1 + 0.25;
 const GPC_W = 2.8;
 const GPC_GAP = 0.2;
 const L2_HALF = 1.1;
-{
-  for (let i = 0; i < 6; i++) {
-    const c = i % 3;
-    const r = Math.floor(i / 3);
-    const x0 = GPC_X0 + c * (GPC_W + GPC_GAP);
-    const z0 = r === 0 ? DIE.z0 + M : L2_HALF + 0.2;
-    const z1 = r === 0 ? -L2_HALF - 0.2 : DIE.z1 - M;
-    blocks.push({
-      id: `gpc-${i}`,
-      group: "skills",
-      index: i,
-      x0,
-      x1: x0 + GPC_W,
-      z0,
-      z1,
-      y: DIE.y1,
-      pattern: "gpc",
-      label: `GPC${i}`,
-    });
-  }
-}
-const GPC_X1 = GPC_X0 + 3 * GPC_W + 2 * GPC_GAP;
-
-/* L2: the central band, split into two slices — one per school. */
-{
-  const mid = (GPC_X0 + GPC_X1) / 2;
-  blocks.push(
-    {
-      id: "l2-0",
-      group: "education",
-      index: 0,
-      x0: GPC_X0,
-      x1: mid - 0.1,
-      z0: -L2_HALF,
-      z1: L2_HALF,
-      y: DIE.y1,
-      pattern: "l2",
-      label: "L2$ 0",
-    },
-    {
-      id: "l2-1",
-      group: "education",
-      index: 1,
-      x0: mid + 0.1,
-      x1: GPC_X1,
-      z0: -L2_HALF,
-      z1: L2_HALF,
-      y: DIE.y1,
-      pattern: "l2",
-      label: "L2$ 1",
-    },
-  );
-}
-
-/* East strip: host interface on top (contact), register file below (life). */
-const EAST_X0 = GPC_X1 + 0.25;
-const EAST_X1 = DIE.x1 - M;
-blocks.push({
-  id: "io-0",
-  group: "contact",
-  index: 0,
-  x0: EAST_X0,
-  x1: EAST_X1,
-  z0: DIE.z0 + M,
-  z1: -0.1,
-  y: DIE.y1,
-  pattern: "io",
-  label: "PCIe",
-});
-{
-  const gap = 0.1;
-  const z0 = 0.1;
-  const span = DIE.z1 - M - z0;
-  const d = (span - gap * 3) / 4;
-  for (let i = 0; i < 4; i++) {
-    const a = z0 + i * (d + gap);
-    blocks.push({
-      id: `reg-${i}`,
-      group: "life",
-      index: i,
-      x0: EAST_X0,
-      x1: EAST_X1,
-      z0: a,
-      z1: a + d,
-      y: DIE.y1,
-      pattern: "reg",
-      label: `R${i}`,
-    });
-  }
-}
-
-/* HBM: the east column holds the projects, four pseudo-channels (2 x 2) per
- * stack, back stack first — so the Projects room, which looks at that column,
- * can see every one of them. The west column is the same part, unused. */
-export const HBM_M = 0.18;
-export const HBM_GAP = 0.12;
-for (let i = 0; i < 12; i++) {
-  const s = 3 + Math.floor(i / 4);
-  const q = i % 4;
-  const c = hbmCentre(s);
-  const w = (HBM.w - 2 * HBM_M - HBM_GAP) / 2;
-  const d = (HBM.d - 2 * HBM_M - HBM_GAP) / 2;
-  const x0 = c.x - HBM.w / 2 + HBM_M + (q % 2) * (w + HBM_GAP);
-  const z0 = c.z - HBM.d / 2 + HBM_M + Math.floor(q / 2) * (d + HBM_GAP);
-  blocks.push({
-    id: `hbm-${i}`,
-    group: "projects",
-    index: i,
+for (let i = 0; i < 6; i++) {
+  const c = i % 3;
+  const r = Math.floor(i / 3);
+  const x0 = GPC_X0 + c * (GPC_W + GPC_GAP);
+  DIE_BLOCKS.push({
+    id: `gpc-${i}`,
     x0,
-    x1: x0 + w,
-    z0,
-    z1: z0 + d,
-    y: HBM.y1,
-    pattern: "hbm",
-    label: `CH${q}`,
-    stack: s,
+    x1: x0 + GPC_W,
+    z0: r === 0 ? DIE.z0 + M : L2_HALF + 0.2,
+    z1: r === 0 ? -L2_HALF - 0.2 : DIE.z1 - M,
+    pattern: "gpc",
+    label: `GPC${i}`,
   });
 }
+const GPC_X1 = GPC_X0 + 3 * GPC_W + 2 * GPC_GAP;
+{
+  const mid = (GPC_X0 + GPC_X1) / 2;
+  DIE_BLOCKS.push(
+    { id: "l2-0", x0: GPC_X0, x1: mid - 0.1, z0: -L2_HALF, z1: L2_HALF, pattern: "l2", label: "L2$ 0" },
+    { id: "l2-1", x0: mid + 0.1, x1: GPC_X1, z0: -L2_HALF, z1: L2_HALF, pattern: "l2", label: "L2$ 1" },
+  );
+}
+{
+  const ex0 = GPC_X1 + 0.25;
+  const ex1 = DIE.x1 - M;
+  DIE_BLOCKS.push({ id: "io-0", x0: ex0, x1: ex1, z0: DIE.z0 + M, z1: -0.1, pattern: "io", label: "PCIe" });
+  const d = (DIE.z1 - M - 0.1 - 0.3) / 4;
+  for (let i = 0; i < 4; i++) {
+    const a = 0.1 + i * (d + 0.1);
+    DIE_BLOCKS.push({ id: `reg-${i}`, x0: ex0, x1: ex1, z0: a, z1: a + d, pattern: "reg", label: `R${i}` });
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Interactive parts: one per item in a room.
+ * ------------------------------------------------------------------ */
+
+export type Kind = "gpc" | "choke" | "mem" | "qfp" | "port" | "edge";
+export type Group = Exclude<ViewId, "index">;
+
+export type Block = {
+  id: string;
+  group: Group;
+  /** Index of the item inside its room (job, project, cluster, ...). */
+  index: number;
+  kind: Kind;
+  /** Footprint on the board. */
+  x0: number;
+  z0: number;
+  x1: number;
+  z1: number;
+  /** Height of the top surface. */
+  y: number;
+};
+
+const blocks: Block[] = [];
+
+for (const d of DIE_BLOCKS)
+  if (d.pattern === "gpc")
+    blocks.push({ id: d.id, group: "skills", index: Number(d.id.slice(4)), kind: "gpc", x0: d.x0, x1: d.x1, z0: d.z0, z1: d.z1, y: DIE.y1 });
+
+for (let i = 0; i < 7; i++) {
+  const x = phaseX(i);
+  const h = CHOKE.s / 2;
+  blocks.push({ id: `vrm-${i}`, group: "work", index: i, kind: "choke", x0: x - h, x1: x + h, z0: CHOKE.z - h, z1: CHOKE.z + h, y: CHOKE.h });
+}
+
+for (let i = 0; i < 12; i++) {
+  const c = memCentre(i);
+  blocks.push({
+    id: `mem-${i}`,
+    group: "projects",
+    index: i,
+    kind: "mem",
+    x0: c.x - MEM.w / 2,
+    x1: c.x + MEM.w / 2,
+    z0: c.z - MEM.d / 2,
+    z1: c.z + MEM.d / 2,
+    y: MEM.h,
+  });
+}
+
+QFP.z.forEach((z, i) => {
+  const h = QFP.s / 2;
+  blocks.push({ id: `rom-${i}`, group: "education", index: i, kind: "qfp", x0: QFP.x - h, x1: QFP.x + h, z0: z - h, z1: z + h, y: QFP.h });
+});
+
+PORT.z.forEach((z, i) => {
+  blocks.push({ id: `port-${i}`, group: "life", index: i, kind: "port", x0: PORT.x0, x1: PORT.x1, z0: z - PORT.w / 2, z1: z + PORT.w / 2, y: PORT.h });
+});
+
+blocks.push({ id: "edge-0", group: "contact", index: 0, kind: "edge", x0: FINGERS.x0, x1: FINGERS.x1, z0: FINGERS.z0, z1: FINGERS.z1, y: 0.03 });
 
 export const BLOCKS = blocks;
 export const blockById = Object.fromEntries(BLOCKS.map((b) => [b.id, b]));
 
-export const blockCentre = (b: Block): [number, number, number] => [
-  (b.x0 + b.x1) / 2,
-  b.y,
-  (b.z0 + b.z1) / 2,
-];
-
-/** Bounding box of a whole room's blocks. */
-export function groupBounds(group: Block["group"]) {
-  const bs = BLOCKS.filter((b) => b.group === group);
-  return {
-    x0: Math.min(...bs.map((b) => b.x0)),
-    x1: Math.max(...bs.map((b) => b.x1)),
-    z0: Math.min(...bs.map((b) => b.z0)),
-    z1: Math.max(...bs.map((b) => b.z1)),
-    y: bs[0].y,
-  };
+/** Where a part's label is pinned: the top centre, or the mouth of a port. */
+export function blockCentre(b: Block): [number, number, number] {
+  if (b.kind === "port") return [PORT.x0 - 0.05, PORT.h / 2, (b.z0 + b.z1) / 2];
+  return [(b.x0 + b.x1) / 2, b.y, (b.z0 + b.z1) / 2];
 }
 
-/** World points the DOM pins things to (callouts, cluster tags). */
+/** Each room's part of the board, for callouts and camera targets. */
+export const REGION: Record<Group, [number, number, number]> = {
+  work: [phaseX(3), CHOKE.h, CHOKE.z],
+  projects: [MEM_X[1], MEM.h, (MEM_Z[0] + MEM_Z[3]) / 2],
+  skills: [(GPC_X0 + GPC_X1) / 2, DIE.y1, 0],
+  education: [QFP.x, QFP.h, (QFP.z[0] + QFP.z[1]) / 2],
+  life: [PORT.x0, PORT.h / 2, (PORT.z[0] + PORT.z[3]) / 2],
+  contact: [(FINGERS.x0 + FINGERS.x1) / 2, 0.03, (FINGERS.z0 + FINGERS.z1) / 2],
+};
+
+/** World points the DOM pins things to. */
 export const ANCHORS: Record<string, [number, number, number]> = (() => {
   const a: Record<string, [number, number, number]> = {};
   for (const b of BLOCKS) a[b.id] = blockCentre(b);
-  const g = (id: Block["group"]) => {
-    const r = groupBounds(id);
-    return [(r.x0 + r.x1) / 2, r.y, (r.z0 + r.z1) / 2] as [number, number, number];
-  };
-  a["g-work"] = g("work");
-  a["g-skills"] = [(GPC_X0 + GPC_X1) / 2, DIE.y1, -3.8];
-  a["g-education"] = g("education");
-  a["g-life"] = g("life");
-  a["g-contact"] = g("contact");
-  a["g-projects"] = [HBM_X, HBM.y1, 4.3];
+  for (const g in REGION) a[`g-${g}`] = REGION[g as Group];
   return a;
 })();

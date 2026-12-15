@@ -1,56 +1,63 @@
 # Satvik Vejendla — Portfolio
 
-A portfolio you fly over. The whole site is one GPU package rendered in
-three.js: an iridescent die, six HBM stacks, a substrate ringed with
-capacitors, and a board whose copper runs out to gold edge fingers. Every part
-of the résumé lives in a block of that silicon, and the block you're reading
-**heats up**: its own circuitry glows, ember to white-hot.
+A portfolio you fly over. The whole site is one graphics card rendered in
+three.js: an iridescent GPU die and HBM in the middle, a power stage, a memory
+array, boot ROMs, display outputs and gold edge fingers spread across the
+board. Every part of the résumé is a physical part of that card (each role's
+name is marked on a power-stage choke, each project's on a memory chip) and
+the part you're reading **heats up**: its markings glow ember to white-hot and
+the heat bleeds into the board around it.
 
 ## Rooms, not a scroll
 
 There is no long page. The site is seven full-screen rooms, each a camera pose
-over the package with its own composition:
+over its own part of the card, so moving between rooms is a flight across the
+board, and the camera leans toward whatever you select inside a room:
 
-| Room      | On the die         | Composition                                              |
-| --------- | ------------------ | -------------------------------------------------------- |
-| Index     | Whole package      | Editorial title, product-diagram callouts pinned to it   |
-| Work      | Warp scheduler     | Role list · detail card · timeline Gantt of every role   |
-| Projects  | HBM3e stacks       | Featured project · category filters · filmstrip of all 12 |
-| Skills    | GPC array          | Cluster tags pinned to each GPC · the active cluster's tools |
-| Education | L2 cache           | Counters · one card per school, grad courses marked      |
-| Life      | Register file      | Off-the-clock copy · four favourites                     |
-| Contact   | Host interface     | One big call to action; pulses race to the edge fingers  |
+| Room      | On the card                     | Composition                                          |
+| --------- | ------------------------------- | ---------------------------------------------------- |
+| Index     | The whole board                 | Title, callouts pinned to each room's part           |
+| Work      | Power stage, one phase per role | Tags over each choke · timeline · detail panel       |
+| Projects  | Memory array, one chip per project | Filters · pager · featured project               |
+| Skills    | GPC array on the die            | Cluster tags pinned to each GPC · its tools          |
+| Education | Two boot ROMs, one per school   | Counters · one card per school                       |
+| Life      | Display outputs                 | Copy · a favourite pinned over each port             |
+| Contact   | PCIe edge fingers               | One call to action; pulses race to the fingers       |
 
 Get anywhere from anywhere:
 
-- **Scroll / swipe** — a trackpad scrubs the flight with your fingers and
-  snaps on release; a mouse notch or a swipe flies one room.
+- **Scroll / swipe**: one gesture is one room. A trackpad's inertia tail is
+  swallowed; a fresh push inside it counts as a new gesture.
 - **Dock**, **↑ ↓**, **1–7**, **Home / End**.
 - **⌘K** (or **/**) — a command palette over every room, project, role, skill
   and contact action.
-- **Click any block on the die** — it flies to that room and selects the item
-  the block holds. Inside a room, pointing at a block selects it.
+- **Click any part on the board**: it flies to that room and selects the item
+  the part holds. Inside a room, pointing at a part selects it.
 - **Deep links** — `#work`, `#projects`, … open straight into a room.
 
 ## How it's put together
 
 - [`src/lib/data.ts`](src/lib/data.ts) — all content.
-- [`src/lib/chip.ts`](src/lib/chip.ts) — the floorplan. Geometry, textures,
-  heat overlays, DOM anchors and camera targets all derive from it.
+- [`src/lib/chip.ts`](src/lib/chip.ts) — the board layout and die floorplan.
+  Geometry, textures, heat overlays, DOM anchors and camera targets all derive
+  from it.
 - [`src/lib/views.ts`](src/lib/views.ts) — the rooms and their orbital camera
   poses (target, distance, azimuth, elevation, plus a projection view offset
   that slides the subject clear of the layout). Separate poses for phones.
 - [`src/lib/nav.ts`](src/lib/nav.ts) — navigation state (`from`, `to`, `t`)
-  kept outside React; input handling, snapping, inertia lockout, hash sync.
+  kept outside React; timed flights, gesture detection, hash sync.
 - [`src/components/scene/`](src/components/scene) — the render:
   - `textures.ts` draws every surface procedurally on canvases (no image
-    assets). The die is drawn twice from the same code — once as the surface,
-    once as a white-on-black glow mask the heat overlays sample.
+    assets), including the markings on every part in the page's own fonts.
+    Each marked surface is drawn twice from the same code: once as the
+    surface, once as a white-on-black glow mask the heat overlays sample.
   - `Heat.tsx` — the thermal layer and 3D picking.
   - `Pulses.tsx` — signal pulses down the PCB traces, animated entirely in a
-    shader along each ribbon's arc length.
-  - `CameraRig.tsx` — orbit-space interpolation with a lift on long hops,
-    a damped chase, pointer parallax, and anchor projection for the DOM.
+    shader along each ribbon's arc length. Each trace belongs to a part, so
+    the selected part's lanes run brightest.
+  - `CameraRig.tsx` — flights take off from wherever the camera is and climb
+    in proportion to the distance flown; pointer parallax; fog and the shadow
+    frustum follow the shot; anchor projection for the DOM.
   - Lighting is a procedural studio environment (drei `Lightformer`s); the
     die's iridescence uses a thin-film thickness map so it shimmers through
     colours instead of one tint.
@@ -68,7 +75,7 @@ and flight time.
 
 Next.js 16 (static export) · React 19 · Tailwind CSS v4 · react-three-fiber /
 three.js / drei · @react-three/postprocessing · zustand · motion.
-Type: Instrument Serif, Geist, Geist Mono.
+Type: Archivo (expanded, for headlines and part markings), IBM Plex Sans, IBM Plex Mono.
 
 ## Running
 
