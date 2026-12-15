@@ -1,14 +1,14 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { cam } from "@/lib/anchors";
 import { CONTACT } from "@/lib/data";
 import { goTo } from "@/lib/nav";
 import { useApp } from "@/lib/store";
 import { VIEWS } from "@/lib/views";
 import { Github, Linkedin, Search } from "./icons";
-import { pad } from "./views/shared";
+import { pad, useNarrow } from "./views/shared";
 
 function Telemetry() {
   const ref = useRef<HTMLSpanElement>(null);
@@ -27,6 +27,73 @@ function Telemetry() {
 }
 
 const ease = [0.16, 1, 0.3, 1] as const;
+const glide = { type: "spring", stiffness: 420, damping: 38, mass: 0.9 } as const;
+
+/**
+ * One cell per room. A single lit block springs from room to room, a softer
+ * one follows the pointer, and on a phone only the open room shows its name,
+ * the label opening and closing as you move.
+ */
+function Dock({ view }: { view: number }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const narrow = useNarrow();
+  return (
+    <div
+      onMouseLeave={() => setHover(null)}
+      className="pointer-events-auto relative flex items-center border border-white/10 bg-[#0a0a0c]/75 p-1 shadow-[0_18px_50px_-18px_rgb(0_0_0/0.9)] backdrop-blur-xl"
+    >
+      {VIEWS.map((v, i) => {
+        const on = i === view;
+        const showLabel = on || !narrow;
+        return (
+          <button
+            key={v.id}
+            onClick={() => goTo(i)}
+            onMouseEnter={() => setHover(i)}
+            aria-current={on ? "page" : undefined}
+            aria-label={v.label}
+            className={`relative flex h-9 items-center px-3 text-[12px] transition-colors duration-300 md:px-3.5 ${on ? "text-ink" : "text-ink-3 hover:text-ink-2"}`}
+          >
+            <AnimatePresence>
+              {hover === i && !on && (
+                <motion.span
+                  layoutId="dock-hover"
+                  className="absolute inset-0 bg-white/[0.04]"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={glide}
+                />
+              )}
+            </AnimatePresence>
+            {on && (
+              <motion.span layoutId="dock-on" className="absolute inset-0 border border-white/10 bg-white/[0.075]" transition={glide}>
+                <span className="absolute inset-x-2.5 bottom-0 h-[2px] bg-ember shadow-[0_0_12px_rgb(255_90_31/0.85)]" />
+              </motion.span>
+            )}
+            <span className={`relative font-mono text-[10px] tabular-nums transition-colors duration-300 ${on ? "text-ember" : ""}`}>
+              {pad(i + 1)}
+            </span>
+            <AnimatePresence initial={false}>
+              {showLabel && (
+                <motion.span
+                  key="label"
+                  className="relative overflow-hidden font-medium whitespace-nowrap"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: "auto", opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ duration: 0.32, ease }}
+                >
+                  <span className="pl-2">{v.label}</span>
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function Chrome() {
   const view = useApp((s) => s.view);
@@ -91,23 +158,7 @@ export function Chrome() {
         className="absolute inset-x-0 bottom-0 flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))] md:pb-6"
         aria-label="Sections"
       >
-        <div className="pointer-events-auto flex border border-white/12 bg-[#08080a]/85 backdrop-blur-md">
-          {VIEWS.map((v, i) => {
-            const on = i === view;
-            return (
-              <button
-                key={v.id}
-                onClick={() => goTo(i)}
-                aria-current={on ? "page" : undefined}
-                className={`relative flex h-10 items-center gap-2 border-l border-white/[0.07] px-3 text-[12px] transition-colors first:border-l-0 md:px-3.5 ${on ? "bg-white/[0.06] text-ink" : "text-ink-3 hover:bg-white/[0.03] hover:text-ink-2"}`}
-              >
-                {on && <motion.span layoutId="dock-bar" className="absolute inset-x-0 top-0 h-[2px] bg-ember" transition={{ duration: 0.35, ease }} />}
-                <span className={`font-mono text-[10px] tabular-nums ${on ? "text-ember" : ""}`}>{pad(i + 1)}</span>
-                <span className={`${on ? "inline" : "hidden md:inline"} font-medium`}>{v.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Dock view={view} />
       </motion.nav>
 
       {/* ---- Corners (desktop) ---- */}

@@ -246,16 +246,34 @@ body {
   transform: translate3d(calc((1 - var(--p, 1)) * 40px), 0, 0);
 }
 
-/* Hero scroll cue: a hot segment running down its track. */
+/* Hero scroll cue: a hot segment running along its hairline, an arrow that bobs. */
 @keyframes scroll-cue {
   0% {
-    transform: translateY(-100%);
+    transform: translateX(-100%);
   }
-  70%,
+  75%,
   100% {
-    transform: translateY(300%);
+    transform: translateX(400%);
   }
 }
 .scroll-cue {
-  animation: scroll-cue 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes cue-bob {
+  0%,
+  100% {
+    transform: translateY(-1px);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+.cue-bob {
+  animation: cue-bob 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue,
+  .cue-bob {
+    animation: none;
+  }
 }

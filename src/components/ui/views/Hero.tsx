@@ -4,14 +4,27 @@ import { EDUCATION, EXPERIENCE, IDENTITY } from "@/lib/data";
 import { step } from "@/lib/nav";
 import { Spec, useNarrow } from "./shared";
 
-/** A hot segment running down a hairline: scroll (or click) for the next room. */
+/**
+ * Built like the spec rows above it so it lines up with them: a label, a
+ * hairline with a hot segment running along it, and where it takes you.
+ */
 function ScrollCue({ narrow }: { narrow: boolean }) {
   return (
-    <button onClick={() => step(1)} className="group pointer-events-auto flex items-center gap-3" aria-label="Next section">
-      <span className="relative h-9 w-px overflow-hidden bg-white/15">
-        <span className="scroll-cue absolute inset-x-0 top-0 h-3 bg-ember shadow-[0_0_10px_rgb(255_90_31/0.9)]" />
+    <button
+      onClick={() => step(1)}
+      aria-label="Next section"
+      className="group pointer-events-auto flex w-full items-center gap-3 text-left"
+    >
+      <span className="label shrink-0 !text-ink-2 transition-colors group-hover:!text-ink">{narrow ? "Swipe" : "Scroll"}</span>
+      <span className="relative h-px flex-1 overflow-hidden bg-white/15">
+        <span className="scroll-cue absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-ember to-transparent" />
       </span>
-      <span className="label transition-colors group-hover:!text-ink-2">{narrow ? "Swipe" : "Scroll"}</span>
+      <span className="flex items-center gap-2 text-[13.5px] text-ink transition-colors group-hover:text-ember-2">
+        Explore
+        <svg viewBox="0 0 12 12" className="cue-bob size-3" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path d="M6 1.5v8M2.5 6.5 6 10l3.5-3.5" />
+        </svg>
+      </span>
     </button>
   );
 }
@@ -49,13 +62,14 @@ export function Hero() {
           <span className="text-ink">I write CUDA, train models, and build the systems around them.</span>
         </p>
 
-        <div className="rise mt-8 hidden max-w-[30rem] space-y-2.5 md:block">
-          {now && <Spec k="Now" v={`${now.role.replace("Software Development Engineer", "SDE")}, ${now.short}`} />}
-          <Spec k="Studying" v={`M.S. Computer Science, ${school.short}`} />
-        </div>
-
-        <div className="rise-2 mt-9 md:mt-12">
-          <ScrollCue narrow={narrow} />
+        <div className="rise mt-8 max-w-[30rem] space-y-2.5 md:mt-9">
+          <div className="hidden space-y-2.5 md:block">
+            {now && <Spec k="Now" v={`${now.role.replace("Software Development Engineer", "SDE")}, ${now.short}`} />}
+            <Spec k="Studying" v={`M.S. Computer Science, ${school.short}`} />
+          </div>
+          <div className="pt-3 md:pt-5">
+            <ScrollCue narrow={narrow} />
+          </div>
         </div>
       </div>
     </section>
