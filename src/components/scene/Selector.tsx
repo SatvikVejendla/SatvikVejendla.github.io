@@ -27,7 +27,10 @@ function frameFor(b: Block) {
     return { pos: [PORT.x0 - 0.15, PORT.h / 2, cz] as const, w: PORT.h, d: PORT.w, rim: 0, vertical: true, pad: 0.7 };
   }
   if (b.kind === "gpc") return { pos: [cx, b.y + 0.02, cz] as const, w, d, rim: 0, vertical: false, pad: 0.35 };
-  const rim = b.kind === "choke" ? CHOKE.h : b.kind === "mem" ? MEM.h : b.kind === "qfp" ? QFP.h : 0;
+  // Roles and schools are painted in their own colour when selected, so they
+  // skip the hot rim: its bloom would tint the paint.
+  const painted = b.group === "work" || b.group === "education";
+  const rim = painted ? 0 : b.kind === "choke" ? CHOKE.h : b.kind === "mem" ? MEM.h : b.kind === "qfp" ? QFP.h : 0;
   const pad = b.kind === "qfp" ? 2.2 : b.kind === "choke" ? 1.1 : 0.9;
   return { pos: [cx, 0.04, cz] as const, w, d, rim, vertical: false, pad };
 }

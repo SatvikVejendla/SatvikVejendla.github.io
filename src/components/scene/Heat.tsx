@@ -3,6 +3,7 @@
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { agxInverse } from "@/lib/agx";
 import { damp } from "@/lib/anim";
 import { BLOCKS, CHOKE, DIE, DIE_D, DIE_W, MEM, PORT, QFP, type Block } from "@/lib/chip";
 import { EDUCATION, EXPERIENCE, PROJECTS } from "@/lib/data";
@@ -20,18 +21,34 @@ import { atlasUV, uvRect, type Textures } from "./textures";
 
 const EMBER = new THREE.Color("#ff7a2e");
 const WHITE_HOT = new THREE.Color("#ffe6cc");
+const WHITE = new THREE.Color("#ffffff");
 
 /**
  * Parts that stand for a company or school take on its colour when selected:
  * a deep shade of it (the same one the school cards use), so the part's own
  * markings still read on top.
  */
+/** A hex colour scaled toward black in sRGB. */
+function shade(hex: string, k: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => Math.round(x * k));
+  return `#${c.map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+}
+
 function brandFill(b: Block): THREE.Color | null {
   const hex = b.group === "work" ? EXPERIENCE[b.index]?.color : b.group === "education" ? EDUCATION[b.index]?.color : null;
   if (!hex) return null;
-  // Mix toward near-black in sRGB, like CSS color-mix(... 58%, #050505).
-  const c = new THREE.Color(hex).convertLinearToSRGB().lerp(new THREE.Color(0x050505).convertLinearToSRGB(), 0.42);
-  return c.convertSRGBToLinear();
+  // The post chain tone-maps with AgX, which drains strong colours (scarlet
+  // comes out salmon), so render the input AgX turns back into the brand.
+  // Bright brands are deepened until the paint stays under the bloom
+  // threshold, or it would haze.
+  let k = 1;
+  let v = agxInverse(hex);
+  while (k > 0.4 && 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] > 0.7) {
+    k -= 0.04;
+    v = agxInverse(shade(hex, k));
+  }
+  return new THREE.Color(v[0], v[1], v[2]);
 }
 
 /** Selecting a part = choosing the matching item in its room. */
@@ -89,7 +106,7 @@ type Item = {
   hit: { geo: THREE.BufferGeometry; pos: [number, number, number] };
   material: THREE.MeshBasicMaterial;
   /** Brand-colour paint over the part's top, faded in while it's selected. */
-  fillMat: THREE.MeshStandardMaterial | null;
+  fillMat: THREE.MeshBasicMaterial | null;
   fill: number;
   haloMat: THREE.MeshBasicMaterial;
   heat: number;
@@ -158,10 +175,10 @@ function build(b: Block, i: number, tex: Textures): Omit<Item, "heat" | "fill"> 
   });
   const brand = brandFill(b);
   const fillMat = brand
-    ? new THREE.MeshStandardMaterial({
+    ? // Unlit: the studio lighting's sheen was washing the colour out to pink.
+      new THREE.MeshBasicMaterial({
         color: brand,
-        roughness: 0.5,
-        metalness: 0.15,
+        toneMapped: false,
         transparent: true,
         opacity: 0,
         depthWrite: false,
@@ -201,7 +218,12 @@ export function Heat({ tex }: { tex: Textures }) {
       it.heat = damp(it.heat, target, target > it.heat ? 7 : 2.6, dt);
       const h = it.heat;
       tmp.copy(EMBER).lerp(WHITE_HOT, Math.min(1, h * h * 0.55));
-      it.material.color.copy(tmp).multiplyScalar((it.b.kind === "edge" ? 1.3 : 2.3) * h);
+      // On a painted part the markings burn plain white, not ember on top of the colour.
+      if (it.fillMat) tmp.lerp(WHITE, it.fill);
+      // Painted parts keep their markings under the bloom threshold, or the
+      // bloom hazes the paint toward pink.
+      const paint = it.fillMat ? 1 - 0.68 * it.fill : 1;
+      it.material.color.copy(tmp).multiplyScalar((it.b.kind === "edge" ? 1.3 : 2.3) * h * paint);
       it.haloMat.color.copy(EMBER).multiplyScalar(0.55 * h * h);
       if (it.fillMat) {
         const on = s.booted && VIEWS[s.view].id === it.b.group && selected(it.b.group, s) === it.b.index;

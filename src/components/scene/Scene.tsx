@@ -190,8 +190,10 @@ export default function Scene() {
       <EffectComposer multisampling={ms} enableNormalPass={false}>
         <Bloom intensity={0.9} luminanceThreshold={0.85} luminanceSmoothing={0.2} mipmapBlur radius={0.72} />
         <Vignette eskil={false} offset={0.28} darkness={0.72} />
-        <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.22} />
         <ToneMapping mode={ToneMappingMode.AGX} />
+        {/* Grain goes on after tone mapping: soft light takes a square root, and
+            brand paint (see agx.ts) is rendered with negative channels before it. */}
+        <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.22} />
       </EffectComposer>
     </Canvas>
   );
