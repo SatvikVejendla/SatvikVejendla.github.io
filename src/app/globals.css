@@ -115,8 +115,10 @@ body {
 }
 .panel-fill {
   --tick: rgb(255 255 255 / 0.85);
-  background-color: var(--brand);
-  border-color: var(--brand);
+  /* A deep shade of the brand, so white text always reads on it. */
+  --fill: color-mix(in srgb, var(--brand) 58%, #050505);
+  background-color: var(--fill);
+  border-color: color-mix(in srgb, var(--brand) 75%, #050505);
 }
 .panel-fill :is(.label, .text-ink-2, .text-ink-3, .text-ember, .text-ember-2) {
   color: rgb(255 255 255 / 0.85);

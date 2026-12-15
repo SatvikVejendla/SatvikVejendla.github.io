@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { damp } from "@/lib/anim";
 import { BLOCKS, CHOKE, DIE, DIE_D, DIE_W, MEM, PORT, QFP, type Block } from "@/lib/chip";
-import { PROJECTS } from "@/lib/data";
+import { EDUCATION, EXPERIENCE, PROJECTS } from "@/lib/data";
 import { goToId } from "@/lib/nav";
 import { useApp } from "@/lib/store";
 import { VIEWS } from "@/lib/views";
@@ -20,6 +20,19 @@ import { atlasUV, uvRect, type Textures } from "./textures";
 
 const EMBER = new THREE.Color("#ff7a2e");
 const WHITE_HOT = new THREE.Color("#ffe6cc");
+
+/**
+ * Parts that stand for a company or school take on its colour when selected:
+ * a deep shade of it (the same one the school cards use), so the part's own
+ * markings still read on top.
+ */
+function brandFill(b: Block): THREE.Color | null {
+  const hex = b.group === "work" ? EXPERIENCE[b.index]?.color : b.group === "education" ? EDUCATION[b.index]?.color : null;
+  if (!hex) return null;
+  // Mix toward near-black in sRGB, like CSS color-mix(... 58%, #050505).
+  const c = new THREE.Color(hex).convertLinearToSRGB().lerp(new THREE.Color(0x050505).convertLinearToSRGB(), 0.42);
+  return c.convertSRGBToLinear();
+}
 
 /** Selecting a part = choosing the matching item in its room. */
 export function selectBlock(b: Block) {
@@ -75,6 +88,9 @@ type Item = {
   halo: { pos: [number, number, number]; scale: [number, number, number] } | null;
   hit: { geo: THREE.BufferGeometry; pos: [number, number, number] };
   material: THREE.MeshBasicMaterial;
+  /** Brand-colour paint over the part's top, faded in while it's selected. */
+  fillMat: THREE.MeshStandardMaterial | null;
+  fill: number;
   haloMat: THREE.MeshBasicMaterial;
   heat: number;
   seed: number;
@@ -82,7 +98,7 @@ type Item = {
 
 const FLAT: [number, number, number] = [-Math.PI / 2, 0, 0];
 
-function build(b: Block, i: number, tex: Textures): Omit<Item, "heat"> {
+function build(b: Block, i: number, tex: Textures): Omit<Item, "heat" | "fill"> {
   const w = b.x1 - b.x0;
   const d = b.z1 - b.z0;
   const cx = (b.x0 + b.x1) / 2;
@@ -140,14 +156,27 @@ function build(b: Block, i: number, tex: Textures): Omit<Item, "heat"> {
     depthWrite: false,
     toneMapped: false,
   });
-  return { b, glow, halo, hit, material, haloMat, seed: Math.sin(i * 91.7) * 0.5 + 0.5 };
+  const brand = brandFill(b);
+  const fillMat = brand
+    ? new THREE.MeshStandardMaterial({
+        color: brand,
+        roughness: 0.5,
+        metalness: 0.15,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      })
+    : null;
+  return { b, glow, halo, hit, material, fillMat, haloMat, seed: Math.sin(i * 91.7) * 0.5 + 0.5 };
 }
 
 const HIT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 const noRay = () => null;
 
 export function Heat({ tex }: { tex: Textures }) {
-  const items = useMemo<Item[]>(() => BLOCKS.map((b, i) => ({ ...build(b, i, tex), heat: 0 })), [tex]);
+  const items = useMemo<Item[]>(() => BLOCKS.map((b, i) => ({ ...build(b, i, tex), heat: 0, fill: 0 })), [tex]);
   const haloGeo = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
   const bootAt = useRef<number | null>(null);
   const tmp = useMemo(() => new THREE.Color(), []);
@@ -174,6 +203,12 @@ export function Heat({ tex }: { tex: Textures }) {
       tmp.copy(EMBER).lerp(WHITE_HOT, Math.min(1, h * h * 0.55));
       it.material.color.copy(tmp).multiplyScalar((it.b.kind === "edge" ? 1.3 : 2.3) * h);
       it.haloMat.color.copy(EMBER).multiplyScalar(0.55 * h * h);
+      if (it.fillMat) {
+        const on = s.booted && VIEWS[s.view].id === it.b.group && selected(it.b.group, s) === it.b.index;
+        it.fill = damp(it.fill, on ? 1 : 0, on ? 9 : 6, dt);
+        it.fillMat.opacity = it.fill;
+        it.fillMat.visible = it.fill > 0.005;
+      }
     }
   });
   /* eslint-enable react-hooks/immutability */
@@ -209,6 +244,16 @@ export function Heat({ tex }: { tex: Textures }) {
             renderOrder={2}
             raycast={noRay}
           />
+          {it.fillMat && (
+            <mesh
+              geometry={it.glow.geo}
+              material={it.fillMat}
+              position={[it.glow.pos[0], it.glow.pos[1] - 0.003, it.glow.pos[2]]}
+              rotation={it.glow.rot}
+              renderOrder={1.5}
+              raycast={noRay}
+            />
+          )}
           {it.halo && (
             <mesh
               geometry={haloGeo}
