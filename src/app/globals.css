@@ -106,18 +106,32 @@ body {
   --tick: var(--color-ember);
   border-color: rgb(255 90 31 / 0.35);
 }
+/* Filled with the selected item's own brand colour (set --brand inline),
+   everything inside flipped to white so it reads on the colour. */
 .panel {
   transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
+    background-color 0.3s ease,
+    border-color 0.3s ease;
 }
-/* Lit in the selected item's own brand colour (set --brand inline). */
-.panel-brand {
-  --tick: var(--brand);
-  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
-  box-shadow:
-    inset 0 0 90px -50px color-mix(in srgb, var(--brand) 70%, transparent),
-    0 24px 70px -40px color-mix(in srgb, var(--brand) 80%, transparent);
+.panel-fill {
+  --tick: rgb(255 255 255 / 0.85);
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+.panel-fill :is(.label, .text-ink-2, .text-ink-3, .text-ember, .text-ember-2) {
+  color: rgb(255 255 255 / 0.85);
+}
+.panel-fill .tag {
+  border-color: rgb(255 255 255 / 0.5);
+  color: #fff;
+  background: rgb(0 0 0 / 0.14);
+}
+.panel-fill .led {
+  background: #fff;
+  box-shadow: none;
+}
+.panel-fill .border-white\/\[0\.08\] {
+  border-color: rgb(255 255 255 / 0.3);
 }
 .tag-brand {
   border-color: color-mix(in srgb, var(--brand) 60%, transparent);

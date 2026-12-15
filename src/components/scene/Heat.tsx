@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { damp } from "@/lib/anim";
 import { BLOCKS, CHOKE, DIE, DIE_D, DIE_W, MEM, PORT, QFP, type Block } from "@/lib/chip";
-import { EDUCATION, EXPERIENCE, PROJECTS } from "@/lib/data";
+import { PROJECTS } from "@/lib/data";
 import { goToId } from "@/lib/nav";
 import { useApp } from "@/lib/store";
 import { VIEWS } from "@/lib/views";
@@ -20,13 +20,6 @@ import { atlasUV, uvRect, type Textures } from "./textures";
 
 const EMBER = new THREE.Color("#ff7a2e");
 const WHITE_HOT = new THREE.Color("#ffe6cc");
-
-/** Parts that stand for a company or school glow in its brand colour. */
-export function brandOf(b: Pick<Block, "group" | "index">): string | null {
-  if (b.group === "work") return EXPERIENCE[b.index]?.color ?? null;
-  if (b.group === "education") return EDUCATION[b.index]?.color ?? null;
-  return null;
-}
 
 /** Selecting a part = choosing the matching item in its room. */
 export function selectBlock(b: Block) {
@@ -82,9 +75,6 @@ type Item = {
   halo: { pos: [number, number, number]; scale: [number, number, number] } | null;
   hit: { geo: THREE.BufferGeometry; pos: [number, number, number] };
   material: THREE.MeshBasicMaterial;
-  /** Colour of its heat: ember, or the brand colour of what it stands for. */
-  base: THREE.Color;
-  hot: THREE.Color;
   haloMat: THREE.MeshBasicMaterial;
   heat: number;
   seed: number;
@@ -150,11 +140,7 @@ function build(b: Block, i: number, tex: Textures): Omit<Item, "heat"> {
     depthWrite: false,
     toneMapped: false,
   });
-  const brand = brandOf(b);
-  const base = brand ? new THREE.Color(brand) : EMBER.clone();
-  // Brand colours whiten only a touch at peak so they stay recognisable.
-  const hot = brand ? base.clone().lerp(new THREE.Color("#ffffff"), 0.35) : WHITE_HOT.clone();
-  return { b, glow, halo, hit, material, haloMat, base, hot, seed: Math.sin(i * 91.7) * 0.5 + 0.5 };
+  return { b, glow, halo, hit, material, haloMat, seed: Math.sin(i * 91.7) * 0.5 + 0.5 };
 }
 
 const HIT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -185,9 +171,9 @@ export function Heat({ tex }: { tex: Textures }) {
       }
       it.heat = damp(it.heat, target, target > it.heat ? 7 : 2.6, dt);
       const h = it.heat;
-      tmp.copy(it.base).lerp(it.hot, Math.min(1, h * h * 0.55));
+      tmp.copy(EMBER).lerp(WHITE_HOT, Math.min(1, h * h * 0.55));
       it.material.color.copy(tmp).multiplyScalar((it.b.kind === "edge" ? 1.3 : 2.3) * h);
-      it.haloMat.color.copy(it.base).multiplyScalar(0.55 * h * h);
+      it.haloMat.color.copy(EMBER).multiplyScalar(0.55 * h * h);
     }
   });
   /* eslint-enable react-hooks/immutability */
