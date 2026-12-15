@@ -36,9 +36,9 @@ export type View = {
   /** The same on a phone, where the shot is tighter and follows harder. */
   nfollow?: number;
   /**
-   * Degrees the camera swings per unit the selected part sits off the room's
-   * centre: it orbits toward that side and rises for parts further back, so
-   * the board tilts to face whatever you point at.
+   * Degrees the view tips per unit the selected part sits off the room's
+   * centre, away from that side: a part on the left tips it right, one at
+   * the back tips it forward. The centre rests flat.
    */
   tilt?: number;
 };
