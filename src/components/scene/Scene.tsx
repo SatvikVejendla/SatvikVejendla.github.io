@@ -1,193 +1,155 @@
 "use client";
 
-import { PerformanceMonitor } from "@react-three/drei";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
   Bloom,
-  ChromaticAberration,
   EffectComposer,
   Noise,
+  ToneMapping,
   Vignette,
 } from "@react-three/postprocessing";
-import { BlendFunction } from "postprocessing";
+import { BlendFunction, ToneMappingMode } from "postprocessing";
 import { useMemo, useRef, useState } from "react";
-import * as THREE from "three";
-import { damp } from "@/lib/anim";
-import { REGIONS } from "@/lib/regions";
+import { makeRoutes } from "@/lib/routes";
 import { useApp } from "@/lib/store";
-import {
-  MemoryArray,
-  KernelLanes,
-  L2Cache,
-  PCIeEdge,
-  RegisterFile,
-  SMArray,
-} from "./Blocks";
 import { CameraRig } from "./CameraRig";
-import { DieSurface } from "./DieSurface";
-import { Interconnect } from "./Interconnect";
-import { BondWires, CapacitorField, DieRim } from "./parts";
+import { Heat } from "./Heat";
+import { Package } from "./Package";
+import { Pulses } from "./Pulses";
+import { makeTextures } from "./textures";
 
-/** A light that rides along with whatever the camera is inspecting. */
-function FocusLight({
-  focusRef,
-  color,
-}: {
-  focusRef: React.RefObject<THREE.Vector3>;
-  color: string;
-}) {
-  const light = useRef<THREE.PointLight>(null);
-  const target = useRef(new THREE.Color());
-  useFrame((_, dt) => {
-    const l = light.current;
-    if (!l) return;
-    const f = focusRef.current;
-    l.position.set(
-      damp(l.position.x, f.x, 4, dt),
-      damp(l.position.y, f.y + 3.4, 4, dt),
-      damp(l.position.z, f.z, 4, dt),
-    );
-    l.color.lerp(target.current.set(color), 1 - Math.exp(-3 * dt));
-  });
-  return (
-    <pointLight
-      ref={light}
-      position={[0, 6, 0]}
-      intensity={20}
-      distance={17}
-      decay={1.9}
-    />
-  );
-}
-
-/** The void the package floats in: a receding grid that sells the altitude. */
-function Void() {
-  const geo = useMemo(() => {
-    const pts: number[] = [];
-    const span = 130;
-    const step = 5;
-    for (let i = -span; i <= span; i += step) {
-      pts.push(-span, 0, i, span, 0, i);
-      pts.push(i, 0, -span, i, 0, span);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-    return g;
-  }, []);
-
-  return (
-    <lineSegments geometry={geo} position-y={-16}>
-      <lineBasicMaterial
-        color="#0d2338"
-        transparent
-        opacity={0.5}
-        toneMapped={false}
-      />
-    </lineSegments>
-  );
-}
-
+/** Marks the store ready once a real frame has been drawn. */
 function Ready() {
-  const done = useRef(false);
+  const n = useRef(0);
   useFrame(() => {
-    if (done.current) return;
-    done.current = true;
-    useApp.getState().setReady();
+    if (++n.current === 3) useApp.getState().set({ ready: true });
   });
   return null;
 }
 
-function World() {
-  const region = useApp((s) => s.region);
-  const focusRef = useRef(new THREE.Vector3(0, 0, 0));
-  const accent = REGIONS[region].color;
+function World({ low }: { low: boolean }) {
+  const routes = useMemo(() => makeRoutes(), []);
+  const tex = useMemo(() => makeTextures(routes, low), [routes, low]);
 
   return (
     <>
-      <CameraRig focusRef={focusRef} />
+      <color attach="background" args={["#050506"]} />
+      <fogExp2 attach="fog" args={["#050506", 0.022]} />
+
+      <Environment resolution={256} frames={1} environmentIntensity={1.5}>
+        {/* Overhead softbox */}
+        <Lightformer form="rect" intensity={1.6} color="#ffffff" scale={[40, 16]} position={[0, 22, 2]} rotation-x={Math.PI / 2} />
+        {/* Warm strip, camera left */}
+        <Lightformer form="rect" intensity={3} color="#ffd9c4" scale={[30, 1.6]} position={[-24, 7, -6]} rotation-y={Math.PI / 2} />
+        {/* Cool strip, camera right */}
+        <Lightformer form="rect" intensity={2.4} color="#c9dcff" scale={[30, 1.6]} position={[24, 6, 10]} rotation-y={-Math.PI / 2} />
+        {/* Low front kicker for the die's clearcoat */}
+        <Lightformer form="rect" intensity={1.4} color="#ffffff" scale={[24, 3]} position={[0, 3, 26]} />
+        <Lightformer form="ring" intensity={1.2} color="#ff6a2c" scale={10} position={[0, 6, -28]} />
+        {/* Broad horizon panels all the way round, so the die's clearcoat
+            catches a sheen from whichever side a room looks at it. */}
+        {[0, 1, 2, 3, 4, 5].map((i) => {
+          const a = (i / 6) * Math.PI * 2 + 0.4;
+          return (
+            <Lightformer
+              key={i}
+              form="rect"
+              intensity={i % 2 ? 0.55 : 0.9}
+              color={i === 3 ? "#ffd2b8" : "#e8eeff"}
+              scale={[34, 12]}
+              position={[Math.sin(a) * 34, 15, Math.cos(a) * 34]}
+              target={[0, 0, 0]}
+            />
+          );
+        })}
+      </Environment>
+
+      <ambientLight intensity={0.08} />
+      <directionalLight
+        position={[-16, 28, 14]}
+        intensity={1.5}
+        color="#fff4ea"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+        shadow-camera-left={-24}
+        shadow-camera-right={24}
+        shadow-camera-top={24}
+        shadow-camera-bottom={-24}
+        shadow-camera-near={1}
+        shadow-camera-far={80}
+      />
+
+      <Package tex={tex} />
+      <Heat tex={tex} />
+      <Pulses routes={routes} />
+
+      <CameraRig />
       <Ready />
-
-      <fogExp2 attach="fog" args={["#04060b", 0.0125]} />
-      <color attach="background" args={["#04060b"]} />
-
-      <ambientLight intensity={0.45} color="#1e3a52" />
-      <hemisphereLight
-        intensity={0.5}
-        color="#2b4d6b"
-        groundColor="#050810"
-      />
-      <directionalLight
-        position={[14, 28, 16]}
-        intensity={1.15}
-        color="#cfe4ff"
-      />
-      <directionalLight
-        position={[-22, 10, -24]}
-        intensity={0.5}
-        color="#2b6ea8"
-      />
-      <FocusLight focusRef={focusRef} color={accent} />
-
-      <Void />
-      <DieRim />
-      <DieSurface focusRef={focusRef} color={accent} />
-      <CapacitorField />
-      <BondWires />
-      <Interconnect />
-
-      <MemoryArray />
-      <KernelLanes />
-      <SMArray />
-      <L2Cache />
-      <RegisterFile />
-      <PCIeEdge />
     </>
   );
 }
 
+/**
+ * Software rasterisers (no GPU, remote desktops, some VMs) get a lighter
+ * pipeline rather than a slideshow. `?quality=low|high` forces either.
+ */
+function detectTier(): "low" | "high" {
+  const forced = new URLSearchParams(location.search).get("quality");
+  if (forced === "low" || forced === "high") return forced;
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+    const name = ext ? String(gl!.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    if (/swiftshader|basic render|llvmpipe|software|softpipe/i.test(name)) return "low";
+  } catch {}
+  return "high";
+}
+
 export default function Scene() {
-  const [dpr, setDpr] = useState(1.5);
+  const [tier] = useState(detectTier);
+  const low = tier === "low";
+  const [dpr, setDpr] = useState(low ? 0.75 : 1.5);
+  const [ms, setMs] = useState(low ? 0 : 4);
 
   return (
     <Canvas
       dpr={dpr}
-      camera={{ position: [0.5, 34, 44], fov: 42, near: 0.5, far: 260 }}
-      gl={{
-        antialias: true,
-        powerPreference: "high-performance",
-        alpha: false,
-      }}
-      // R3F defaults to touch-action:none, which would kill scrolling on
-      // touch devices now that the canvas covers the viewport.
-      style={{ touchAction: "pan-y" }}
+      shadows={low ? false : "soft"}
+      camera={{ position: [0, 60, 80], fov: 30, near: 0.5, far: 300 }}
+      gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
+      style={{ touchAction: "none" }}
       onCreated={({ gl }) => {
-        gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
+        const el = gl.domElement;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        el.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          // A renderer torn down on unmount loses its context on purpose.
+          if (!el.isConnected) return;
+          // Otherwise give the browser a moment to hand it back.
+          timer = setTimeout(() => {
+            if (el.isConnected) useApp.getState().set({ fault: true });
+          }, 2500);
+        });
+        el.addEventListener("webglcontextrestored", () => clearTimeout(timer));
       }}
     >
       <PerformanceMonitor
-        onIncline={() => setDpr(Math.min(2, window.devicePixelRatio))}
-        onDecline={() => setDpr(1)}
+        onIncline={() => !low && setDpr(Math.min(2, window.devicePixelRatio))}
+        onDecline={() => {
+          setDpr(1);
+          setMs(0);
+        }}
       />
-
-      <World />
-
-      <EffectComposer multisampling={0}>
-        <Bloom
-          intensity={0.85}
-          luminanceThreshold={0.3}
-          luminanceSmoothing={0.55}
-          mipmapBlur
-          radius={0.7}
-        />
-        <ChromaticAberration
-          blendFunction={BlendFunction.NORMAL}
-          offset={new THREE.Vector2(0.0007, 0.0005)}
-          radialModulation={false}
-          modulationOffset={0}
-        />
-        <Vignette eskil={false} offset={0.22} darkness={0.85} />
-        <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.5} />
+      <World low={low} />
+      <EffectComposer multisampling={ms} enableNormalPass={false}>
+        <Bloom intensity={0.9} luminanceThreshold={0.85} luminanceSmoothing={0.2} mipmapBlur radius={0.72} />
+        <Vignette eskil={false} offset={0.28} darkness={0.72} />
+        <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.22} />
+        <ToneMapping mode={ToneMappingMode.AGX} />
       </EffectComposer>
     </Canvas>
   );

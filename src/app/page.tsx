@@ -1,4 +1,4 @@
-import { Shell } from "@/components/Shell";
+import { App } from "@/components/App";
 import {
   CONTACT,
   courseworkFor,
@@ -110,7 +110,7 @@ export default function Page() {
   return (
     <>
       <StaticMirror />
-      <Shell />
+      <App />
     </>
   );
 }

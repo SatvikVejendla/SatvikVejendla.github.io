@@ -1,218 +1,194 @@
 @import "tailwindcss";
 
 @theme {
-  --color-void: #04060b;
-  --color-substrate: #080c14;
-  --color-silicon: #0d1421;
-  --color-trace: #16233a;
+  --color-bg: #050506;
+  --color-ink: #f3f1ec;
+  --color-ink-2: #a9a8a3;
+  --color-ink-3: #64635f;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-ember: #ff5a1f;
+  --color-ember-2: #ffb07a;
 
-  --color-cyan: #22d3ee;
-  --color-purple: #a855f7;
-  --color-pink: #f472b6;
-  --color-orange: #f97316;
-  --color-green: #4ade80;
-  --color-yellow: #facc15;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
 
-  --color-ink: #e8f1f8;
-  --color-dim: #8ea3b8;
-  --color-faint: #4a5b70;
-
-  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, "SF Mono", monospace;
-
-  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
-  /* Set at runtime to the active region's accent so all chrome follows it. */
-  --accent: #22d3ee;
   color-scheme: dark;
 }
 
-/* The page scrolls: scroll position *is* the camera path. */
-html {
-  scroll-behavior: auto;
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
-  background: var(--color-void);
+  background: var(--color-bg);
   color: var(--color-ink);
-  font-family: var(--font-mono);
-  overscroll-behavior-y: none;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-}
-
-/* Hide the native scrollbar — the HUD draws the progress indicator. */
-html {
-  scrollbar-width: none;
-}
-html::-webkit-scrollbar {
-  display: none;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--accent) 45%, transparent);
+  background: rgb(255 90 31 / 0.5);
   color: #fff;
 }
 
 /* ------------------------------------------------------------------ *
- * HUD chrome primitives
+ * Primitives
  * ------------------------------------------------------------------ */
 
-@utility hud-label {
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  line-height: 1;
-}
-
-@utility hud-panel {
-  background: linear-gradient(
-    150deg,
-    color-mix(in oklab, var(--color-substrate) 90%, transparent),
-    color-mix(in oklab, var(--color-void) 94%, transparent)
-  );
-  backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid color-mix(in oklab, var(--accent) 20%, transparent);
+/* Frosted panel. The inner highlight on the top edge is what makes it read
+ * as glass rather than as a grey box. */
+.glass {
+  background: linear-gradient(180deg, rgb(22 22 24 / 0.62), rgb(12 12 14 / 0.5));
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.075);
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.55),
-    0 28px 80px -24px rgb(0 0 0 / 0.9),
-    inset 0 1px 0 color-mix(in oklab, var(--accent) 10%, transparent);
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 30px 60px -30px rgb(0 0 0 / 0.8);
 }
 
-/* Corner brackets, drawn with gradients so they scale with the box. */
-@utility bracket {
+.glass-soft {
+  background: rgb(14 14 16 / 0.38);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+
+.display em {
+  font-style: italic;
+  color: var(--color-ember-2);
+}
+
+/* A hairline with a hot spot that follows the pointer (--mx set in JS). */
+.spot {
   position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    pointer-events: none;
-    opacity: 0.5;
-    background:
-      linear-gradient(var(--accent), var(--accent)) 0 0 / 1px 13px no-repeat,
-      linear-gradient(var(--accent), var(--accent)) 0 0 / 13px 1px no-repeat,
-      linear-gradient(var(--accent), var(--accent)) 100% 0 / 1px 13px no-repeat,
-      linear-gradient(var(--accent), var(--accent)) 100% 0 / 13px 1px no-repeat,
-      linear-gradient(var(--accent), var(--accent)) 0 100% / 1px 13px no-repeat,
-      linear-gradient(var(--accent), var(--accent)) 0 100% / 13px 1px no-repeat,
-      linear-gradient(var(--accent), var(--accent)) 100% 100% / 1px 13px
-        no-repeat,
-      linear-gradient(var(--accent), var(--accent)) 100% 100% / 13px 1px
-        no-repeat;
-  }
+  isolation: isolate;
+}
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 120 60 / 0.55),
+    transparent 60%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 1;
+}
+.spot:hover::before {
+  opacity: 1;
 }
 
-/* Fine scanline wash. */
-@utility scanlines {
-  position: relative;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      to bottom,
-      rgb(255 255 255 / 0.02) 0px,
-      rgb(255 255 255 / 0.02) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-  }
-}
-
-@utility tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-.thin-scroll {
+.scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--accent) 40%, transparent)
-    transparent;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
 }
-.thin-scroll::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+.no-scrollbar {
+  scrollbar-width: none;
 }
-.thin-scroll::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--accent) 40%, transparent);
-}
-.thin-scroll::-webkit-scrollbar-track {
-  background: transparent;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-/* ------------------------------------------------------------------ *
- * Animations
- * ------------------------------------------------------------------ */
-
-@keyframes sweep {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(210%);
-  }
+/* Fade the edges of horizontally scrolling rails. */
+.rail-mask {
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 92%, transparent);
 }
 
-@keyframes blink {
+/* Grain over the UI layer, so flat panels share the film of the render. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 60;
+}
+
+@keyframes pulse-dot {
   0%,
   100% {
-    opacity: 1;
+    box-shadow: 0 0 0 0 rgb(255 90 31 / 0.6);
   }
   50% {
-    opacity: 0.12;
+    box-shadow: 0 0 0 5px rgb(255 90 31 / 0);
   }
 }
-
-@keyframes drift {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-
-.anim-sweep {
-  animation: sweep 2.8s var(--ease-fluid) infinite;
-}
-.anim-blink {
-  animation: blink 1.15s steps(2, end) infinite;
-}
-.anim-drift {
-  animation: drift 3.4s ease-in-out infinite;
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-ember);
+  animation: pulse-dot 2.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-sweep,
-  .anim-blink,
-  .anim-drift {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
   }
 }
 
-/* Screen-reader-only static mirror of the content, for a11y + crawlers. */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
+:focus-visible {
+  outline: 1.5px solid var(--color-ember);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-/* Cancels the camera's projection view offset for DOM laid onto the die.
-   See the note in CameraRig — WebGL honours the offset, CSS does not. */
-.die-label-layer {
-  transform: translate(
-    calc(var(--view-dx, 0px) * -1),
-    calc(var(--view-dy, 0px) * -1)
-  );
+/* ------------------------------------------------------------------ *
+ * Rooms — Stage.tsx writes --p (presence, 0..1) on each room.
+ * ------------------------------------------------------------------ */
+
+.room[data-active="0"],
+.room[data-active="0"] * {
+  pointer-events: none !important;
+}
+
+/* Depth layers: deeper elements travel further as a room arrives. */
+.rise {
+  transform: translate3d(0, calc((1 - var(--p, 1)) * 26px), 0);
+}
+.rise-2 {
+  transform: translate3d(0, calc((1 - var(--p, 1)) * 60px), 0);
+}
+.rise-x {
+  transform: translate3d(calc((1 - var(--p, 1)) * 40px), 0, 0);
 }

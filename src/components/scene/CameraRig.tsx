@@ -1,132 +1,128 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { damp, lerp, smoothstep } from "@/lib/anim";
-import { LAST_STOP, STOPS, scroll } from "@/lib/journey";
-import { REGIONS } from "@/lib/regions";
+import { damp, lerp } from "@/lib/anim";
+import { cam, screen } from "@/lib/anchors";
+import { ANCHORS } from "@/lib/chip";
+import { nav } from "@/lib/nav";
 import { useApp } from "@/lib/store";
+import { INTRO_POSE, VIEWS, type Pose } from "@/lib/views";
+
+const D2R = Math.PI / 180;
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /**
- * One continuous flight, driven by page scroll.
- *
- * Scroll position indexes into the stop list; the camera interpolates between
- * the two straddling poses and bows upward in the middle of long hops, so a
- * jump across the die arcs over it instead of ploughing through. A light damp
- * on top keeps trackpad jitter out of the image without feeling detached.
- *
- * Nothing here animates on a timer. Stop scrolling and the frame stops dead.
+ * Orbital camera. The pose between two rooms is interpolated in orbit space
+ * (target, distance, azimuth, elevation) and lifted in the middle of the
+ * flight, so the camera swings over the package. The real camera chases that
+ * pose with a damped spring, which also turns every hard jump (the first
+ * frame, a mid-flight change of destination) into a glide.
  */
-export function CameraRig({
-  focusRef,
-}: {
-  /** Written each frame so the substrate shader knows where attention is. */
-  focusRef: React.RefObject<THREE.Vector3>;
-}) {
+export function CameraRig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
-  // Skills has a single stop, so its pose comes from whichever cluster the
-  // pointer is over rather than from the stop's own focus.
-  const smHover = useApp((s) => s.smHover);
 
-  const pos = useRef(new THREE.Vector3(0.5, 26, 52));
-  const look = useRef(new THREE.Vector3(0, 0, -1.5));
-  const frame = useRef({ x: 0, y: -0.24 });
+  const cur = useRef<Pose>({ ...INTRO_POSE, target: [...INTRO_POSE.target] });
+  const pointer = useRef({ x: 0, y: 0, sx: 0, sy: 0 });
+  const v = useRef(new THREE.Vector3());
 
-  /**
-   * Last offset pushed to CSS, so the frame loop is not writing every tick.
-   * Infinity rather than NaN: every comparison against NaN is false, which
-   * would suppress the first write and leave the sentinel in place forever.
-   */
-  const written = useRef({ x: Infinity, y: Infinity });
-
-  const scratch = useRef({
-    a: new THREE.Vector3(),
-    b: new THREE.Vector3(),
-  });
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      pointer.current.x = (e.clientX / innerWidth) * 2 - 1;
+      pointer.current.y = (e.clientY / innerHeight) * 2 - 1;
+    };
+    window.addEventListener("pointermove", move);
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
 
   /* eslint-disable react-hooks/immutability */
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const tmp = scratch.current;
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.1);
+    const narrow = size.width / size.height < 0.9;
+    const key = narrow ? "narrow" : "wide";
+    const a = VIEWS[nav.from][key];
+    const b = VIEWS[nav.to][key];
+    const t = smooth(Math.min(1, Math.max(0, nav.t)));
 
-    /* ---- resolve the pose for the current scroll position ---------- */
-    const p = Math.min(Math.max(scroll.progress, 0), LAST_STOP);
-    const i0 = Math.floor(p);
-    const i1 = Math.min(LAST_STOP, i0 + 1);
-    const f = smoothstep(p - i0);
+    const booted = useApp.getState().booted;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const sa = STOPS[i0];
-    const sb = STOPS[i1];
-    const ra = REGIONS[sa.region];
-    const rb = REGIONS[sb.region];
-    const focusOf = (stop: typeof sa) =>
-      stop.region === "sm" ? smHover : stop.focus;
-    const wide = size.width / size.height > 1.05;
-    const pa = ra.pose(focusOf(sa), !wide);
-    const pb = rb.pose(focusOf(sb), !wide);
+    let azB = b.az;
+    while (azB - a.az > 180) azB -= 360;
+    while (azB - a.az < -180) azB += 360;
 
-    tmp.a.set(pa.pos[0], pa.pos[1], pa.pos[2]);
-    tmp.b.set(pb.pos[0], pb.pos[1], pb.pos[2]);
+    const lift = Math.sin(Math.PI * t);
+    const hop = Math.min(nav.hop, 4);
+    const want: Pose = {
+      target: [
+        lerp(a.target[0], b.target[0], t),
+        lerp(a.target[1], b.target[1], t),
+        lerp(a.target[2], b.target[2], t),
+      ],
+      dist: lerp(a.dist, b.dist, t) + lift * (3 + hop * 3.5),
+      az: lerp(a.az, azB, t),
+      el: lerp(a.el, b.el, t) + lift * (4 + hop * 2),
+      fov: lerp(a.fov, b.fov, t),
+      fx: lerp(a.fx, b.fx, t),
+      fy: lerp(a.fy, b.fy, t),
+    };
 
-    // Bow the path so long hops travel over the die, not through it.
-    const arc = Math.min(tmp.a.distanceTo(tmp.b) * 0.2, 6.5) * Math.sin(Math.PI * f);
+    // Until the loader lifts, hold far out; then the spring flies us in.
+    const target = booted ? want : INTRO_POSE;
+    const c = cur.current;
+    const k = booted ? 3.2 : 30;
 
-    const wantX = lerp(tmp.a.x, tmp.b.x, f);
-    const wantY = lerp(tmp.a.y, tmp.b.y, f) + arc;
-    const wantZ = lerp(tmp.a.z, tmp.b.z, f);
+    for (let i = 0; i < 3; i++) c.target[i] = damp(c.target[i], target.target[i], k, dt);
+    c.dist = damp(c.dist, target.dist, k * 0.85, dt);
+    while (target.az - c.az > 180) c.az += 360;
+    while (target.az - c.az < -180) c.az -= 360;
+    c.az = damp(c.az, target.az, k, dt);
+    c.el = damp(c.el, target.el, k, dt);
+    c.fov = damp(c.fov, target.fov, k, dt);
+    c.fx = damp(c.fx, target.fx, k, dt);
+    c.fy = damp(c.fy, target.fy, k, dt);
 
-    const lx = lerp(pa.target[0], pb.target[0], f);
-    const ly = lerp(pa.target[1], pb.target[1], f);
-    const lz = lerp(pa.target[2], pb.target[2], f);
+    // Pointer parallax and a slow breath, so the frame is never dead still.
+    const p = pointer.current;
+    p.sx = damp(p.sx, reduced ? 0 : p.x, 2.5, dt);
+    p.sy = damp(p.sy, reduced ? 0 : p.y, 2.5, dt);
+    const time = state.clock.elapsedTime;
+    const breath = reduced ? 0 : 1;
+    const az = (c.az + p.sx * 2.4 + Math.sin(time * 0.21) * 0.8 * breath) * D2R;
+    const el = (c.el - p.sy * 1.6 + Math.sin(time * 0.33) * 0.5 * breath) * D2R;
 
-    // Light damping: enough to absorb scroll jitter, not enough to feel laggy.
-    pos.current.set(
-      damp(pos.current.x, wantX, 9, dt),
-      damp(pos.current.y, wantY, 9, dt),
-      damp(pos.current.z, wantZ, 9, dt),
+    camera.position.set(
+      c.target[0] + c.dist * Math.cos(el) * Math.sin(az),
+      c.target[1] + c.dist * Math.sin(el),
+      c.target[2] + c.dist * Math.cos(el) * Math.cos(az),
     );
-    look.current.set(
-      damp(look.current.x, lx, 11, dt),
-      damp(look.current.y, ly, 11, dt),
-      damp(look.current.z, lz, 11, dt),
+    camera.lookAt(c.target[0], c.target[1], c.target[2]);
+    camera.fov = c.fov + (narrow ? 4 : 0);
+    camera.setViewOffset(
+      size.width,
+      size.height,
+      c.fx * size.width,
+      c.fy * size.height,
+      size.width,
+      size.height,
     );
+    camera.updateMatrixWorld();
 
-    focusRef.current.copy(look.current);
+    cam.az = ((c.az % 360) + 360) % 360;
+    cam.el = c.el;
+    cam.dist = c.dist;
 
-    // The camera only ever moves because the page scrolled. When the scroll
-    // stops, the image is completely still.
-    camera.position.copy(pos.current);
-    camera.lookAt(look.current);
-
-    /* ---- framing: leave room for whatever layout is on screen ------ */
-    camera.fov = lerp(pa.fov, pb.fov, f) + (wide ? 0 : 7);
-
-    // On narrow screens every layout becomes a bottom sheet, so the subject
-    // always lifts rather than shifting sideways.
-    const fx = wide ? lerp(ra.frame.x, rb.frame.x, f) : 0;
-    const fy = wide ? lerp(ra.frame.y, rb.frame.y, f) : 0.2;
-    frame.current.x = damp(frame.current.x, fx, 8, dt);
-    frame.current.y = damp(frame.current.y, fy, 8, dt);
-
-    const dx = frame.current.x * size.width;
-    const dy = frame.current.y * size.height;
-    camera.setViewOffset(size.width, size.height, dx, dy, size.width, size.height);
-
-    // The view offset shifts what WebGL draws, but drei's <Html transform>
-    // builds its CSS matrix from the view and projection matrices alone and
-    // never sees it — so labels laid onto the die would sit the offset's own
-    // distance away from their plates. Publish it for them to cancel out.
-    // Narrow screens lift by a fixed fifth of the viewport, which is where
-    // this was most obvious: 160px of drift on a phone.
-    if (Math.abs(dx - written.current.x) > 0.1) {
-      written.current.x = dx;
-      document.documentElement.style.setProperty("--view-dx", `${dx}px`);
-    }
-    if (Math.abs(dy - written.current.y) > 0.1) {
-      written.current.y = dy;
-      document.documentElement.style.setProperty("--view-dy", `${dy}px`);
+    // Project DOM anchors.
+    for (const id in ANCHORS) {
+      const w = ANCHORS[id];
+      v.current.set(w[0], w[1], w[2]).project(camera);
+      const o = screen[id] ?? (screen[id] = { x: 0, y: 0, on: false });
+      o.x = (v.current.x * 0.5 + 0.5) * size.width;
+      o.y = (-v.current.y * 0.5 + 0.5) * size.height;
+      o.on = v.current.z < 1;
     }
   });
   /* eslint-enable react-hooks/immutability */

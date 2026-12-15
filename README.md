@@ -1,117 +1,74 @@
-# SILICON — Satvik Vejendla
+# Satvik Vejendla — Portfolio
 
-A portfolio built as a **GPU die**. You don't scroll it; you fly over it.
+A portfolio you fly over. The whole site is one GPU package rendered in
+three.js: an iridescent die, six HBM stacks, a substrate ringed with
+capacitors, and a board whose copper runs out to gold edge fingers. Every part
+of the résumé lives in a block of that silicon, and the block you're reading
+**heats up**: its own circuitry glows, ember to white-hot.
 
-The whole site is one continuous 3D space: a procedurally-generated GPU
-floorplan where every part of the résumé is a functional block on the chip.
-There is no linear order — the die map, the region rail, the 3D blocks
-themselves, and the number keys all jump straight to any block.
+## Rooms, not a scroll
 
-## The floorplan
+There is no long page. The site is seven full-screen rooms, each a camera pose
+over the package with its own composition:
 
-| Block            | Region     | Content                          |
-| ---------------- | ---------- | -------------------------------- |
-| `DEVICE`         | Overview   | Name, roles, headline counters   |
-| `L2 CACHE`       | Education  | Degrees, coursework, counters    |
-| `WARP SCHEDULER` | Experience | One issue lane per role          |
-| `MEMORY ARRAY`   | Projects   | A 3-wide grid of memory dies     |
-| `SM ARRAY`       | Skills     | Six clusters of CUDA cores       |
-| `REGISTER FILE`  | Off-Clock  | Personal, pinned favourites      |
-| `HOST INTERFACE` | Contact    | PCIe lanes out to the host       |
+| Room      | On the die         | Composition                                              |
+| --------- | ------------------ | -------------------------------------------------------- |
+| Index     | Whole package      | Editorial title, product-diagram callouts pinned to it   |
+| Work      | Warp scheduler     | Role list · detail card · timeline Gantt of every role   |
+| Projects  | HBM3e stacks       | Featured project · category filters · filmstrip of all 12 |
+| Skills    | GPC array          | Cluster tags pinned to each GPC · the active cluster's tools |
+| Education | L2 cache           | Counters · one card per school, grad courses marked      |
+| Life      | Register file      | Off-the-clock copy · four favourites                     |
+| Contact   | Host interface     | One big call to action; pulses race to the edge fingers  |
 
-The blocks tile the die with a single narrow gutter between them, the way real
-silicon is packed — the floorplan diagram at the top of
-[`src/lib/regions.ts`](src/lib/regions.ts) is the authoritative layout. SM cores
-are extruded to their occupancy, cache lines hold a fixed resident set, and L2
-runs as a wide central band separating the compute blocks from the host
-interface, as it does on a real part.
+Get anywhere from anywhere:
 
-Because everything is adjacent, the routing is short: the network-on-chip is a
-handful of stubs running through the gutters rather than long hauls across open
-substrate.
+- **Scroll / swipe** — a trackpad scrubs the flight with your fingers and
+  snaps on release; a mouse notch or a swipe flies one room.
+- **Dock**, **↑ ↓**, **1–7**, **Home / End**.
+- **⌘K** (or **/**) — a command palette over every room, project, role, skill
+  and contact action.
+- **Click any block on the die** — it flies to that room and selects the item
+  the block holds. Inside a room, pointing at a block selects it.
+- **Deep links** — `#work`, `#projects`, … open straight into a room.
 
-## Scroll is the camera
+## How it's put together
 
-There are no navigation buttons. The page has one long scroll track
-(`src/lib/journey.ts`), and scroll position *is* the camera path:
+- [`src/lib/data.ts`](src/lib/data.ts) — all content.
+- [`src/lib/chip.ts`](src/lib/chip.ts) — the floorplan. Geometry, textures,
+  heat overlays, DOM anchors and camera targets all derive from it.
+- [`src/lib/views.ts`](src/lib/views.ts) — the rooms and their orbital camera
+  poses (target, distance, azimuth, elevation, plus a projection view offset
+  that slides the subject clear of the layout). Separate poses for phones.
+- [`src/lib/nav.ts`](src/lib/nav.ts) — navigation state (`from`, `to`, `t`)
+  kept outside React; input handling, snapping, inertia lockout, hash sync.
+- [`src/components/scene/`](src/components/scene) — the render:
+  - `textures.ts` draws every surface procedurally on canvases (no image
+    assets). The die is drawn twice from the same code — once as the surface,
+    once as a white-on-black glow mask the heat overlays sample.
+  - `Heat.tsx` — the thermal layer and 3D picking.
+  - `Pulses.tsx` — signal pulses down the PCB traces, animated entirely in a
+    shader along each ribbon's arc length.
+  - `CameraRig.tsx` — orbit-space interpolation with a lift on long hops,
+    a damped chase, pointer parallax, and anchor projection for the DOM.
+  - Lighting is a procedural studio environment (drei `Lightformer`s); the
+    die's iridescence uses a thin-film thickness map so it shimmers through
+    colours instead of one tint.
+- [`src/components/ui/`](src/components/ui) — chrome, palette, loader and one
+  file per room under `views/`.
+- [`src/app/page.tsx`](src/app/page.tsx) server-renders a plain-HTML mirror of
+  every fact for crawlers and screen readers.
 
-- Each stop on the track — one per role, per SM cluster, one per *row* of
-  projects — carries a camera pose. Scroll position indexes between them and the camera
-  interpolates continuously, so the whole site is a single unbroken flight.
-- The path **bows upward** in the middle of long hops, so a jump across the die
-  arcs over it instead of ploughing through.
-- A **projection view offset** per region (not an off-centre aim) slides the
-  framed block clear of whatever the layout puts on screen. It works
-  identically from any camera orientation and keeps blocks dead-level.
-- Progress lives outside React; only the rounded stop index enters state, so
-  scrolling doesn't re-render the tree.
-- Content fades out mid-transition and back in on arrival, via a `--settle`
-  custom property written by the scroll handler.
-
-Clicking a block in 3D, or a segment of the top-bar track, scrolls the page —
-it never teleports. The exception is Projects: clicking a plate opens the full
-record for that bank, and the page is locked while it is open so the camera
-cannot drift out from under it.
-
-### Projects, specifically
-
-Twelve banks are laid out three across and four deep, read from directly
-overhead. Each plate carries its own name, bank and tagline, rendered flat onto
-the die itself (drei `Html` in `transform` mode — one world unit maps to
-`400 / distanceFactor` pixels, which is how the label is sized to the plate).
-Scrolling advances a whole row at a time, so the section takes a third of the
-scroll it did as a single row of twelve.
-
-## Layout variety
-
-Each section composes its own full-screen layout around the block the camera
-has framed, rather than reusing one docked panel:
-
-| Section    | Composition                                               |
-| ---------- | --------------------------------------------------------- |
-| Overview   | Centred title over the die as a horizon                   |
-| Education  | Heading on top, coursework + cards along the base           |
-| Experience | Free-standing column upper-left, issue queue across the base |
-| Projects   | Straight overhead; each plate carries its own label         |
-| Skills     | A 3x2 overlay sitting directly on the 3x2 cluster array    |
-| Off-Clock  | Copy centred on top, four registers across the base        |
-| Contact    | Centred and wide, PCIe fingers as backdrop                 |
-
-On narrow screens every section collapses to a bottom sheet and the camera
-lifts its subject above it instead of shifting sideways.
-
-## Stillness
-
-The die does not loop. There are no travelling packets, no pulsing cores, no
-flickering cache lines, and the camera has no idle drift. Core heights, cache
-occupancy and lane levels are all baked once; the only things that change are
-the camera — which moves only because the page scrolled — and the brightness of
-the block being read. Stop scrolling and the frame stops dead.
-
-The one exception is the film grain in the post-processing chain, which
-regenerates per frame by design. Drop `<Noise>` from
-[`Scene.tsx`](src/components/scene/Scene.tsx) for a fully frozen image.
+Software rasterisers (no GPU) are detected and get a lighter pipeline;
+`?quality=low|high` forces either. If WebGL is unavailable or lost, the UI
+keeps working over a flat backdrop. `prefers-reduced-motion` drops parallax
+and flight time.
 
 ## Stack
 
-- **Next.js 16** (App Router, Turbopack) + **React 19**
-- **Tailwind CSS v4**
-- **react-three-fiber / three.js / drei** — all geometry is procedural; there
-  are no external model or texture assets
-- **@react-three/postprocessing** — bloom, chromatic aberration, vignette, grain
-- **zustand** for navigation state, **motion** for panel transitions
-
-## Notes
-
-- All content lives in one place: [`src/lib/data.ts`](src/lib/data.ts).
-- The floorplan geometry, camera poses and minimap all derive from
-  [`src/lib/regions.ts`](src/lib/regions.ts), so the world can never drift out
-  of sync with the map.
-- [`src/app/page.tsx`](src/app/page.tsx) server-renders a complete, plain-HTML
-  mirror of every fact on the site for crawlers and screen readers.
-- WebGL context loss is caught and surfaced as a "DEVICE FAULT" reset prompt.
-- The boot readout dismisses itself as soon as the canvas has painted; there is
-  no click gate.
+Next.js 16 (static export) · React 19 · Tailwind CSS v4 · react-three-fiber /
+three.js / drei · @react-three/postprocessing · zustand · motion.
+Type: Instrument Serif, Geist, Geist Mono.
 
 ## Running
 
@@ -120,5 +77,5 @@ npm run dev
 ```
 
 ```bash
-npm run build
+npm run build   # static export to out/, deployed to GitHub Pages
 ```
