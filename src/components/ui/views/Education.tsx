@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, useInView } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { courseworkFor, EDUCATION, STATS, type Degree } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { Chip, Logo, RoomHeader, Sheet, useNarrow } from "./shared";
@@ -50,13 +50,16 @@ function School({ d, i }: { d: Degree; i: number }) {
     <article
       onPointerEnter={() => set({ school: i, hover: `rom-${i}` })}
       onPointerLeave={() => set({ hover: null })}
-      className={`panel pointer-events-auto p-5 transition-colors duration-200 md:p-6 ${on ? "panel-hot" : ""}`}
+      className={`panel pointer-events-auto p-5 md:p-6 ${on ? "panel-brand" : ""}`}
+      style={{ "--brand": d.color } as CSSProperties}
     >
       <div className="flex items-start gap-4">
         <Logo src={d.logo} alt={d.short} size={42} scale={d.logoScale ?? 1} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10.5px] text-ember">U{20 + i}</span>
+            <span className="font-mono text-[10.5px] transition-colors duration-300" style={{ color: on ? d.color : undefined }}>
+              U{20 + i}
+            </span>
             <span className="label">{d.span}</span>
             {live && (
               <Chip tone="ember">

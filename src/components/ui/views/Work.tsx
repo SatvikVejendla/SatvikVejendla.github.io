@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import type { CSSProperties } from "react";
 import { EXPERIENCE, type Job } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { Chip, Logo, pad, RoomHeader, Sheet, useNarrow, usePin, when, years } from "./shared";
@@ -35,12 +36,13 @@ function Pins() {
             className="pointer-events-auto absolute top-0 left-0 flex flex-col items-center"
           >
             <span
-              className={`flex items-center gap-2 border px-2 py-1 font-mono text-[10.5px] whitespace-nowrap transition-colors ${on ? "border-ember bg-ember text-black" : "border-white/15 bg-[#060607]/80 text-ink-2 hover:border-white/40 hover:text-ink"}`}
+              className={`flex items-center gap-2 border px-2 py-1 font-mono text-[10.5px] whitespace-nowrap transition-colors duration-300 ${on ? "text-black" : "border-white/15 bg-[#060607]/80 text-ink-2 hover:border-white/40 hover:text-ink"}`}
+              style={on ? { background: j.color, borderColor: j.color, boxShadow: `0 0 18px -2px ${j.color}aa` } : undefined}
             >
               <span className={on ? "text-black/60" : "text-ink-3"}>PH{pad(EXPERIENCE.length - i)}</span>
               {years(j.start, j.end)}
             </span>
-            <span className={`h-[46px] w-px ${on ? "bg-ember" : "bg-white/25"}`} />
+            <span className="h-[46px] w-px bg-white/25 transition-colors duration-300" style={on ? { background: j.color } : undefined} />
           </button>
         );
       })}
@@ -72,7 +74,8 @@ function Timeline() {
               style={{ left: x(a), width: `calc(${x(b)} - ${x(a)})`, top: `${6 + i * 11}px` }}
             >
               <span
-                className={`absolute inset-x-0 top-1/2 h-[5px] -translate-y-1/2 transition-colors duration-200 ${on ? "bg-ember shadow-[0_0_14px_rgb(255_90_31/0.8)]" : "bg-white/15 group-hover:bg-white/35"}`}
+                className={`absolute inset-x-0 top-1/2 h-[5px] -translate-y-1/2 transition-colors duration-300 ${on ? "" : "bg-white/15 group-hover:bg-white/35"}`}
+                style={on ? { background: j.color, boxShadow: `0 0 14px ${j.color}cc` } : undefined}
               />
             </button>
           );
@@ -126,7 +129,7 @@ function Detail({ j }: { j: Job }) {
       <ul className="mt-5 space-y-2.5 border-t border-white/10 pt-5">
         {j.bullets.map((b, i) => (
           <li key={i} className="flex gap-3 text-[14px] leading-relaxed text-ink-2">
-            <span className="mt-[9px] size-[5px] shrink-0 bg-ember" />
+            <span className="mt-[9px] size-[5px] shrink-0" style={{ background: j.color }} />
             {b}
           </li>
         ))}
@@ -152,7 +155,8 @@ export function Work() {
               <button
                 key={x.id}
                 onClick={() => useApp.getState().set({ job: i })}
-                className={`tag shrink-0 ${i === job ? "tag-hot" : ""}`}
+                className={`tag shrink-0 ${i === job ? "tag-brand" : ""}`}
+                style={{ "--brand": x.color } as CSSProperties}
               >
                 {x.short}
               </button>
@@ -191,7 +195,11 @@ export function Work() {
             <Timeline />
           </div>
         </div>
-        <div className="panel rise-x pointer-events-auto max-h-[42vh] overflow-y-auto p-7 scroll-thin" data-scroll>
+        <div
+          className="panel panel-brand rise-x pointer-events-auto max-h-[42vh] overflow-y-auto p-7 scroll-thin"
+          style={{ "--brand": j.color } as CSSProperties}
+          data-scroll
+        >
           <AnimatePresence mode="wait">
             <Detail j={j} />
           </AnimatePresence>

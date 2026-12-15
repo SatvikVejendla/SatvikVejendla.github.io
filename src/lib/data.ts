@@ -67,7 +67,7 @@ export const EDUCATION: Degree[] = [
     // Cropped to its own edges (the mark fills 97% of the file, against 56%
     // for the Block I), so it needs trimming to sit at a matching weight.
     logoScale: 0.85,
-    color: "#CC0033",
+    color: "#E8193C",
     honors: [
       "Magna Cum Laude",
       "Honors Scholar with Distinction",
@@ -120,6 +120,8 @@ export type Job = {
   end: string;
   active: boolean;
   accent: AccentName;
+  /** Brand colour, from the logo: what this role lights up in when selected. */
+  color: string;
   bullets: string[];
   /** Path under /public. The card reserves the space either way. */
   logo?: string;
@@ -142,6 +144,7 @@ export const EXPERIENCE: Job[] = [
     end: "Present",
     active: true,
     accent: "orange",
+    color: "#FF9900",
     bullets: [
       "Joining the GPU-Accelerated Vector Search team building high-throughput ANN retrieval into OpenSearch.",
     ],
@@ -156,6 +159,7 @@ export const EXPERIENCE: Job[] = [
     end: "Apr 2026",
     active: false,
     accent: "pink",
+    color: "#7B7BFF",
     bullets: [
       "Orchestrated a unified multimodal grading pipeline with rubric-aware prompting and structured feedback generation",
       "Engineered HTML parsing and chunking to reduce LLM token usage on large Polotno JSON inputs",
@@ -174,6 +178,7 @@ export const EXPERIENCE: Job[] = [
     end: "Aug 2025",
     active: false,
     accent: "cyan",
+    color: "#C98A55",
     bullets: [
       "Developed and deployed an LLM Evaluation & Regression Testing framework for internal teams with support for Phoenix and Langsmith",
       "Provided an asynchronous modular pipeline with trace-level observability and LLM-as-judge evaluation for firm-wide LLM workflow benchmarking",
@@ -190,6 +195,7 @@ export const EXPERIENCE: Job[] = [
     end: "May 2025",
     active: false,
     accent: "green",
+    color: "#F2EA3A",
     bullets: [
       "Developed a custom content-injection Azure DevOps extension for processing ticket similarity with vector embedding search to display similar work items",
       "Engineered Azure ETL pipelines to ingest Customer.io webhook data to Azure Blob Storage into KQL eventhouse",
@@ -206,6 +212,7 @@ export const EXPERIENCE: Job[] = [
     end: "Aug 2024",
     active: false,
     accent: "purple",
+    color: "#D9DDE3",
     bullets: [
       "Engineered a distributed web scraping framework for real-time stock ticker aggregation, processing 2k data points daily",
       "Led the end-to-end development of the company's main internal web platform using Next.js, including authentication, API integration, component design, and deployment",
@@ -222,6 +229,7 @@ export const EXPERIENCE: Job[] = [
     end: "May 2025",
     active: false,
     accent: "cyan",
+    color: "#E8193C",
     bullets: [
       "Assisted with the development of a pose estimation robotic arm control system",
       "Managed puppeteer scripts for automatic inventory document management",
@@ -237,6 +245,7 @@ export const EXPERIENCE: Job[] = [
     end: "Aug 2023",
     active: false,
     accent: "yellow",
+    color: "#E83A3A",
     bullets: [
       "Designed a modular robot control framework with PID motion tuning, Odometry, and Pure Pursuit path tracking",
       "Programmed a completely autonomous skills routine which got 1st place in the NJ State competition of 50+ teams, qualifying for VEX Worlds for the first time in 4 years",

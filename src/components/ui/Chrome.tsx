@@ -36,12 +36,35 @@ const glide = { type: "spring", stiffness: 420, damping: 38, mass: 0.9 } as cons
  */
 function Dock({ view }: { view: number }) {
   const [hover, setHover] = useState<number | null>(null);
+  // Where the hover highlight last sat, so it can fade out in place.
+  const [spot, setSpot] = useState({ x: 0, w: 0, snap: true });
+  const cells = useRef<(HTMLButtonElement | null)[]>([]);
   const narrow = useNarrow();
+  const lit = hover !== null && hover !== view;
+  const enter = (i: number) => {
+    const el = cells.current[i];
+    // From nothing lit, appear in place; from another cell, slide over.
+    if (el) setSpot({ x: el.offsetLeft, w: el.offsetWidth, snap: !lit });
+    setHover(i);
+  };
   return (
     <div
       onMouseLeave={() => setHover(null)}
       className="pointer-events-auto relative flex items-center border border-white/10 bg-[#0a0a0c]/75 p-1 shadow-[0_18px_50px_-18px_rgb(0_0_0/0.9)] backdrop-blur-xl"
     >
+      {/* One hover highlight for the whole dock: it slides between cells and
+          only fades when the pointer leaves, so nothing lingers behind. */}
+      <motion.span
+        aria-hidden
+        className="pointer-events-none absolute top-1 bottom-1 left-0 bg-white/[0.04]"
+        initial={false}
+        animate={{ x: spot.x, width: spot.w, opacity: lit ? 1 : 0 }}
+        transition={{
+          x: spot.snap ? { duration: 0 } : glide,
+          width: spot.snap ? { duration: 0 } : glide,
+          opacity: { duration: lit ? 0.12 : 0.2 },
+        }}
+      />
       {VIEWS.map((v, i) => {
         const on = i === view;
         const showLabel = on || !narrow;
@@ -49,23 +72,12 @@ function Dock({ view }: { view: number }) {
           <button
             key={v.id}
             onClick={() => goTo(i)}
-            onMouseEnter={() => setHover(i)}
+            ref={(el) => void (cells.current[i] = el)}
+            onMouseEnter={() => enter(i)}
             aria-current={on ? "page" : undefined}
             aria-label={v.label}
             className={`relative flex h-9 items-center px-3 text-[12px] transition-colors duration-300 md:px-3.5 ${on ? "text-ink" : "text-ink-3 hover:text-ink-2"}`}
           >
-            <AnimatePresence>
-              {hover === i && !on && (
-                <motion.span
-                  layoutId="dock-hover"
-                  className="absolute inset-0 bg-white/[0.04]"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={glide}
-                />
-              )}
-            </AnimatePresence>
             {on && (
               <motion.span layoutId="dock-on" className="absolute inset-0 border border-white/10 bg-white/[0.075]" transition={glide}>
                 <span className="absolute inset-x-2.5 bottom-0 h-[2px] bg-ember shadow-[0_0_12px_rgb(255_90_31/0.85)]" />

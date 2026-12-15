@@ -106,6 +106,24 @@ body {
   --tick: var(--color-ember);
   border-color: rgb(255 90 31 / 0.35);
 }
+.panel {
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+/* Lit in the selected item's own brand colour (set --brand inline). */
+.panel-brand {
+  --tick: var(--brand);
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  box-shadow:
+    inset 0 0 90px -50px color-mix(in srgb, var(--brand) 70%, transparent),
+    0 24px 70px -40px color-mix(in srgb, var(--brand) 80%, transparent);
+}
+.tag-brand {
+  border-color: color-mix(in srgb, var(--brand) 60%, transparent);
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+}
 
 /* Hairline outline only: for tags pinned over the render. */
 .outline-box {

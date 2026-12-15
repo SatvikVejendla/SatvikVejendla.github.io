@@ -7,7 +7,7 @@ import { damp } from "@/lib/anim";
 import { BLOCKS, CHOKE, MEM, PORT, QFP, type Block } from "@/lib/chip";
 import { useApp } from "@/lib/store";
 import { VIEWS } from "@/lib/views";
-import { selected } from "./Heat";
+import { brandOf, selected } from "./Heat";
 
 /**
  * The marker on whatever is selected in the open room: four ember corner
@@ -32,8 +32,9 @@ function frameFor(b: Block) {
   return { pos: [cx, 0.04, cz] as const, w, d, rim, vertical: false, pad };
 }
 
+const EMBER = new THREE.Color("#ff6a24");
 const mat = new THREE.MeshBasicMaterial({
-  color: new THREE.Color("#ff6a24").multiplyScalar(2.6),
+  color: EMBER.clone().multiplyScalar(2.6),
   transparent: true,
   blending: THREE.AdditiveBlending,
   depthWrite: false,
@@ -41,6 +42,8 @@ const mat = new THREE.MeshBasicMaterial({
 });
 const rimMat = mat.clone();
 const noRay = () => null;
+const want = new THREE.Color();
+const tint = EMBER.clone();
 
 export function Selector() {
   const root = useRef<THREE.Group>(null);
@@ -74,6 +77,12 @@ export function Selector() {
     } else m.id = "";
     m.on = damp(m.on, b ? 1 : 0, b ? 6 : 10, dt);
     m.pop = damp(m.pop, 0, 7, dt);
+
+    // The marker takes the brand colour of a company or school, ember otherwise.
+    want.set(b ? (brandOf(b) ?? "#ff6a24") : tint);
+    tint.lerp(want, 1 - Math.exp(-12 * dt));
+    mat.color.copy(tint).multiplyScalar(2.6);
+    rimMat.color.copy(tint).multiplyScalar(2.6);
 
     g.visible = m.on > 0.01;
     if (!g.visible) return;
