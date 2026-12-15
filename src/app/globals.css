@@ -245,3 +245,17 @@ body {
 .rise-x {
   transform: translate3d(calc((1 - var(--p, 1)) * 40px), 0, 0);
 }
+
+/* Hero scroll cue: a hot segment running down its track. */
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  70%,
+  100% {
+    transform: translateY(300%);
+  }
+}
+.scroll-cue {
+  animation: scroll-cue 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}

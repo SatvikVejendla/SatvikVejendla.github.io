@@ -35,8 +35,8 @@ export function Loader() {
 
   useEffect(() => {
     if (!ready || booted) return;
-    const wait = Math.max(0, 900 - (performance.now() - start.current));
-    const t = setTimeout(() => useApp.getState().set({ booted: true }), wait + 280);
+    const wait = Math.max(0, 600 - (performance.now() - start.current));
+    const t = setTimeout(() => useApp.getState().set({ booted: true }), wait + 120);
     return () => clearTimeout(t);
   }, [ready, booted]);
 
@@ -46,7 +46,7 @@ export function Loader() {
         <motion.div
           className="fixed inset-0 z-[70] flex flex-col justify-between bg-bg p-6 md:p-10"
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
+          transition={{ duration: 0.55, ease: [0.65, 0, 0.35, 1] }}
         >
           <div className="label flex justify-between whitespace-nowrap">
             <span>SV-PG26 · Rev 3.0</span>

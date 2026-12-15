@@ -49,7 +49,7 @@ function duration(a: number, b: number) {
   const p = VIEWS[a].wide.target;
   const q = VIEWS[b].wide.target;
   const d = Math.hypot(p[0] - q[0], p[2] - q[2]) + Math.abs(VIEWS[a].wide.dist - VIEWS[b].wide.dist) * 0.5;
-  return clamp(950 + d * 8, 950, 2000);
+  return clamp(620 + d * 4.5, 620, 1200);
 }
 
 /** Fly to a room. Safe mid-flight: the camera takes off from wherever it is. */
@@ -77,7 +77,7 @@ export function introFlight() {
   nav.to = nav.from;
   nav.t = 0;
   nav.seq++;
-  nav.anim = { start: performance.now(), dur: reduced() ? 1 : 2600 };
+  nav.anim = { start: performance.now(), dur: reduced() ? 1 : 1600 };
 }
 
 /** Advance the flight. Called once per animation frame. */

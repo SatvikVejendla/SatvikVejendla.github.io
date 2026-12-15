@@ -104,10 +104,10 @@ export function CameraRig() {
         fx: lerp(a.fx, b.fx, t),
         fy: lerp(a.fy, b.fy, t),
       };
-      k = 14;
+      k = 20;
     } else {
       want = destination(nav.from, narrow, s);
-      k = 3.2;
+      k = 5.5;
     }
 
     for (let i = 0; i < 3; i++) c.target[i] = damp(c.target[i], want.target[i], k, dt);

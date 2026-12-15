@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { cam } from "@/lib/anchors";
-import { CONTACT, EXPERIENCE } from "@/lib/data";
+import { CONTACT } from "@/lib/data";
 import { goTo, step } from "@/lib/nav";
 import { useApp } from "@/lib/store";
 import { VIEWS } from "@/lib/views";
@@ -31,7 +31,6 @@ const ease = [0.16, 1, 0.3, 1] as const;
 export function Chrome() {
   const view = useApp((s) => s.view);
   const set = useApp((s) => s.set);
-  const now = EXPERIENCE.find((j) => j.active);
   const gh = CONTACT.find((c) => c.label === "GITHUB")!;
   const li = CONTACT.find((c) => c.label === "LINKEDIN")!;
 
@@ -41,25 +40,17 @@ export function Chrome() {
       <motion.header
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.2, ease }}
+        transition={{ duration: 0.5, delay: 0.1, ease }}
         className="absolute inset-x-0 top-0 flex items-start justify-between px-5 pt-5 md:px-8 md:pt-6"
       >
         <button onClick={() => goTo(0)} className="pointer-events-auto group text-left" aria-label="Back to the start">
-          <span className="wide block text-[13px] font-extrabold tracking-wide uppercase transition-colors group-hover:text-ember-2">
-            Satvik Vejendla
-          </span>
-          <span className="label mt-1 block !text-[9.5px]">
-            SV-PG26 / {VIEWS[view].ref} <span className="text-ink-2">{VIEWS[view].part}</span>
+          <span className="label flex items-center gap-2.5 transition-colors group-hover:!text-ink-2">
+            <span className="inline-block size-1.5 bg-ember" />
+            SV-PG26 / {VIEWS[view].ref} <span className="text-ink">{VIEWS[view].part}</span>
           </span>
         </button>
 
         <div className="flex items-center gap-1.5">
-          {now && (
-            <span className="mr-2 hidden items-center gap-2.5 font-mono text-[11px] text-ink-2 lg:flex">
-              <span className="led" />
-              NOW · {now.role.replace("Software Development Engineer", "SDE")} @ <span className="text-ink">{now.short}</span>
-            </span>
-          )}
           <a
             href={gh.href}
             target="_blank"
@@ -96,7 +87,7 @@ export function Chrome() {
       <motion.nav
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.35, ease }}
+        transition={{ duration: 0.5, delay: 0.2, ease }}
         className="absolute inset-x-0 bottom-0 flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))] md:pb-6"
         aria-label="Sections"
       >
@@ -120,10 +111,8 @@ export function Chrome() {
       </motion.nav>
 
       {/* ---- Corners (desktop) ---- */}
-      <div className="label absolute bottom-7 left-8 hidden flex-col gap-1.5 lg:flex">
-        <span className="flex items-center gap-2 text-ink-2">
-          <span className="inline-block size-1.5 bg-ember" /> {VIEWS[view].part}
-        </span>
+      <div className="label absolute bottom-8 left-8 hidden items-center gap-3 lg:flex">
+        <span className="text-ink-2">Cam</span>
         <Telemetry />
       </div>
 
