@@ -36,6 +36,13 @@ function destination(i: number, narrow: boolean, s: ReturnType<typeof useApp.get
   const p = copy(narrow ? v.narrow : v.wide);
   const a = selectedAnchor(v.id, s);
   const f = narrow ? (v.nfollow ?? v.follow) : v.follow;
+  if (a && v.tilt) {
+    // Measured from the room's own centre, before the target leans over.
+    const dx = a[0] - p.target[0];
+    const dz = a[2] - p.target[2];
+    p.az += dx * v.tilt;
+    p.el -= dz * v.tilt * 0.8;
+  }
   if (a && f > 0) for (let k = 0; k < 3; k++) p.target[k] = lerp(p.target[k], a[k], f);
   return p;
 }

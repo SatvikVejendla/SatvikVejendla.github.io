@@ -35,6 +35,12 @@ export type View = {
   follow: number;
   /** The same on a phone, where the shot is tighter and follows harder. */
   nfollow?: number;
+  /**
+   * Degrees the camera swings per unit the selected part sits off the room's
+   * centre: it orbits toward that side and rises for parts further back, so
+   * the board tilts to face whatever you point at.
+   */
+  tilt?: number;
 };
 
 export const VIEWS: View[] = [
@@ -66,6 +72,7 @@ export const VIEWS: View[] = [
     narrow: { target: [38.5, 0.9, -3.8], dist: 100, az: -4, el: 64, fov: 38, fx: 0, fy: 0.2 },
     follow: 0.14,
     nfollow: 0.55,
+    tilt: 0.5,
   },
   {
     id: "skills",
