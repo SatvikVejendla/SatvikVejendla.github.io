@@ -57,7 +57,7 @@ function heatTarget(b: Block, s: ReturnType<typeof useApp.getState>, time: numbe
     else if (sel === null) h = 0.4;
     else if (b.index === sel) h = 1;
     else if (v === "projects" && s.filter !== "ALL" && PROJECTS[b.index]?.category === s.filter) h = 0.35;
-    else h = 0.05;
+    else h = 0.02;
   } else {
     h = 0.015;
   }

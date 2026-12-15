@@ -2,25 +2,16 @@
 
 import { EDUCATION, EXPERIENCE, IDENTITY } from "@/lib/data";
 import { step } from "@/lib/nav";
-import { VIEWS } from "@/lib/views";
-import { pad, Spec, useNarrow } from "./shared";
+import { Spec, useNarrow } from "./shared";
 
-/** A track with a hot segment running down it: scroll (or click) for the next part. */
+/** A hot segment running down a hairline: scroll (or click) for the next room. */
 function ScrollCue({ narrow }: { narrow: boolean }) {
-  const next = VIEWS[1];
   return (
-    <button onClick={() => step(1)} className="group pointer-events-auto flex items-center gap-4 text-left" aria-label={`Next: ${next.label}`}>
-      <span className="relative h-12 w-px overflow-hidden bg-white/15">
-        <span className="scroll-cue absolute inset-x-0 top-0 h-4 bg-ember shadow-[0_0_10px_rgb(255_90_31/0.9)]" />
+    <button onClick={() => step(1)} className="group pointer-events-auto flex items-center gap-3" aria-label="Next section">
+      <span className="relative h-9 w-px overflow-hidden bg-white/15">
+        <span className="scroll-cue absolute inset-x-0 top-0 h-3 bg-ember shadow-[0_0_10px_rgb(255_90_31/0.9)]" />
       </span>
-      <span className="leading-tight">
-        <span className="label block !text-ink-2 transition-colors group-hover:!text-ink">
-          {narrow ? "Swipe up" : "Scroll"} to fly in
-        </span>
-        <span className="label mt-1 block">
-          Next · <span className="text-ember">{pad(2)}</span> {next.label} — {next.part}
-        </span>
-      </span>
+      <span className="label transition-colors group-hover:!text-ink-2">{narrow ? "Swipe" : "Scroll"}</span>
     </button>
   );
 }

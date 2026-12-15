@@ -81,9 +81,10 @@ export const VIEWS: View[] = [
     label: "Education",
     part: "Boot ROMs",
     ref: "U20–U21",
-    wide: { target: [-35, 0.9, -1], dist: 36, az: -36, el: 46, fov: 32, fx: -0.22, fy: 0.02 },
-    narrow: { target: [-35, 0.9, -1], dist: 62, az: -20, el: 54, fov: 36, fx: 0, fy: 0.2 },
-    follow: 0.35,
+    wide: { target: [-35, 0.9, -1], dist: 50, az: -14, el: 54, fov: 32, fx: -0.2, fy: 0.03 },
+    narrow: { target: [-35, 0.9, -1], dist: 66, az: -12, el: 56, fov: 36, fx: 0, fy: 0.2 },
+    follow: 0.12,
+    nfollow: 0.3,
   },
   {
     id: "life",

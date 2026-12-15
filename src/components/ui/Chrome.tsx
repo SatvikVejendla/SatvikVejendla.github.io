@@ -4,10 +4,10 @@ import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { cam } from "@/lib/anchors";
 import { CONTACT } from "@/lib/data";
-import { goTo, step } from "@/lib/nav";
+import { goTo } from "@/lib/nav";
 import { useApp } from "@/lib/store";
 import { VIEWS } from "@/lib/views";
-import { ChevronDown, ChevronUp, Github, Linkedin, Search } from "./icons";
+import { Github, Linkedin, Search } from "./icons";
 import { pad } from "./views/shared";
 
 function Telemetry() {
@@ -50,32 +50,32 @@ export function Chrome() {
           </span>
         </button>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <a
             href={gh.href}
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub"
-            className="pointer-events-auto hidden size-9 place-items-center border border-white/12 bg-[#060607]/60 text-ink-2 transition-colors hover:border-white/40 hover:text-ink md:grid"
+            className="pointer-events-auto hidden size-11 place-items-center border border-white/12 bg-[#060607]/60 text-ink-2 transition-colors hover:border-white/40 hover:text-ink md:grid"
           >
-            <Github className="size-4" />
+            <Github className="size-[18px]" />
           </a>
           <a
             href={li.href}
             target="_blank"
             rel="noreferrer"
             aria-label="LinkedIn"
-            className="pointer-events-auto hidden size-9 place-items-center border border-white/12 bg-[#060607]/60 text-ink-2 transition-colors hover:border-white/40 hover:text-ink md:grid"
+            className="pointer-events-auto hidden size-11 place-items-center border border-white/12 bg-[#060607]/60 text-ink-2 transition-colors hover:border-white/40 hover:text-ink md:grid"
           >
-            <Linkedin className="size-3.5" />
+            <Linkedin className="size-[17px]" />
           </a>
           <button
             onClick={() => set({ palette: true })}
-            className="pointer-events-auto flex h-9 items-center gap-2.5 border border-white/12 bg-[#060607]/60 pr-1.5 pl-3 font-mono text-[11px] tracking-wide text-ink-2 uppercase transition-colors hover:border-white/40 hover:text-ink"
+            className="pointer-events-auto flex h-11 items-center gap-3 border border-white/12 bg-[#060607]/60 pr-2 pl-4 font-mono text-[12.5px] tracking-wide text-ink-2 uppercase transition-colors hover:border-white/40 hover:text-ink"
           >
-            <Search className="size-3.5" />
+            <Search className="size-4" />
             <span className="hidden sm:inline">Jump to</span>
-            <kbd className="border border-white/12 px-1.5 py-0.5 text-[10px] text-ink-3">⌘K</kbd>
+            <kbd className="border border-white/12 px-2 py-1 text-[11px] text-ink-3">⌘K</kbd>
           </button>
         </div>
       </motion.header>
@@ -116,29 +116,6 @@ export function Chrome() {
         <Telemetry />
       </div>
 
-      <div className="absolute right-8 bottom-6 hidden items-center gap-3 lg:flex">
-        <span className="label tabular-nums">
-          <span className="text-ink">{pad(view + 1)}</span> / {pad(VIEWS.length)}
-        </span>
-        <div className="pointer-events-auto flex flex-col border border-white/12 bg-[#060607]/60">
-          <button
-            onClick={() => step(-1)}
-            disabled={view === 0}
-            aria-label="Previous section"
-            className="grid size-8 place-items-center text-ink-2 transition-colors hover:text-ink disabled:opacity-30"
-          >
-            <ChevronUp className="size-4" />
-          </button>
-          <button
-            onClick={() => step(1)}
-            disabled={view === VIEWS.length - 1}
-            aria-label="Next section"
-            className="grid size-8 place-items-center border-t border-white/12 text-ink-2 transition-colors hover:text-ink disabled:opacity-30"
-          >
-            <ChevronDown className="size-4" />
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

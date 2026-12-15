@@ -17,6 +17,7 @@ import { makeRoutes } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { CameraRig } from "./CameraRig";
 import { Heat } from "./Heat";
+import { Selector } from "./Selector";
 import { Package } from "./Package";
 import { Pulses } from "./Pulses";
 import { makeTextures } from "./textures";
@@ -106,6 +107,7 @@ function World({ low }: { low: boolean }) {
 
       <Package tex={tex} />
       <Heat tex={tex} />
+      <Selector />
       <Pulses routes={routes} />
 
       <CameraRig />
