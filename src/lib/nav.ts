@@ -49,7 +49,7 @@ function duration(a: number, b: number) {
   const p = VIEWS[a].wide.target;
   const q = VIEWS[b].wide.target;
   const d = Math.hypot(p[0] - q[0], p[2] - q[2]) + Math.abs(VIEWS[a].wide.dist - VIEWS[b].wide.dist) * 0.5;
-  return clamp(620 + d * 4.5, 620, 1200);
+  return clamp(380 + d * 2.6, 380, 760);
 }
 
 /** Fly to a room. Safe mid-flight: the camera takes off from wherever it is. */
@@ -144,7 +144,7 @@ function onWheel(e: WheelEvent) {
   wheel.dir = dir;
 
   const recent = wheel.hist.slice(-4);
-  const swell = wheel.locked && recent.length === 4 && a > Math.max(...recent) * 1.8 && a > 14 && now - wheel.at > 380;
+  const swell = wheel.locked && recent.length === 4 && a > Math.max(...recent) * 1.8 && a > 14 && now - wheel.at > 260;
   wheel.hist.push(a);
   if (wheel.hist.length > 8) wheel.hist.shift();
   if (swell) {
