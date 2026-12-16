@@ -41,6 +41,12 @@ export type View = {
    * the back tips it forward. The centre rests flat.
    */
   tilt?: number;
+  /**
+   * The widest-screen aspect the wide pose was framed for. The field of view
+   * is vertical, so a squarer window loses width at the sides: below this
+   * aspect the camera backs off in step to keep the same width in shot.
+   */
+  fit?: number;
 };
 
 export const VIEWS: View[] = [
@@ -49,9 +55,10 @@ export const VIEWS: View[] = [
     label: "Index",
     part: "SV-PG26 board",
     ref: "PCB",
-    wide: { target: [-2, 0, -3], dist: 205, az: 24, el: 52, fov: 28, fx: -0.25, fy: 0 },
+    wide: { target: [-2, 0, -3], dist: 240, az: 24, el: 52, fov: 28, fx: -0.18, fy: 0.01 },
     narrow: { target: [-2, 0, -3], dist: 230, az: 14, el: 62, fov: 34, fx: 0, fy: 0.18 },
     follow: 0,
+    fit: 1.95,
   },
   {
     id: "work",

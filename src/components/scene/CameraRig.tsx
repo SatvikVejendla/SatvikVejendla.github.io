@@ -31,9 +31,11 @@ function selectedAnchor(id: string, s: ReturnType<typeof useApp.getState>) {
   return key ? ANCHORS[key] : null;
 }
 
-function destination(i: number, narrow: boolean, s: ReturnType<typeof useApp.getState>): Pose {
+function destination(i: number, aspect: number, s: ReturnType<typeof useApp.getState>): Pose {
+  const narrow = aspect < 0.9;
   const v = VIEWS[i];
   const p = copy(narrow ? v.narrow : v.wide);
+  if (!narrow && v.fit) p.dist *= Math.min(1.5, Math.max(1, v.fit / aspect));
   const a = selectedAnchor(v.id, s);
   const f = narrow ? (v.nfollow ?? v.follow) : v.follow;
   if (a && v.tilt) {
@@ -80,7 +82,7 @@ export function CameraRig() {
   /* eslint-disable react-hooks/immutability */
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1);
-    const narrow = size.width / size.height < 0.9;
+    const aspect = size.width / size.height;
     const s = useApp.getState();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const c = cur.current;
@@ -97,7 +99,7 @@ export function CameraRig() {
       k = 40;
     } else if (nav.anim) {
       const a = start.current;
-      const b = destination(nav.to, narrow, s);
+      const b = destination(nav.to, aspect, s);
       const t = nav.t;
       let azB = b.az;
       while (azB - a.az > 180) azB -= 360;
@@ -115,7 +117,7 @@ export function CameraRig() {
       };
       k = 26;
     } else {
-      want = destination(nav.from, narrow, s);
+      want = destination(nav.from, aspect, s);
       k = 7;
     }
 
