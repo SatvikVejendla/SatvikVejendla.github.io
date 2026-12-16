@@ -508,11 +508,12 @@ const paintMem: Painter = (ctx, w, h, i, mode, r) => {
   const y0 = h / 2 - ((lines.length - 1) * px * 1.05) / 2 + px * 0.3;
   lines.forEach((l, k) => ctx.fillText(l, 30, y0 + k * px * 1.05));
 
-  ctx.fillStyle = ink(mode, 0.5);
-  font(ctx, 500, 20, "mono");
+  ctx.fillStyle = ink(mode, 0.78);
   ctx.textAlign = "right";
   const d = p.date.split(" ");
-  ctx.fillText(`${p.category} · ${d[0].slice(0, 3).toUpperCase()} ${d[1] ?? ""}`, w - 30, h - 28);
+  const meta = `${p.category} · ${d[0].slice(0, 3).toUpperCase()} ${d[1] ?? ""}`;
+  fit(ctx, meta, w - 60, 30, 600, "mono");
+  ctx.fillText(meta, w - 30, h - 32);
 };
 
 /** Boot ROM: a QFP marked with the school. */

@@ -192,6 +192,12 @@ body {
 .btn:hover {
   border-color: rgb(255 255 255 / 0.4);
 }
+.btn-lg {
+  height: 56px;
+  padding: 0 24px;
+  gap: 12px;
+  font-size: 13.5px;
+}
 .btn-hot {
   background: var(--color-ember);
   border-color: var(--color-ember);

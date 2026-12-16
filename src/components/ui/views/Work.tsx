@@ -128,8 +128,8 @@ function Detail({ j }: { j: Job }) {
       )}
       <ul className="mt-5 space-y-2.5 border-t border-white/10 pt-5">
         {j.bullets.map((b, i) => (
-          <li key={i} className="flex gap-3 text-[14px] leading-relaxed text-ink-2">
-            <span className="mt-[9px] size-[5px] shrink-0 bg-ember" />
+          <li key={i} className="flex gap-3.5 text-[15.5px] leading-relaxed text-ink-2">
+            <span className="mt-[10px] size-[6px] shrink-0 bg-ember" />
             {b}
           </li>
         ))}

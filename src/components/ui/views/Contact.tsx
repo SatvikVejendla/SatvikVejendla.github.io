@@ -40,17 +40,17 @@ export function Contact() {
         </p>
 
         <div className="rise pointer-events-auto mt-8 flex flex-col items-center gap-2 sm:flex-row">
-          <a href={email.href} className="btn btn-hot group h-12 px-5 !text-[13px] !tracking-[0.04em] !normal-case">
-            <Mail className="size-4" />
+          <a href={email.href} className="btn btn-lg btn-hot group !text-[16px] !tracking-[0.02em] !normal-case">
+            <Mail className="size-5" />
             {email.value}
-            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight className="size-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
-          <button onClick={() => copyText(email.value, "Email")} className="btn h-12">
-            <Copy className="size-4" /> Copy
+          <button onClick={() => copyText(email.value, "Email")} className="btn btn-lg">
+            <Copy className="size-[18px]" /> Copy
           </button>
         </div>
 
-        <div className="rise-2 pointer-events-auto mt-3 grid w-full max-w-[640px] grid-cols-1 gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
+        <div className="rise-2 pointer-events-auto mt-3 grid w-full max-w-[760px] grid-cols-1 gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
           {rest.map((c) => {
             const Icon = ICON[c.label as keyof typeof ICON];
             const ext = c.href.startsWith("http");
@@ -66,12 +66,12 @@ export function Contact() {
                     copyText(c.value, c.label[0] + c.label.slice(1).toLowerCase());
                   }
                 }}
-                className="group flex items-center gap-3 bg-[#09090a]/90 px-4 py-3 text-left transition-colors hover:bg-[#141416]"
+                className="group flex items-center gap-4 bg-[#09090a]/90 px-5 py-4 text-left transition-colors hover:bg-[#141416]"
               >
-                <Icon className="size-4 text-ink-3 group-hover:text-ember-2" />
+                <Icon className="size-5 shrink-0 text-ink-3 transition-colors group-hover:text-ember-2" />
                 <span className="min-w-0">
-                  <span className="label block !text-[9.5px]">{c.label}</span>
-                  <span className="block truncate text-[13px] text-ink">
+                  <span className="label block !text-[10.5px]">{c.label}</span>
+                  <span className="mt-0.5 block truncate text-[15.5px] text-ink">
                     {c.value.replace(/^(linkedin\.com\/in\/|github\.com\/)/, "@")}
                   </span>
                 </span>

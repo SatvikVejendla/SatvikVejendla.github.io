@@ -102,8 +102,8 @@ function Feature({ p, i }: { p: Project; i: number }) {
       {p.bullets.length > 1 || p.bullets[0] !== p.tagline ? (
         <ul className="mt-5 max-w-[36rem] space-y-2">
           {p.bullets.slice(0, 4).map((b, k) => (
-            <li key={k} className="flex gap-3 text-[14px] leading-relaxed text-ink-2">
-              <span className="mt-[9px] size-[5px] shrink-0 bg-ember" />
+            <li key={k} className="flex gap-3.5 text-[15.5px] leading-relaxed text-ink-2">
+              <span className="mt-[10px] size-[6px] shrink-0 bg-ember" />
               {b}
             </li>
           ))}
