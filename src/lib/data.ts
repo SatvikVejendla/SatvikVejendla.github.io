@@ -619,7 +619,7 @@ export const SKILL_CLUSTERS: SkillCluster[] = [
 // \u2060 keeps "100%-ing" from splitting across two lines.
 export const PERSONAL_BLURB = [
   "Beyond engineering, I'm an avid gamer who enjoys speedrunning and 100%-\u2060ing difficult games. The harder the boss, the better.",
-  "I'm also a movie enthusiast who enjoys watching cinematic masterpieces, with a bias for anything scored by Hans Zimmer or Ludwig Göransson. Think Interstellar and Oppenheimer, ideally in IMAX.",
+  "I'm also a movie enthusiast who enjoys watching cinematic masterpieces, with a bias for anything scored by Hans Zimmer or Ludwig Göransson.",
 ];
 
 export const STEAM = {
