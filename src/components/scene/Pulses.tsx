@@ -145,7 +145,9 @@ export function Pulses({ routes }: { routes: Route[] }) {
     const dt = Math.min(delta, 0.05);
     u.uTime.value = state.clock.elapsedTime;
     GROUPS.forEach((g, k) => {
-      const want = !s.booted ? 0 : v === "index" ? 0.9 : g === v ? (g === "contact" ? 1.4 : 1.1) : 0.2;
+      // The ROMs' lanes run right under the class list, and would strike it through.
+      const own = g === "contact" ? 1.4 : g === "education" ? 0.05 : 1.1;
+      const want = !s.booted ? 0 : v === "index" ? 0.9 : g === v ? own : 0.2;
       u.uGroup.value[k] = damp(u.uGroup.value[k], want, 2.2, dt);
       const sel = g && g === v ? selected(g, s) : null;
       u.uSel.value[k] = sel ?? -1;

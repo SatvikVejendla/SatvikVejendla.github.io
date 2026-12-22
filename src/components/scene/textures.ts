@@ -885,12 +885,15 @@ export const logoUV = (i: number, n: number): [number, number, number, number] =
 /**
  * A strip of logos, one per role or school in order, on the same white tiles the UI puts them on. The files
  * arrive after the first frame rather than holding it up: until then each
- * tile is blank in the brand's colour.
+ * tile is blank in the brand's colour. Or the marks alone with nothing
+ * behind them: `bare` in their own colours, `white` with those turned white,
+ * to stand out on a chip painted the same colour.
  */
-function logoStrip(marks: readonly Mark[], vivid = 1): THREE.Texture {
+function logoStrip(marks: readonly Mark[], look: "tile" | "bare" | "white" = "tile"): THREE.Texture {
   const { c, ctx } = canvas(LOGO * marks.length, LOGO);
   const t = finish(() => {
     marks.forEach((j, i) => {
+      if (look !== "tile") return;
       ctx.fillStyle = j.color;
       ctx.fillRect(i * LOGO, 0, LOGO, LOGO);
     });
@@ -910,12 +913,19 @@ function logoStrip(marks: readonly Mark[], vivid = 1): THREE.Texture {
         ctx.rect(i * LOGO, 0, LOGO, LOGO);
         ctx.clip();
         ctx.fillStyle = "#fff";
-        ctx.fillRect(i * LOGO, 0, LOGO, LOGO);
+        if (look === "tile") ctx.fillRect(i * LOGO, 0, LOGO, LOGO);
         ctx.imageSmoothingQuality = "high";
         // Tone mapping drains strong colours, most of all on a large tile.
-        ctx.filter = `saturate(${vivid}) contrast(${vivid})`;
+        if (look === "bare") ctx.filter = "saturate(1.3)";
         ctx.drawImage(img, (i + 0.5) * LOGO - w / 2, (LOGO - h) / 2, w, h);
         ctx.restore();
+        if (look === "white") {
+          // Orange and scarlet are all red, their navy and black outlines have
+          // none: the red channel alone is the mark in white, outline and all.
+          const px = ctx.getImageData(i * LOGO, 0, LOGO, LOGO);
+          for (let k = 0; k < px.data.length; k += 4) px.data[k + 1] = px.data[k + 2] = px.data[k];
+          ctx.putImageData(px, i * LOGO, 0);
+        }
       }),
     ).then(() => (t.needsUpdate = true));
     return c;
@@ -947,7 +957,8 @@ export function makeTextures(routes: Route[], low = false) {
     port: finish(() => atlas("port", "albedo", paintPort)),
     portGlow: finish(() => atlas("port", "glow", paintPort), false),
     logos: logoStrip(EXPERIENCE),
-    schools: logoStrip(EDUCATION, 1.5),
+    schools: logoStrip(EDUCATION, "bare"),
+    schoolsLit: logoStrip(EDUCATION, "white"),
     edgeGlow: finish(() => paintEdgeGlow(), false),
     halo: finish(() => paintHalo(), false),
   };

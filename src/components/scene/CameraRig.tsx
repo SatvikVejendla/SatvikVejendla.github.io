@@ -45,7 +45,7 @@ function destination(i: number, width: number, aspect: number, s: ReturnType<typ
   const v = VIEWS[i];
   const p = copy(narrow ? v.narrow : v.wide);
   if (!narrow && v.fit) p.dist *= Math.min(1.5, Math.max(1, v.fit / aspect));
-  if (!narrow && v.column) p.fx += Math.max(0, 0.42 - v.column / width);
+  if (!narrow && v.column) p.fx += Math.max(0, 0.42 - v.column / width) / 2;
   const a = selectedAnchor(v.id, s);
   const f = narrow ? (v.nfollow ?? v.follow) : v.follow;
   if (a && v.tilt) {
@@ -76,6 +76,7 @@ export function CameraRig() {
   const cur = useRef<Pose>(copy(INTRO_POSE));
   const start = useRef<Pose>(copy(INTRO_POSE));
   const seq = useRef(-1);
+  const sway = useRef(1);
   const pointer = useRef({ x: 0, y: 0, sx: 0, sy: 0 });
   const v = useRef(new THREE.Vector3());
 
@@ -147,7 +148,8 @@ export function CameraRig() {
     p.sy = damp(p.sy, reduced ? 0 : p.y, 2.5, dt);
     const time = state.clock.elapsedTime;
     const breath = reduced ? 0 : 1;
-    const az = (c.az + p.sx * 2 + Math.sin(time * 0.21) * 0.7 * breath) * D2R;
+    sway.current = damp(sway.current, VIEWS[s.view].sway ?? 1, 3, dt);
+    const az = (c.az + (p.sx * 2 + Math.sin(time * 0.21) * 0.7 * breath) * sway.current) * D2R;
     const el = (c.el - p.sy * 1.4 + Math.sin(time * 0.33) * 0.45 * breath) * D2R;
 
     camera.position.set(

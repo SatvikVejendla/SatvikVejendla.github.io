@@ -33,6 +33,8 @@ export type View = {
   narrow: Pose;
   /** 0..1: how far the target moves toward the selected part. */
   follow: number;
+  /** How much of the usual drift (pointer and breath) turns the view sideways. 1 if left out. */
+  sway?: number;
   /** The same on a phone, where the shot is tighter and follows harder. */
   nfollow?: number;
   /**
@@ -49,7 +51,7 @@ export type View = {
   fit?: number;
   /**
    * The most pixels the text column beside the subject grows to (42% of the
-   * window until then). Past that the subject slides over to stay next to it.
+   * window until then). Past that the subject slides half as far over, to stay near it.
    */
   column?: number;
 };
@@ -70,9 +72,11 @@ export const VIEWS: View[] = [
     label: "Experience",
     part: "Power stage",
     ref: "L1–L7",
-    wide: { target: [-6, 1.2, -24], dist: 76, az: -2, el: 38, fov: 30, fx: 0, fy: 0.19 },
+    wide: { target: [-6, 1.2, -24], dist: 76, az: 0, el: 38, fov: 30, fx: 0, fy: 0.19 },
     narrow: { target: [-6, 1.2, -24], dist: 82, az: 0, el: 44, fov: 36, fx: 0, fy: 0.18 },
     follow: 0.12,
+    // A straight row across the window: any turn shows as a slope.
+    sway: 0.2,
     nfollow: 0.85,
   },
   {
@@ -102,7 +106,7 @@ export const VIEWS: View[] = [
     label: "Education",
     part: "Boot ROMs",
     ref: "U20–U21",
-    wide: { target: [-35, 0.9, -1], dist: 50, az: -14, el: 54, fov: 32, fx: -0.1, fy: 0.03 },
+    wide: { target: [-35, 0.9, -1], dist: 50, az: -14, el: 54, fov: 32, fx: -0.1075, fy: 0.03 },
     narrow: { target: [-35, 0.9, -1], dist: 66, az: -12, el: 56, fov: 36, fx: 0, fy: 0.115 },
     follow: 0.12,
     nfollow: 0.3,

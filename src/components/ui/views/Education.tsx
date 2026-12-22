@@ -67,10 +67,6 @@ function Classes() {
             aria-hidden={!on}
             className="pointer-events-none absolute top-0 left-0 origin-top-left whitespace-nowrap"
           >
-            {/* A soft shadow, or the traces running behind strike the words through. */}
-            <span
-              className={`absolute -inset-y-4 -right-4 left-5 rounded-full bg-[#0b0c0c]/90 blur-[10px] ${on ? "opacity-100 transition-opacity duration-300" : "opacity-0"}`}
-            />
             {/* Out of the pins, then up and down the trunk. */}
             <span
               className={`absolute top-1/2 right-full h-px w-[5vh] origin-left bg-ember ${on ? "scale-x-100 transition-transform duration-200 ease-out" : "scale-x-0"}`}
@@ -85,14 +81,15 @@ function Classes() {
                   style={on ? { transitionDelay: `${160 + Math.abs(k - (list.length - 1) / 2) * 35}ms` } : undefined}
                   className={`flex items-center ${on ? "translate-x-0 opacity-100 transition-all duration-300 ease-out" : "-translate-x-2 opacity-0"}`}
                 >
-                  <span className="h-px w-4 bg-ember" />
-                  <span className={`mr-2.5 ml-2 size-[7px] ${c.grad ? "bg-ember-2" : "border border-white/45"}`} />
-                  <span className="font-medium text-ink [text-shadow:0_1px_10px_#000]">{c.name}</span>
+                  {/* The branch runs right up to a plain class; a graduate one has a diamond in the way. */}
+                  <span className={`h-px bg-ember ${c.grad ? "w-4" : "mr-2 w-[calc(1.5rem+0.85em)]"}`} />
+                  {c.grad && <span className="mr-[calc(0.5rem+0.125em)] ml-[calc(0.5rem+0.125em)] size-[0.6em] rotate-45 bg-ember" />}
+                  <span className="font-medium text-ink">{c.name}</span>
                 </li>
               ))}
             </ul>
-            <p className={`label absolute top-full left-6 mt-2 flex items-center gap-2 !text-[10.5px] ${on ? "opacity-100 transition-opacity delay-300 duration-300" : "opacity-0"}`}>
-              <span className="size-[7px] bg-ember-2" /> graduate level
+            <p className={`label absolute top-full left-6 mt-2 flex items-center gap-2.5 !text-[11px] !text-ink-2 ${on ? "opacity-100 transition-opacity delay-300 duration-300" : "opacity-0"}`}>
+              <span className="size-[7px] rotate-45 bg-ember" /> graduate level
             </p>
           </div>
         );
@@ -145,13 +142,13 @@ function School({ d, i, classes = false }: { d: Degree; i: number; classes?: boo
           <div className="label mb-2.5 flex justify-between">
             <span>Coursework</span>
             <span>
-              <span className="text-ember-2">■</span> graduate level
+              <span className="mr-1 inline-block size-[7px] rotate-45 bg-ember-2" /> graduate level
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {courses.map((c) => (
               <Chip key={c.name} tone={c.grad ? "default" : "quiet"}>
-                {c.grad && <span className="text-[8px] text-ember-2">■</span>}
+                {c.grad && <span className="mr-0.5 size-[7px] shrink-0 rotate-45 bg-ember-2" />}
                 {c.name}
               </Chip>
             ))}

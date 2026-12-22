@@ -169,32 +169,40 @@ const ROM_SPOTS: Spot[] = QFP.z.map((z) => [QFP.x, QFP.h + 0.02, z - QFP.s * 0.1
 
 /**
  * A logo tile on each part of a room: dim on the board, lit with what it
- * stands for. Drawn after the heat layer, whose paint would cover it.
+ * stands for. Drawn after the heat layer, whose paint would cover it. With a
+ * `litMap`, the tile fades over to that one when lit.
  */
-function Marks({ map, room, spots, size }: { map: THREE.Texture; room: "work" | "education"; spots: Spot[]; size: number }) {
+function Marks({ map, litMap, room, spots, size }: { map: THREE.Texture; litMap?: THREE.Texture; room: "work" | "education"; spots: Spot[]; size: number }) {
   const chips = useMemo(
     () =>
       spots.map((at, i) => ({
         at,
         geo: uvRect(new THREE.PlaneGeometry(size, size), logoUV(i, spots.length)),
         mat: new THREE.MeshStandardMaterial({ map, metalness: 0.1, roughness: 0.6, transparent: true }),
+        litMat: litMap ? new THREE.MeshStandardMaterial({ map: litMap, metalness: 0.1, roughness: 0.6, transparent: true, opacity: 0 }) : null,
         lit: 0,
       })),
-    [map, spots, size],
+    [map, litMap, spots, size],
   );
   useFrame((_, delta) => {
     const s = useApp.getState();
     const open = VIEWS[s.view].id === room;
     const sel = room === "work" ? s.job : s.school;
-    const glow = room === "work" ? 0.2 : 0.27;
     chips.forEach((c, i) => {
       c.lit = damp(c.lit, open && sel === i ? 1 : 0, 9, Math.min(delta, 0.05));
       // White tiles sit just under the bloom threshold when lit, or they haze over.
-      c.mat.color.setScalar(0.48 + glow * c.lit);
+      c.mat.color.setScalar(0.48 + 0.2 * c.lit);
+      if (!c.litMat) return;
+      c.litMat.color.copy(c.mat.color);
+      c.litMat.opacity = c.lit;
+      c.mat.opacity = 1 - c.lit;
     });
   });
   return chips.map((c, i) => (
-    <mesh key={i} geometry={c.geo} material={c.mat} position={c.at} rotation-x={-Math.PI / 2} renderOrder={3} receiveShadow />
+    <group key={i} position={c.at} rotation-x={-Math.PI / 2}>
+      <mesh geometry={c.geo} material={c.mat} renderOrder={3} receiveShadow />
+      {c.litMat && <mesh geometry={c.geo} material={c.litMat} renderOrder={3.1} receiveShadow />}
+    </group>
   ));
 }
 
@@ -308,7 +316,7 @@ function Roms({ tex }: { tex: Textures }) {
           <Top x={QFP.x} z={z} y={QFP.h} w={QFP.s} d={QFP.s} uv={atlasUV("qfp", i)} material={m.top} />
         </group>
       ))}
-      <Marks map={tex.schools} room="education" spots={ROM_SPOTS} size={QFP.s * 0.5} />
+      <Marks map={tex.schools} litMap={tex.schoolsLit} room="education" spots={ROM_SPOTS} size={QFP.s * 0.56} />
       <Instances geometry={m.legGeo} material={m.legMat} matrices={legs} castShadow={false} />
     </>
   );

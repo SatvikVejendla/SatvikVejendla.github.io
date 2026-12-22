@@ -69,8 +69,9 @@ function Lanes() {
               </span>
             </a>
             <div className="relative h-[12vh] pt-[0.7vh] text-[clamp(16px,min(1.55vw,2.5vh),26px)] leading-[1.75] whitespace-nowrap">
+              {/* Down to the gold, or only as far as the last option (a line and a half) when picked. */}
               <span
-                className={`absolute inset-y-0 left-[calc(var(--pad)+var(--icon)/2)] w-px transition-colors duration-200 ${on ? "bg-ember" : "bg-white/30"}`}
+                className={`absolute top-0 left-[calc(var(--pad)+var(--icon)/2)] w-px transition-colors duration-200 ${on ? "h-[calc(0.7vh+2.625em)] bg-ember" : "h-full bg-white/30"}`}
               />
               {[0, 1].map((k) => {
                 const cls = `group relative ml-[calc(var(--pad)+var(--icon)/2)] flex items-center ${on ? "pointer-events-auto visible translate-x-0 opacity-100 transition-all duration-300 ease-out" : "invisible -translate-x-2 opacity-0"}`;
