@@ -1,5 +1,6 @@
 "use client";
 
+import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import {
@@ -23,8 +24,10 @@ import {
   memCentre,
   phaseX,
 } from "@/lib/chip";
-import { hash } from "@/lib/anim";
-import { atlasUV, uvRect, type Textures } from "./textures";
+import { damp, hash } from "@/lib/anim";
+import { useApp } from "@/lib/store";
+import { VIEWS } from "@/lib/views";
+import { atlasUV, logoUV, uvRect, type Textures } from "./textures";
 
 /**
  * Everything that never moves: the board and every part on it. Materials are
@@ -158,6 +161,31 @@ function Fingers() {
   return <Instances geometry={geo} material={material} matrices={matrices} castShadow={false} />;
 }
 
+/** The company logo on each power stage IC: dim on the board, lit with its role. */
+function Logos({ tex }: { tex: Textures }) {
+  const chips = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) => ({
+        geo: uvRect(new THREE.PlaneGeometry(DRMOS.s * 0.88, DRMOS.s * 0.88), logoUV(i)),
+        mat: new THREE.MeshStandardMaterial({ map: tex.logos, metalness: 0.1, roughness: 0.6 }),
+        lit: 0,
+      })),
+    [tex],
+  );
+  useFrame((_, delta) => {
+    const s = useApp.getState();
+    const open = VIEWS[s.view].id === "work";
+    chips.forEach((c, i) => {
+      c.lit = damp(c.lit, open && s.job === i ? 1 : 0, 9, Math.min(delta, 0.05));
+      // White tiles sit just under the bloom threshold when lit, or they haze over.
+      c.mat.color.setScalar(0.48 + 0.2 * c.lit);
+    });
+  });
+  return chips.map((c, i) => (
+    <mesh key={i} geometry={c.geo} material={c.mat} position={[phaseX(i), DRMOS.h + 0.01, DRMOS.z]} rotation-x={-Math.PI / 2} receiveShadow />
+  ));
+}
+
 /** The power stage: a choke, a power stage IC and bulk capacitors per phase. */
 function PowerStage({ tex }: { tex: Textures }) {
   const m = useMemo(
@@ -204,6 +232,7 @@ function PowerStage({ tex }: { tex: Textures }) {
         </group>
       ))}
       <Instances geometry={m.fetGeo} material={m.fetMat} matrices={fets} />
+      <Logos tex={tex} />
       <Instances geometry={m.capGeo} material={m.capMat} matrices={caps} />
       <Instances geometry={m.capTopGeo} material={m.capTopMat} matrices={capTops} castShadow={false} />
     </>

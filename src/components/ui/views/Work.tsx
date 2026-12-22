@@ -182,15 +182,16 @@ export function Work() {
 
       <div className="absolute right-[5vw] bottom-[6.2rem] left-[5vw] grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-end gap-[3vw]">
         <div>
-          <RoomHeader n={2}>
+          {/* Shrinks with the height too: the logo chips sit right above it. */}
+          <RoomHeader n={2} size="text-[clamp(40px,min(4.6vw,13.5vh-46px),76px)]">
             Where I&apos;ve
             <br />
             <em>shipped</em>
           </RoomHeader>
-          <p className="rise mt-5 max-w-[26rem] text-[14.5px] leading-relaxed text-ink-2">
+          <p className="rise mt-[clamp(10px,5vh-26px,20px)] max-w-[26rem] text-[14.5px] leading-relaxed text-ink-2">
             Seven roles, seven phases of the power stage, oldest on the left. Point at a phase to read it.
           </p>
-          <div className="rise mt-7">
+          <div className="rise mt-[clamp(12px,7vh-36px,28px)]">
             <Timeline />
           </div>
         </div>

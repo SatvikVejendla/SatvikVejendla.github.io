@@ -25,8 +25,8 @@ import { EDUCATION, EXPERIENCE, FAVORITES, PROJECTS } from "@/lib/data";
 import type { Route } from "@/lib/routes";
 
 /**
- * Procedural textures. Every surface is drawn here at load time; there are no
- * image assets. Each marked part is drawn twice from the same code: once as
+ * Procedural textures. Every surface is drawn here at load time; the
+ * only image assets are the company logos. Each marked part is drawn twice from the same code: once as
  * the physical surface (albedo), once as a glow mask (white on black) that
  * the heat overlays sample, so a part lights up along its own markings.
  */
@@ -880,6 +880,50 @@ function paintFilm(seed: number) {
 
 /* ------------------------------------------------------------------ */
 
+/** Pixels per logo tile, and the strip of them: one per role, in order. */
+const LOGO = 256;
+
+export const logoUV = (i: number): [number, number, number, number] => [i / EXPERIENCE.length, (i + 1) / EXPERIENCE.length, 0, 1];
+
+/**
+ * The company logos, on the same white tiles the UI puts them on. The files
+ * arrive after the first frame rather than holding it up: until then each
+ * tile is blank in the company's colour.
+ */
+function logoStrip(): THREE.Texture {
+  const { c, ctx } = canvas(LOGO * EXPERIENCE.length, LOGO);
+  const t = finish(() => {
+    EXPERIENCE.forEach((j, i) => {
+      ctx.fillStyle = j.color;
+      ctx.fillRect(i * LOGO, 0, LOGO, LOGO);
+    });
+    void Promise.all(
+      EXPERIENCE.map(async (j, i) => {
+        if (!j.logo) return;
+        const img = new Image();
+        img.src = j.logo;
+        // A logo that won't load leaves its tile in the company's colour.
+        await img.decode().catch(() => {});
+        if (!img.naturalWidth) return;
+        const k = (LOGO * (j.logoScale ?? 1)) / Math.max(img.naturalWidth, img.naturalHeight);
+        const w = img.naturalWidth * k;
+        const h = img.naturalHeight * k;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(i * LOGO, 0, LOGO, LOGO);
+        ctx.clip();
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(i * LOGO, 0, LOGO, LOGO);
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, (i + 0.5) * LOGO - w / 2, (LOGO - h) / 2, w, h);
+        ctx.restore();
+      }),
+    ).then(() => (t.needsUpdate = true));
+    return c;
+  });
+  return t;
+}
+
 export function makeTextures(routes: Route[], low = false) {
   Q = low ? 0.5 : 1;
   readFonts();
@@ -903,6 +947,7 @@ export function makeTextures(routes: Route[], low = false) {
     qfpGlow: finish(() => atlas("qfp", "glow", paintQfp), false),
     port: finish(() => atlas("port", "albedo", paintPort)),
     portGlow: finish(() => atlas("port", "glow", paintPort), false),
+    logos: logoStrip(),
     edgeGlow: finish(() => paintEdgeGlow(), false),
     halo: finish(() => paintHalo(), false),
   };

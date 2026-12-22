@@ -37,7 +37,8 @@ export const HBM_Z = [-4.3, 0, 4.3];
 
 /* ---- Power stage (north): seven phases, newest role on the right ---- */
 export const CHOKE = { s: 5.2, h: 3.0, z: -25 };
-export const DRMOS = { s: 2.2, h: 0.5, z: -19.4 };
+/** The small chip in front of each choke; it carries the company's logo. */
+export const DRMOS = { s: 3, h: 0.5, z: -19.7 };
 export const VCAP = { r: 0.8, h: 2.4, z: -31 };
 export const phaseX = (i: number) => 18 - i * 8;
 
