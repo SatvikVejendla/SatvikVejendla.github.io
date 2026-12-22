@@ -616,9 +616,10 @@ export const SKILL_CLUSTERS: SkillCluster[] = [
  * PERSONAL  →  REGISTER FILE region (small, fast, always resident)
  * ------------------------------------------------------------------ */
 
+// \u2060 keeps "100%-ing" from splitting across two lines.
 export const PERSONAL_BLURB = [
-  "Beyond engineering, I'm an avid gamer who enjoys 100%-ing difficult games. I'm a big fan of the Resident Evil franchise and enjoy games like Hollow Knight: Silksong, Cuphead, and Ghost of Tsushima.",
-  "I also love watching movies, with the Dune and Spider-Verse franchises being two of my favorites, and am always down to see the latest releases.",
+  "Beyond engineering, I'm an avid gamer who enjoys speedrunning and 100%-\u2060ing difficult games. The harder the boss, the better.",
+  "I'm also a movie enthusiast who enjoys watching cinematic masterpieces, with a bias for anything scored by Hans Zimmer or Ludwig Göransson. Think Interstellar and Oppenheimer, ideally in IMAX.",
 ];
 
 export const STEAM = {
@@ -632,7 +633,7 @@ type Favorite = {
   value: string;
   /** What the card opens up to say when it is pointed at. */
   facts: { value: string; label?: string }[];
-  /** Second to fourth place. */
+  /** Second to fifth place. */
   runners: string[];
 };
 
@@ -645,7 +646,7 @@ export const FAVORITES: Favorite[] = [
       { value: "8×", label: "in theaters" },
       { value: "15×", label: "in total" },
     ],
-    runners: ["Across the Spider-Verse", "Into the Spider-Verse", "Joker"],
+    runners: ["Across the Spider-Verse", "Into the Spider-Verse", "Joker", "Tenet"],
   },
   {
     reg: "R1",
@@ -655,21 +656,21 @@ export const FAVORITES: Favorite[] = [
       { value: "100%", label: "achievements" },
       { value: "1:55", label: "speedrun PR" },
     ],
-    runners: ["Minecraft speedrunning", "Resident Evil Requiem", "Cuphead"],
+    runners: ["Minecraft Speedrunning", "Resident Evil Requiem", "Ghost of Tsushima", "Cuphead"],
   },
   {
     reg: "R2",
     label: "ARTIST",
     value: "Don Toliver",
     facts: [{ value: "VOGUE", label: "favorite song" }],
-    runners: ["Yeat", "Kanye", "VOILÀ"],
+    runners: ["Yeat", "Kanye", "VOILÀ", "Kid Cudi"],
   },
   {
     reg: "R3",
     label: "SHOW",
     value: "Arcane",
     facts: [{ value: "Need I say more?" }],
-    runners: ["Loki", "How I Met Your Mother", "You"],
+    runners: ["Loki", "How I Met Your Mother", "You", "Moon Knight"],
   },
 ];
 

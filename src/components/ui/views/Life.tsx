@@ -87,7 +87,7 @@ function SteamLink() {
       target="_blank"
       rel="noreferrer"
       title={STEAM.name}
-      className="group pointer-events-auto !mt-4 inline-flex items-center gap-2.5 py-1 text-[clamp(17px,1.35vw,21px)] font-medium text-ember-2 transition-colors duration-200 hover:text-white"
+      className="group pointer-events-auto !mt-4 flex w-fit items-center gap-2.5 py-1 text-[clamp(17px,min(1.35vw,2.35vh),21px)] font-medium text-ember-2 transition-colors duration-200 hover:text-white"
     >
       <Steam className="size-[1.3em] shrink-0" />
       <span className="underline decoration-ember decoration-2 underline-offset-[6px]">Find me on Steam</span>
@@ -98,7 +98,7 @@ function SteamLink() {
 
 /**
  * The runners-up, on a cable out of the lit port: it drops from the mouth and
- * breaks out into second, third and fourth place.
+ * breaks out into second to fifth place.
  */
 function Runners({ i, on }: { i: number; on: boolean }) {
   return (
@@ -107,7 +107,7 @@ function Runners({ i, on }: { i: number; on: boolean }) {
       className="pointer-events-none absolute top-[calc(100%+var(--lead)+5.4vh)] left-1/2 pt-[clamp(10px,8vh-45px,30px)] whitespace-nowrap"
     >
       <span
-        className={`absolute top-0 bottom-[0.72em] left-0 w-px origin-top bg-ember ${
+        className={`absolute top-0 bottom-[0.7em] left-0 w-px origin-top bg-ember ${
           on ? "scale-y-100 transition-transform duration-300 ease-out" : "scale-y-0"
         }`}
       />
@@ -115,7 +115,7 @@ function Runners({ i, on }: { i: number; on: boolean }) {
         <li
           key={name}
           style={on ? { transitionDelay: `${90 + k * 55}ms` } : undefined}
-          className={`flex items-center text-[clamp(15px,min(1.28vw,2.05vh),21px)] leading-[1.45] ${
+          className={`flex items-center text-[clamp(15px,min(1.28vw,2.05vh),21px)] leading-[1.4] ${
             on ? "translate-x-0 opacity-100 transition-all duration-300 ease-out" : "-translate-x-2 opacity-0"
           }`}
         >
@@ -162,7 +162,7 @@ export function Life() {
   const copy = (
     <div className="space-y-3">
       {PERSONAL_BLURB.map((p, i) => (
-        <p key={i} className="text-[16.5px] leading-relaxed text-ink-2 md:text-[clamp(17px,1.35vw,21px)]">
+        <p key={i} className="text-[16.5px] leading-relaxed text-ink-2 md:text-[clamp(16.5px,min(1.35vw,2.35vh),21px)]">
           {p}
         </p>
       ))}
