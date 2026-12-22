@@ -174,7 +174,7 @@ export function Chrome() {
       </motion.nav>
 
       {/* ---- Corners (desktop) ---- */}
-      <div className="label absolute bottom-8 left-8 hidden items-center gap-3 lg:flex">
+      <div className="label absolute bottom-8 left-8 hidden items-center gap-3 min-[1160px]:flex">
         <span className="text-ink-2">Cam</span>
         <Telemetry />
       </div>
