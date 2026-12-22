@@ -1,9 +1,13 @@
 "use client";
 
-import { FAVORITES, PERSONAL_BLURB, STEAM_URL } from "@/lib/data";
+import { FAVORITES, PERSONAL_BLURB, STEAM } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { ArrowUpRight, Steam } from "../icons";
 import { RoomHeader, Sheet, useNarrow, usePin } from "./shared";
+
+/** Short windows leave little room between the heading and the board. */
+const SHORT_CARD = "[@media(max-height:800px)]:px-4 [@media(max-height:800px)]:py-3";
+const SHORT_FACT = "[@media(max-height:800px)]:mt-2";
 
 const PORT_NAME = ["DP 1.4", "DP 1.4", "DP 1.4", "HDMI 2.1"];
 
@@ -17,7 +21,7 @@ function Card({ i, pinned = false }: { i: number; pinned?: boolean }) {
     <article
       onPointerEnter={() => set({ fav: i, hover: `port-${i}` })}
       onPointerLeave={() => set({ hover: null })}
-      className={`panel pointer-events-auto flex flex-col justify-between gap-3 p-4 transition-colors duration-200 ${on ? "panel-hot" : ""} ${pinned ? "w-[clamp(200px,19vw,320px)]" : "min-h-[112px]"}`}
+      className={`panel pointer-events-auto flex flex-col justify-between gap-3 p-4 transition-colors duration-200 ${on ? "panel-hot" : ""} ${pinned ? `w-[clamp(200px,min(19vw,34vh),320px)] ${SHORT_CARD}` : "min-h-[112px]"}`}
     >
       {pinned ? (
         <span className="sr-only">{f.label}</span>
@@ -29,8 +33,57 @@ function Card({ i, pinned = false }: { i: number; pinned?: boolean }) {
           </span>
         </div>
       )}
-      <p className="wide text-[clamp(18px,1.65vw,28px)] leading-[1.05] font-bold uppercase">{f.value}</p>
+      <div>
+        <p className="wide text-[clamp(18px,min(1.65vw,2.9vh),28px)] leading-[1.05] font-bold uppercase">{f.value}</p>
+        {/* Opens upward over its port, since the card stands on its lead. Phones can't point, so there it stays open. */}
+        <div
+          className={`grid ease-out ${
+            on || !pinned
+              ? "grid-rows-[1fr] opacity-100 transition-all duration-300"
+              : "grid-rows-[0fr] opacity-0 transition-all duration-150"
+          }`}
+        >
+          <dl className="flex min-h-0 gap-x-5 overflow-hidden max-md:flex-col">
+            {f.facts.map((x, k) => {
+              const split = pinned && f.facts.length > 1;
+              return (
+                <div
+                  key={x.label}
+                  className={`flex-1 pt-2.5 ${split ? "" : "flex flex-wrap items-baseline gap-x-2 gap-y-1"} ${pinned || k === 0 ? `mt-3 ${SHORT_FACT} border-t border-white/15` : ""}`}
+                >
+                  <dd className="wide text-[clamp(16px,1.5vw,25px)] leading-none font-bold text-ember-2">{x.value}</dd>
+                  <dt
+                    className={`leading-snug text-ink-2 ${pinned ? "text-[13.5px]" : "text-[12.5px]"} ${split ? "mt-1.5" : "min-w-0"}`}
+                  >
+                    {x.label}
+                  </dt>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+      </div>
     </article>
+  );
+}
+
+/** The Steam profile as one more line of the datasheet, like the specs on the index. */
+function SteamRow() {
+  return (
+    <a
+      href={STEAM.url}
+      target="_blank"
+      rel="noreferrer"
+      className="group pointer-events-auto !mt-3 flex items-center gap-3 py-2 text-ink-2 transition-colors duration-200 hover:text-ink"
+    >
+      <Steam className="size-[22px] shrink-0 transition-colors duration-200 group-hover:text-ember-2" />
+      <span className="text-[clamp(16px,1.2vw,19px)]">Steam</span>
+      <span className="relative h-px flex-1 border-t border-dotted border-white/25">
+        <span className="absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-ember transition-transform duration-500 ease-out group-hover:scale-x-100" />
+      </span>
+      <span className="text-[clamp(16px,1.2vw,19px)] font-medium text-ink">{STEAM.name}</span>
+      <ArrowUpRight className="size-5 shrink-0 transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ember-2" />
+    </a>
   );
 }
 
@@ -39,7 +92,7 @@ function Pinned() {
   const refs = usePin<HTMLDivElement>(
     FAVORITES.map((_, i) => `port-${i}`),
     (el, p) => {
-      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, calc(-100% - 34px))`;
+      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, calc(-100% - var(--lead)))`;
       el.style.visibility = p.on ? "visible" : "hidden";
     },
   );
@@ -52,10 +105,10 @@ function Pinned() {
           ref={(el) => {
             refs.current[i] = el;
           }}
-          className="absolute top-0 left-0 flex flex-col items-center"
+          className="absolute top-0 left-0 flex flex-col items-center [--lead:clamp(14px,10vh-56px,34px)]"
         >
           <Card i={i} pinned />
-          <span className={`h-[34px] w-px ${fav === i ? "bg-ember" : "bg-white/30"}`} />
+          <span className={`h-[var(--lead)] w-px ${fav === i ? "bg-ember" : "bg-white/30"}`} />
         </div>
       ))}
     </>
@@ -71,15 +124,7 @@ export function Life() {
           {p}
         </p>
       ))}
-      <a
-        href={STEAM_URL}
-        target="_blank"
-        rel="noreferrer"
-        className="btn btn-lg group pointer-events-auto !mt-5"
-      >
-        <Steam className="size-5" /> Steam profile
-        <ArrowUpRight className="size-[18px] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-      </a>
+      <SteamRow />
     </div>
   );
 
@@ -91,7 +136,7 @@ export function Life() {
         </RoomHeader>
         <Sheet>
           {copy}
-          <div className="mt-5 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid grid-cols-2 gap-2">
             {FAVORITES.map((f, i) => (
               <Card key={f.reg} i={i} />
             ))}
@@ -106,11 +151,11 @@ export function Life() {
       <div
         className="absolute inset-0"
         style={{
-          background: "linear-gradient(180deg, rgb(6 6 7 / 0.94) 0%, rgb(6 6 7 / 0.84) 30%, transparent 50%)",
+          background: "linear-gradient(180deg, rgb(6 6 7 / 0.94) 0%, rgb(6 6 7 / 0.84) 35%, transparent 54%)",
         }}
       />
       <div className="absolute top-[11.5vh] right-[5vw] left-[5vw] grid grid-cols-[auto_minmax(0,clamp(34rem,46vw,52rem))] items-start justify-between gap-12">
-        <RoomHeader n={6} size="text-[clamp(44px,5.6vw,96px)]">
+        <RoomHeader n={6} size="text-[clamp(44px,min(5.6vw,9.8vh),96px)]">
           Off the
           <br />
           <em>clock</em>

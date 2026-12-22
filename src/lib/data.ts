@@ -621,19 +621,51 @@ export const PERSONAL_BLURB = [
   "I also love watching movies, with the Dune and Spider-Verse franchises being two of my favorites, and am always down to see the latest releases.",
 ];
 
-export const STEAM_URL = "https://steamcommunity.com/profiles/76561199102097306/";
+export const STEAM = {
+  url: "https://steamcommunity.com/profiles/76561199102097306/",
+  name: "BunglingCoder1",
+};
 
-export const FAVORITES = [
-  { reg: "R0", label: "MOVIE", value: "Dune: Part Two", accent: "orange" },
+type Favorite = {
+  reg: string;
+  label: string;
+  value: string;
+  /** What the card opens up to say when it is pointed at. */
+  facts: { value: string; label: string }[];
+};
+
+export const FAVORITES: Favorite[] = [
+  {
+    reg: "R0",
+    label: "MOVIE",
+    value: "Dune: Part Two",
+    facts: [
+      { value: "8×", label: "in theaters" },
+      { value: "15×", label: "in total" },
+    ],
+  },
   {
     reg: "R1",
     label: "GAME",
     value: "Hollow Knight: Silksong",
-    accent: "cyan",
+    facts: [
+      { value: "100%", label: "achievements" },
+      { value: "1:55", label: "speedrun PR" },
+    ],
   },
-  { reg: "R2", label: "ARTIST", value: "Kid Cudi", accent: "purple" },
-  { reg: "R3", label: "SHOW", value: "Arcane", accent: "pink" },
-] as const;
+  {
+    reg: "R2",
+    label: "ARTIST",
+    value: "Don Toliver",
+    facts: [{ value: "VOGUE", label: "favorite song" }],
+  },
+  {
+    reg: "R3",
+    label: "SHOW",
+    value: "Arcane",
+    facts: [{ value: "1st", label: "streaming series to win the animation Emmy" }],
+  },
+];
 
 /* ------------------------------------------------------------------ *
  * CONTACT  →  PCIe / HOST INTERFACE region

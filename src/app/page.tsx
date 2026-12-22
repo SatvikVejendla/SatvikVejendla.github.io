@@ -4,11 +4,12 @@ import {
   courseworkFor,
   EDUCATION,
   EXPERIENCE,
+  FAVORITES,
   IDENTITY,
   PERSONAL_BLURB,
   PROJECTS,
   SKILL_CLUSTERS,
-  STEAM_URL,
+  STEAM,
 } from "@/lib/data";
 
 /**
@@ -92,7 +93,15 @@ function StaticMirror() {
       {PERSONAL_BLURB.map((p, i) => (
         <p key={i}>{p}</p>
       ))}
-      <a href={STEAM_URL}>Steam profile</a>
+      <ul>
+        {FAVORITES.map((f) => (
+          <li key={f.reg}>
+            Favorite {f.label.toLowerCase()}: {f.value} (
+            {f.facts.map((x) => `${x.value} ${x.label}`).join(", ")})
+          </li>
+        ))}
+      </ul>
+      <a href={STEAM.url}>Steam profile: {STEAM.name}</a>
 
       <h2>Contact</h2>
       <ul>
