@@ -30,7 +30,7 @@ const mono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Satvik Vejendla — GPU Programmer / ML Engineer",
   description:
-    "Portfolio of Satvik Vejendla. GPU programming, CUDA kernels, and ML systems. M.S. Computer Science at UIUC, SDE at Amazon on GPU-accelerated vector search.",
+    "Portfolio of Satvik Vejendla. GPU programming, CUDA kernels, and ML systems. Master's in Computer Science at UIUC, SDE at Amazon on GPU-accelerated vector search.",
   keywords: [
     "Satvik Vejendla",
     "GPU programming",

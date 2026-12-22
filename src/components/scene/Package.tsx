@@ -165,7 +165,7 @@ type Spot = readonly [number, number, number];
 
 const PHASE_SPOTS: Spot[] = Array.from({ length: 7 }, (_, i) => [phaseX(i), DRMOS.h + 0.01, DRMOS.z]);
 /** Upper middle of each ROM, clear of the degree and dates below. */
-const ROM_SPOTS: Spot[] = QFP.z.map((z) => [QFP.x, QFP.h + 0.02, z - QFP.s * 0.11]);
+const ROM_SPOTS: Spot[] = QFP.z.map((z) => [QFP.x, QFP.h + 0.02, z - QFP.s * 0.14]);
 
 /**
  * A logo tile on each part of a room: dim on the board, lit with what it

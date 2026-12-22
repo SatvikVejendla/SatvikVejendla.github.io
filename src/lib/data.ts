@@ -19,7 +19,7 @@ export const IDENTITY = {
   first: "SATVIK",
   last: "VEJENDLA",
   roles: ["GPU Programmer", "ML Engineer"],
-  headline: "SDE @ AWS · Masters CS @ UIUC",
+  headline: "SDE @ AWS · Master's in CS @ UIUC",
   device: "SATVIK-VEJENDLA",
   arch: "GPU PROGRAMMER / ML ENGINEER",
   blurb:

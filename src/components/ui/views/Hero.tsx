@@ -65,7 +65,7 @@ export function Hero() {
         <div className="rise mt-8 max-w-[30rem] space-y-2.5 md:mt-9">
           <div className="hidden space-y-2.5 md:block">
             {now && <Spec k="Now" v={`${now.role.replace("Software Development Engineer", "SDE")}, ${now.short}`} />}
-            <Spec k="Studying" v={`M.S. Computer Science, ${school.short}`} />
+            <Spec k="Studying" v={`${school.degree}, ${school.short}`} />
           </div>
           <div className="pt-3 md:pt-5">
             <ScrollCue narrow={narrow} />

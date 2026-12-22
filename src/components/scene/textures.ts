@@ -547,12 +547,15 @@ const paintQfp: Painter = (ctx, w, h, i, mode, r) => {
   }
   ctx.textAlign = "center";
   ctx.fillStyle = ink(mode, 1);
-  const deg = d.degree.replace("Master's in", "M.S.").toUpperCase();
-  fit(ctx, deg, w - 64, 40, 700, "mono");
-  ctx.fillText(deg, w / 2, 402);
+  // "Master's in" goes on a line of its own: all on one would be too small to read.
+  const deg = d.degree.toUpperCase().replace(" IN ", " IN\n").split("\n");
+  deg.forEach((l, k) => {
+    fit(ctx, l, w - 64, 40, 700, "mono");
+    ctx.fillText(l, w / 2, (deg.length > 1 ? 410 : 402) - (deg.length - 1 - k) * 42);
+  });
   ctx.fillStyle = ink(mode, 0.72);
   fit(ctx, d.span.toUpperCase(), w - 64, 34, 600, "mono");
-  ctx.fillText(d.span.replace("Present", "Now").toUpperCase(), w / 2, 456);
+  ctx.fillText(d.span.replace("Present", "Now").toUpperCase(), w / 2, deg.length > 1 ? 460 : 456);
 };
 
 /** The mouth of a display port (three DisplayPorts and an HDMI), marked with the kind of favourite it carries. */
