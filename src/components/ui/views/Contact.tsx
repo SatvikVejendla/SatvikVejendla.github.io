@@ -27,8 +27,8 @@ const handle = (v: string) => v.replace(/^(linkedin\.com\/in\/|github\.com\/)/, 
 const COLS = "[--pad:clamp(12px,1.2vw,20px)] [--icon:clamp(20px,1.8vw,28px)] [--gap:clamp(10px,1vw,16px)]";
 
 /**
- * One card per lane of the edge connector, wired into its gold fingers. The
- * picked one's wire branches on the way down, into what you can do with it.
+ * One card per lane of the edge connector, above its gold fingers. The picked
+ * one drops a wire that branches into what you can do with it.
  */
 function Lanes() {
   const [lane, setLane] = useState(0);
@@ -69,9 +69,9 @@ function Lanes() {
               </span>
             </a>
             <div className="relative h-[12vh] pt-[0.7vh] text-[clamp(16px,min(1.55vw,2.5vh),26px)] leading-[1.75] whitespace-nowrap">
-              {/* Down to the gold, or only as far as the last option (a line and a half) when picked. */}
+              {/* Down as far as the last option: a line and a half. */}
               <span
-                className={`absolute top-0 left-[calc(var(--pad)+var(--icon)/2)] w-px transition-colors duration-200 ${on ? "h-[calc(0.7vh+2.625em)] bg-ember" : "h-full bg-white/30"}`}
+                className={`absolute top-0 left-[calc(var(--pad)+var(--icon)/2)] h-[calc(0.7vh+2.625em)] w-px origin-top bg-ember ${on ? "scale-y-100 transition-transform duration-200 ease-out" : "scale-y-0"}`}
               />
               {[0, 1].map((k) => {
                 const cls = `group relative ml-[calc(var(--pad)+var(--icon)/2)] flex items-center ${on ? "pointer-events-auto visible translate-x-0 opacity-100 transition-all duration-300 ease-out" : "invisible -translate-x-2 opacity-0"}`;
