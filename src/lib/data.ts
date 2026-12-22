@@ -122,6 +122,8 @@ export type Job = {
   accent: AccentName;
   /** Brand colour, from the logo: what this role lights up in when selected. */
   color: string;
+  /** Paint for its block on the board, where `color` is too pale for the white text. */
+  block?: string;
   bullets: string[];
   /** Path under /public. The card reserves the space either way. */
   logo?: string;
@@ -213,6 +215,7 @@ export const EXPERIENCE: Job[] = [
     active: false,
     accent: "purple",
     color: "#D9DDE3",
+    block: "#0C0D10",
     bullets: [
       "Engineered a distributed web scraping framework for real-time stock ticker aggregation, processing 2k data points daily",
       "Led the end-to-end development of the company's main internal web platform using Next.js, including authentication, API integration, component design, and deployment",

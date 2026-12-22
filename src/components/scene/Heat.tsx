@@ -36,7 +36,8 @@ function shade(hex: string, k: number) {
 }
 
 function brandFill(b: Block): THREE.Color | null {
-  const hex = b.group === "work" ? EXPERIENCE[b.index]?.color : b.group === "education" ? EDUCATION[b.index]?.color : null;
+  const job = b.group === "work" ? EXPERIENCE[b.index] : null;
+  const hex = job ? (job.block ?? job.color) : b.group === "education" ? EDUCATION[b.index]?.color : null;
   if (!hex) return null;
   // The post chain tone-maps with AgX, which drains strong colours (scarlet
   // comes out salmon), so render the input AgX turns back into the brand.
