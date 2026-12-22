@@ -79,19 +79,30 @@ function Card({ i, pinned = false }: { i: number; pinned?: boolean }) {
   );
 }
 
-/** Plain and unmistakable: lit, underlined, and it says what it does. */
+/** The mouth of a DisplayPort: a rectangle with one corner cut. */
+const PORT_SHAPE = "polygon(0 0, 100% 0, 100% 100%, 16px 100%, 0 calc(100% - 16px))";
+
+/** The Steam profile as one more port on the card, lit. */
 function SteamLink() {
   return (
     <a
       href={STEAM.url}
       target="_blank"
       rel="noreferrer"
-      title={STEAM.name}
-      className="group pointer-events-auto !mt-4 flex w-fit items-center gap-2.5 py-1 text-[clamp(17px,min(1.35vw,2.35vh),21px)] font-medium text-ember-2 transition-colors duration-200 hover:text-white"
+      aria-label={`${STEAM.name} on Steam`}
+      className="group pointer-events-auto !mt-5 block w-fit transition-[filter] duration-300 [filter:drop-shadow(0_0_7px_rgb(255_90_31/0.45))] hover:[filter:drop-shadow(0_0_16px_rgb(255_90_31/0.9))]"
     >
-      <Steam className="size-[1.3em] shrink-0" />
-      <span className="underline decoration-ember decoration-2 underline-offset-[6px]">Find me on Steam</span>
-      <ArrowUpRight className="size-[1.1em] shrink-0 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
+      {/* A clip can't carry a border, so the outline is the same shape a size up. */}
+      <span className="block bg-ember-2 p-[2px]" style={{ clipPath: PORT_SHAPE }}>
+        <span
+          className="flex h-[clamp(42px,5.6vh,52px)] items-center gap-3 bg-[#170a06] pr-5 pl-6 transition-colors duration-300 group-hover:bg-[#4a1c0c]"
+          style={{ clipPath: PORT_SHAPE }}
+        >
+          <Steam className="size-6 shrink-0 text-ember-2 transition-colors duration-300 group-hover:text-white" />
+          <span className="wide text-[17px] font-bold text-white">{STEAM.name}</span>
+          <ArrowUpRight className="size-5 shrink-0 text-ember-2 transition-[transform,color] duration-200 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white" />
+        </span>
+      </span>
     </a>
   );
 }
