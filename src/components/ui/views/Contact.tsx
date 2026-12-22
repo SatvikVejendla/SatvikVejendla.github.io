@@ -30,13 +30,12 @@ export function Contact() {
       />
       <div className="absolute inset-x-5 top-[14vh] flex flex-col items-center text-center md:top-[13vh]">
         <RoomHeader n={7} size="text-[clamp(44px,7vw,120px)]" className="flex flex-col items-center">
-          Let&apos;s build
+          Jump
           <br />
-          something <em>fast</em>
+          <em className="whitespace-nowrap">off-chip</em>
         </RoomHeader>
         <p className="rise mt-6 max-w-[32rem] text-[15.5px] leading-relaxed text-ink-2 md:text-[16.5px]">
-          Happy to talk GPUs, ML systems, robotics, or whatever you&apos;re building. Email is the
-          quickest way in.
+          Four lanes out to the host. Happy to talk GPUs, ML systems, hobbies, or what&apos;s next.
         </p>
 
         <div className="rise pointer-events-auto mt-8 flex flex-col items-center gap-2 sm:flex-row">

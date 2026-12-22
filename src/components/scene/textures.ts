@@ -21,7 +21,7 @@ import {
   type DieBlock,
   type Kind,
 } from "@/lib/chip";
-import { EDUCATION, EXPERIENCE, PROJECTS } from "@/lib/data";
+import { EDUCATION, EXPERIENCE, FAVORITES, PROJECTS } from "@/lib/data";
 import type { Route } from "@/lib/routes";
 
 /**
@@ -546,7 +546,7 @@ const paintQfp: Painter = (ctx, w, h, i, mode, r) => {
   ctx.fillText(d.span.replace(/[A-Za-z]+ /g, "").replace("Present", "NOW").toUpperCase(), w / 2, h - 60);
 };
 
-/** The mouth of a display port: three DisplayPorts and an HDMI. */
+/** The mouth of a display port (three DisplayPorts and an HDMI), marked with the kind of favourite it carries. */
 const paintPort: Painter = (ctx, w, h, i, mode) => {
   const m = 26;
   const x0 = m;
@@ -573,6 +573,16 @@ const paintPort: Painter = (ctx, w, h, i, mode) => {
     }
     ctx.closePath();
   };
+  // The contacts sit high in the mouth, leaving the room below for the mark.
+  const pins = y0 + (y1 - y0) * 0.17;
+  const mark = (fill: string) => {
+    const word = FAVORITES[i].label;
+    const px = fit(ctx, word, x1 - x0 - 170, 64, 800, "display", true);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = fill;
+    ctx.fillText(word, w / 2, y0 + (y1 - y0) * 0.62 + px * 0.35);
+  };
   if (mode === "albedo") {
     ctx.fillStyle = "#8d9199";
     ctx.fillRect(0, 0, w, h);
@@ -583,18 +593,20 @@ const paintPort: Painter = (ctx, w, h, i, mode) => {
     ctx.lineWidth = 5;
     ctx.stroke();
     ctx.fillStyle = "#1c1d22";
-    ctx.fillRect(x0 + 40, (y0 + y1) / 2 - 18, x1 - x0 - 80, 36);
+    ctx.fillRect(x0 + 40, pins, x1 - x0 - 80, 20);
     ctx.fillStyle = "#c9a55c";
-    for (let x = x0 + 48; x < x1 - 48; x += 18) ctx.fillRect(x, (y0 + y1) / 2 - 18, 8, 10);
+    for (let x = x0 + 48; x < x1 - 48; x += 18) ctx.fillRect(x, pins, 8, 10);
+    mark("#f2efe9");
   } else {
     shape();
     ctx.strokeStyle = "rgba(255,255,255,0.9)";
     ctx.lineWidth = 6;
     ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fillStyle = "rgba(255,255,255,0.07)";
     ctx.fill();
     ctx.fillStyle = "#fff";
-    for (let x = x0 + 48; x < x1 - 48; x += 18) ctx.fillRect(x, (y0 + y1) / 2 - 18, 8, 10);
+    for (let x = x0 + 48; x < x1 - 48; x += 18) ctx.fillRect(x, pins, 8, 10);
+    mark("#fff");
   }
 };
 

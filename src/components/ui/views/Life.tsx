@@ -6,6 +6,7 @@ import { RoomHeader, Sheet, useNarrow, usePin } from "./shared";
 
 const PORT_NAME = ["DP 1.4", "DP 1.4", "DP 1.4", "HDMI 2.1"];
 
+/** Over its port the card is just the title: the port itself is marked with the kind. */
 function Card({ i, pinned = false }: { i: number; pinned?: boolean }) {
   const f = FAVORITES[i];
   const fav = useApp((s) => s.fav);
@@ -15,14 +16,18 @@ function Card({ i, pinned = false }: { i: number; pinned?: boolean }) {
     <article
       onPointerEnter={() => set({ fav: i, hover: `port-${i}` })}
       onPointerLeave={() => set({ hover: null })}
-      className={`panel pointer-events-auto flex min-h-[112px] flex-col justify-between gap-3 p-4 transition-colors duration-200 ${on ? "panel-hot" : ""} ${pinned ? "w-[min(230px,17vw)]" : ""}`}
+      className={`panel pointer-events-auto flex flex-col justify-between gap-3 p-4 transition-colors duration-200 ${on ? "panel-hot" : ""} ${pinned ? "w-[min(230px,17vw)]" : "min-h-[112px]"}`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <span className="label">{f.label}</span>
-        <span className={`font-mono text-[10px] ${on ? "text-ember" : "text-ink-3"}`}>
-          J{i + 1} · {PORT_NAME[i]}
-        </span>
-      </div>
+      {pinned ? (
+        <span className="sr-only">{f.label}</span>
+      ) : (
+        <div className="flex items-center justify-between gap-3">
+          <span className="label">{f.label}</span>
+          <span className={`font-mono text-[10px] ${on ? "text-ember" : "text-ink-3"}`}>
+            J{i + 1} · {PORT_NAME[i]}
+          </span>
+        </div>
+      )}
       <p className="wide text-[clamp(16px,1.35vw,21px)] leading-[1.05] font-bold uppercase">{f.value}</p>
     </article>
   );
