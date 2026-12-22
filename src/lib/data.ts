@@ -632,6 +632,8 @@ type Favorite = {
   value: string;
   /** What the card opens up to say when it is pointed at. */
   facts: { value: string; label: string }[];
+  /** Second to fourth place. */
+  runners: string[];
 };
 
 export const FAVORITES: Favorite[] = [
@@ -643,6 +645,7 @@ export const FAVORITES: Favorite[] = [
       { value: "8×", label: "in theaters" },
       { value: "15×", label: "in total" },
     ],
+    runners: ["Across the Spider-Verse", "Into the Spider-Verse", "Joker"],
   },
   {
     reg: "R1",
@@ -652,18 +655,21 @@ export const FAVORITES: Favorite[] = [
       { value: "100%", label: "achievements" },
       { value: "1:55", label: "speedrun PR" },
     ],
+    runners: ["Minecraft speedrunning", "Resident Evil Requiem", "Cuphead"],
   },
   {
     reg: "R2",
     label: "ARTIST",
     value: "Don Toliver",
     facts: [{ value: "VOGUE", label: "favorite song" }],
+    runners: ["Yeat", "Kanye", "VOILÀ"],
   },
   {
     reg: "R3",
     label: "SHOW",
     value: "Arcane",
     facts: [{ value: "1st", label: "streaming series to win the animation Emmy" }],
+    runners: ["Loki", "How I Met Your Mother", "You"],
   },
 ];
 

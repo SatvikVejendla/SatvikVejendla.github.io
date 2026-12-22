@@ -62,6 +62,16 @@ function Card({ i, pinned = false }: { i: number; pinned?: boolean }) {
             })}
           </dl>
         </div>
+        {!pinned && (
+          <ol className="mt-3 space-y-1.5 border-t border-white/15 pt-2.5">
+            {f.runners.map((name, k) => (
+              <li key={name} className="flex items-baseline gap-2 text-[13.5px] leading-tight text-ink">
+                <span className="font-mono text-[11px] text-ember-2">{k + 2}</span>
+                {name}
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </article>
   );
@@ -87,6 +97,38 @@ function SteamRow() {
   );
 }
 
+/**
+ * The runners-up, on a cable out of the lit port: it drops from the mouth and
+ * breaks out into second, third and fourth place.
+ */
+function Runners({ i, on }: { i: number; on: boolean }) {
+  return (
+    <ol
+      aria-hidden={!on}
+      className="pointer-events-none absolute top-[calc(100%+var(--lead)+5.4vh)] left-1/2 pt-[clamp(10px,8vh-45px,30px)] whitespace-nowrap"
+    >
+      <span
+        className={`absolute top-0 bottom-[0.72em] left-0 w-px origin-top bg-ember ${
+          on ? "scale-y-100 transition-transform duration-300 ease-out" : "scale-y-0"
+        }`}
+      />
+      {FAVORITES[i].runners.map((name, k) => (
+        <li
+          key={name}
+          style={on ? { transitionDelay: `${90 + k * 55}ms` } : undefined}
+          className={`flex items-center text-[clamp(15px,min(1.28vw,2.05vh),21px)] leading-[1.45] ${
+            on ? "translate-x-0 opacity-100 transition-all duration-300 ease-out" : "-translate-x-2 opacity-0"
+          }`}
+        >
+          <span className="h-px w-4 bg-ember" />
+          <span className="mr-2.5 ml-2 font-mono text-[0.8em] text-ember-2">{k + 2}</span>
+          <span className="font-medium text-ink [text-shadow:0_1px_10px_#000]">{name}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** A favourite hovering over each display output, wired to it by a lead. */
 function Pinned() {
   const refs = usePin<HTMLDivElement>(
@@ -109,6 +151,7 @@ function Pinned() {
         >
           <Card i={i} pinned />
           <span className={`h-[var(--lead)] w-px ${fav === i ? "bg-ember" : "bg-white/30"}`} />
+          <Runners i={i} on={fav === i} />
         </div>
       ))}
     </>
