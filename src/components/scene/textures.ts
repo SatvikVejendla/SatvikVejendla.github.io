@@ -48,18 +48,35 @@ function canvas(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.max(2, Math.round(w));
   c.height = Math.max(2, Math.round(h));
-  const ctx = c.getContext("2d")!;
+  // Drawn on the CPU: the GPU is busy compiling shaders, and would hold us up.
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
   return { c, ctx };
 }
 
-function finish(c: HTMLCanvasElement, srgb = true) {
-  const t = new THREE.CanvasTexture(c);
+/** Drawings still to be done, by the texture they belong to. */
+const pending = new WeakMap<THREE.Texture, () => HTMLCanvasElement>();
+
+/**
+ * A texture whose drawing is put off until `paint`. Shaders only care that a
+ * texture is there, so they can start compiling before anything is drawn.
+ */
+function finish(draw: () => HTMLCanvasElement, srgb = true) {
+  const t = new THREE.Texture<HTMLCanvasElement>();
+  pending.set(t, draw);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.needsUpdate = true;
   return t;
+}
+
+/** Do a texture's drawing, if it hasn't been done. */
+export function paint(t: THREE.Texture) {
+  const draw = pending.get(t);
+  if (!draw) return;
+  pending.delete(t);
+  t.image = draw();
+  t.needsUpdate = true;
 }
 
 /** Texture resolution multiplier; the low tier draws at half size. */
@@ -145,7 +162,8 @@ function cells(ctx: Ctx, x: number, y: number, w: number, h: number, r: () => nu
     while (xx < x + w - 2) {
       const len = 2 + r() * 12;
       if (r() < 0.72 * density) {
-        ctx.fillStyle = ink(0.05 + r() * 0.16);
+        // Eight shades, so the browser can reuse its parsed colours.
+        ctx.fillStyle = ink(0.05 + (Math.floor(r() * 8) / 8 + 0.06) * 0.16);
         ctx.fillRect(xx, yy, Math.min(len, x + w - xx), 2.2);
       }
       xx += len + 1 + r() * 3;
@@ -160,9 +178,12 @@ function frame(ctx: Ctx, x: number, y: number, w: number, h: number, stroke: str
 }
 
 function speckle(ctx: Ctx, x: number, y: number, w: number, h: number, n: number, a: number, r: () => number) {
-  for (let i = 0; i < n; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${r() * a})`;
-    ctx.fillRect(x + r() * w, y + r() * h, 1.5, 1.5);
+  // A few shades, one after another: parsing a colour per dot costs more than
+  // the dots do, and there are over a hundred thousand of them.
+  const shades = 8;
+  for (let k = 0; k < shades; k++) {
+    ctx.fillStyle = `rgba(255,255,255,${((k + 0.5) / shades) * a})`;
+    for (let i = k; i < n; i += shades) ctx.fillRect(x + r() * w, y + r() * h, 1.5, 1.5);
   }
 }
 
@@ -868,28 +889,28 @@ function paintFilm(seed: number) {
 export function makeTextures(routes: Route[], low = false) {
   Q = low ? 0.5 : 1;
   readFonts();
-  const hbmSide = finish(paintHbmSide());
+  const hbmSide = finish(() => paintHbmSide());
   hbmSide.wrapS = hbmSide.wrapT = THREE.RepeatWrapping;
   return {
-    film: finish(paintFilm(5), false),
-    hbmFilm: finish(paintFilm(9), false),
-    dieAlbedo: finish(paintDie("albedo")),
-    dieGlow: finish(paintDie("glow"), false),
-    hbmTop: finish(paintHbmTop()),
+    film: finish(() => paintFilm(5), false),
+    hbmFilm: finish(() => paintFilm(9), false),
+    dieAlbedo: finish(() => paintDie("albedo")),
+    dieGlow: finish(() => paintDie("glow"), false),
+    hbmTop: finish(() => paintHbmTop()),
     hbmSide,
-    substrate: finish(paintSubstrate()),
-    pcb: finish(paintPCB(routes)),
-    bracket: finish(paintBracket()),
-    choke: finish(atlas("choke", "albedo", paintChoke)),
-    chokeGlow: finish(atlas("choke", "glow", paintChoke), false),
-    mem: finish(atlas("mem", "albedo", paintMem)),
-    memGlow: finish(atlas("mem", "glow", paintMem), false),
-    qfp: finish(atlas("qfp", "albedo", paintQfp)),
-    qfpGlow: finish(atlas("qfp", "glow", paintQfp), false),
-    port: finish(atlas("port", "albedo", paintPort)),
-    portGlow: finish(atlas("port", "glow", paintPort), false),
-    edgeGlow: finish(paintEdgeGlow(), false),
-    halo: finish(paintHalo(), false),
+    substrate: finish(() => paintSubstrate()),
+    pcb: finish(() => paintPCB(routes)),
+    bracket: finish(() => paintBracket()),
+    choke: finish(() => atlas("choke", "albedo", paintChoke)),
+    chokeGlow: finish(() => atlas("choke", "glow", paintChoke), false),
+    mem: finish(() => atlas("mem", "albedo", paintMem)),
+    memGlow: finish(() => atlas("mem", "glow", paintMem), false),
+    qfp: finish(() => atlas("qfp", "albedo", paintQfp)),
+    qfpGlow: finish(() => atlas("qfp", "glow", paintQfp), false),
+    port: finish(() => atlas("port", "albedo", paintPort)),
+    portGlow: finish(() => atlas("port", "glow", paintPort), false),
+    edgeGlow: finish(() => paintEdgeGlow(), false),
+    halo: finish(() => paintHalo(), false),
   };
 }
 

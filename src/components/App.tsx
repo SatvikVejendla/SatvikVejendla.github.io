@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
+import { gpuTier } from "@/lib/gpu";
 import { introFlight, startNav } from "@/lib/nav";
 import { useApp } from "@/lib/store";
 import { Chrome } from "./ui/Chrome";
@@ -10,17 +11,10 @@ import { Palette } from "./ui/Palette";
 import { Stage } from "./ui/Stage";
 import { Toast } from "./ui/Toast";
 
-const Scene = dynamic(() => import("./scene/Scene"), { ssr: false });
-
-function hasWebGL() {
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return !!gl;
-  } catch {
-    return false;
-  }
-}
+const loadScene = () => import("./scene/Scene");
+const Scene = dynamic(loadScene, { ssr: false });
+// Fetch the 3D code alongside the page's own, rather than after it has run.
+if (typeof window !== "undefined") void loadScene();
 
 export function App() {
   const fault = useApp((s) => s.fault);
@@ -32,7 +26,7 @@ export function App() {
   }, [booted]);
 
   useEffect(() => {
-    if (!hasWebGL()) useApp.getState().set({ fault: true, ready: true });
+    if (gpuTier() === "none") useApp.getState().set({ fault: true, ready: true });
   }, []);
 
   return (

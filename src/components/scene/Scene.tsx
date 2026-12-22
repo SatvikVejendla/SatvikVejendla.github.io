@@ -9,10 +9,11 @@ import {
   ToneMapping,
   Vignette,
 } from "@react-three/postprocessing";
-import { BlendFunction, ToneMappingMode } from "postprocessing";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { BlendFunction, type EffectComposer as Composer, ToneMappingMode } from "postprocessing";
+import { memo, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { cam } from "@/lib/anchors";
+import { gpuTier } from "@/lib/gpu";
 import { makeRoutes } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { CameraRig } from "./CameraRig";
@@ -21,6 +22,7 @@ import { Selector } from "./Selector";
 import { Package } from "./Package";
 import { Pulses } from "./Pulses";
 import { makeTextures } from "./textures";
+import { Warm } from "./Warm";
 
 /** The key light and its shadow frustum follow the shot around the board. */
 function KeyLight() {
@@ -65,7 +67,8 @@ function Ready() {
   return null;
 }
 
-function World({ low }: { low: boolean }) {
+/** Memoised: re-rendering it would shoot and filter the environment all over again. */
+const World = memo(function World({ low, composer, onWarm }: { low: boolean; composer: RefObject<Composer | null>; onWarm: () => void }) {
   const routes = useMemo(() => makeRoutes(), []);
   const tex = useMemo(() => makeTextures(routes, low), [routes, low]);
 
@@ -112,26 +115,10 @@ function World({ low }: { low: boolean }) {
 
       <CameraRig />
       <Ready />
+      <Warm tex={tex} composer={composer} onDone={onWarm} />
     </>
   );
-}
-
-/**
- * Software rasterisers (no GPU, remote desktops, some VMs) get a lighter
- * pipeline rather than a slideshow. `?quality=low|high` forces either.
- */
-function detectTier(): "low" | "high" {
-  const forced = new URLSearchParams(location.search).get("quality");
-  if (forced === "low" || forced === "high") return forced;
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    const ext = gl?.getExtension("WEBGL_debug_renderer_info");
-    const name = ext ? String(gl!.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    if (/swiftshader|basic render|llvmpipe|software|softpipe/i.test(name)) return "low";
-  } catch {}
-  return "high";
-}
+});
 
 /** Part markings are drawn with the page's fonts, so wait for them. */
 function useFonts() {
@@ -152,15 +139,21 @@ function useFonts() {
 
 export default function Scene() {
   const fonts = useFonts();
-  const [tier] = useState(detectTier);
+  const [tier] = useState(gpuTier);
   const low = tier === "low";
   const [dpr, setDpr] = useState(low ? 0.75 : 1.5);
   const [ms, setMs] = useState(low ? 0 : 4);
+  // Nothing is drawn until the shaders are in: the first frame would stall on them.
+  const [warm, setWarm] = useState(false);
+  const composer = useRef<Composer>(null);
+  const onWarm = useCallback(() => setWarm(true), []);
 
   return (
     <Canvas
+      frameloop={warm ? "always" : "never"}
       dpr={dpr}
-      shadows={low ? false : "soft"}
+      // three now turns "soft" into this on the first frame, rebuilding every shader.
+      shadows={low ? false : "percentage"}
       camera={{ position: [0, 60, 80], fov: 30, near: 0.5, far: 900 }}
       gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       style={{ touchAction: "none" }}
@@ -186,8 +179,8 @@ export default function Scene() {
           setMs(0);
         }}
       />
-      {fonts && <World low={low} />}
-      <EffectComposer multisampling={ms} enableNormalPass={false}>
+      {fonts && <World low={low} composer={composer} onWarm={onWarm} />}
+      <EffectComposer ref={composer} multisampling={ms} enableNormalPass={false}>
         <Bloom intensity={0.9} luminanceThreshold={0.85} luminanceSmoothing={0.2} mipmapBlur radius={0.72} />
         <Vignette eskil={false} offset={0.28} darkness={0.72} />
         <ToneMapping mode={ToneMappingMode.AGX} />
