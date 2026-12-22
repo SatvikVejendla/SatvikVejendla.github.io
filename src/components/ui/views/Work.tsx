@@ -4,18 +4,22 @@ import { AnimatePresence, motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { EXPERIENCE, type Job } from "@/lib/data";
 import { useApp } from "@/lib/store";
-import { Chip, Logo, RoomHeader, Sheet, useNarrow, usePin, span, when } from "./shared";
+import { Chip, Logo, RoomHeader, Sheet, useNarrow, usePin, when } from "./shared";
 
 const Y0 = 2020.5;
 const Y1 = 2027.2;
 
-/** When the picked role ran, popped up over its block on a lead. The rest keep theirs to themselves. */
+/**
+ * When the picked role ran, on a card standing on a lead out of the back of
+ * its block. The rest keep theirs to themselves.
+ */
 function Dates() {
   const job = useApp((s) => s.job);
   const refs = usePin<HTMLDivElement>(
     EXPERIENCE.map((_, i) => `vrm-${i}`),
     (el, p) => {
-      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, calc(-100% - 2.6vh))`;
+      // In the plane of its block, so the two read as one piece. It starts at the back edge, clear of the name.
+      el.style.transform = `matrix(1, ${p.rise}, ${p.lean}, 1, ${p.x}, ${p.y}) translate(-50%, calc(-100% - 2.6vh))`;
       el.style.visibility = p.on ? "visible" : "hidden";
     },
   );
@@ -23,6 +27,7 @@ function Dates() {
     <>
       {EXPERIENCE.map((j, i) => {
         const on = i === job;
+        const now = /present/i.test(j.end);
         return (
           <div
             key={j.id}
@@ -30,17 +35,33 @@ function Dates() {
               refs.current[i] = el;
             }}
             aria-hidden={!on}
-            className="pointer-events-none absolute top-0 left-0 flex flex-col items-center"
+            className="pointer-events-none absolute top-0 left-0 flex origin-top-left flex-col items-center"
           >
-            {/* The lead grows out of the back of the block, clear of its name, then the tag opens on the end of it. */}
-            <span
-              className={`px-3 py-1.5 font-mono text-[clamp(12px,min(1.05vw,1.7vh),16px)] font-medium whitespace-nowrap text-black ${on ? "translate-y-0 scale-100 opacity-100 transition-all delay-100 duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]" : "translate-y-3 scale-75 opacity-0"}`}
-              style={{ background: j.color, boxShadow: `0 0 18px -2px ${j.color}aa` }}
+            {/* The lead grows first, then the card opens upward on the end of it. */}
+            <div
+              className={`panel origin-bottom !bg-[#09090a]/92 px-[clamp(12px,1.2vw,20px)] py-[clamp(7px,1.25vh,14px)] whitespace-nowrap ${on ? "translate-y-0 opacity-100 transition-[translate,opacity] delay-100 duration-300 ease-out" : "translate-y-3 opacity-0"}`}
+              style={{ "--tick": j.color, borderColor: `color-mix(in srgb, ${j.color} 45%, transparent)` } as CSSProperties}
             >
-              {span(j.start, j.end)}
-            </span>
+              <p className="wide flex items-center gap-[0.55em] text-[clamp(14px,min(1.4vw,2.35vh),25px)] leading-none font-bold text-ink uppercase">
+                {j.start}
+                <span className="h-[2px] w-[1em]" style={{ background: j.color }} />
+                <span style={now ? { color: j.color } : undefined}>{now ? "Now" : j.end}</span>
+              </p>
+              <div
+                className={`grid ${on ? "grid-rows-[1fr] opacity-100 transition-all delay-200 duration-300 ease-out" : "grid-rows-[0fr] opacity-0"}`}
+              >
+                <div className="min-h-0 overflow-hidden">
+                  <p
+                    className="mt-[clamp(5px,0.95vh,11px)] border-t border-white/15 pt-[clamp(3px,0.7vh,8px)] text-[clamp(12.5px,min(1vw,1.65vh),17px)] leading-[1.3] font-medium"
+                    style={{ color: `color-mix(in srgb, ${j.color} 68%, white)` }}
+                  >
+                    {j.role}
+                  </p>
+                </div>
+              </div>
+            </div>
             <span
-              className={`h-[3.6vh] w-px origin-bottom ${on ? "scale-y-100 transition-transform duration-200 ease-out" : "scale-y-0"}`}
+              className={`h-[3.4vh] w-px origin-bottom ${on ? "scale-y-100 transition-transform duration-200 ease-out" : "scale-y-0"}`}
               style={{ background: j.color }}
             />
           </div>
