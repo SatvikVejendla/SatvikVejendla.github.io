@@ -97,7 +97,7 @@ function StaticMirror() {
         {FAVORITES.map((f) => (
           <li key={f.reg}>
             Favorite {f.label.toLowerCase()}: {f.value} (
-            {f.facts.map((x) => `${x.value} ${x.label}`).join(", ")}).
+            {f.facts.map((x) => [x.value, x.label].filter(Boolean).join(" ")).join(", ")}).
             Runners-up: {f.runners.join(", ")}
           </li>
         ))}

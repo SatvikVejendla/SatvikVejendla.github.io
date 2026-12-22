@@ -48,15 +48,17 @@ function Card({ i, pinned = false }: { i: number; pinned?: boolean }) {
               const split = pinned && f.facts.length > 1;
               return (
                 <div
-                  key={x.label}
+                  key={x.value}
                   className={`flex-1 pt-2.5 ${split ? "" : "flex flex-wrap items-baseline gap-x-2 gap-y-1"} ${pinned || k === 0 ? `mt-3 ${SHORT_FACT} border-t border-white/15` : ""}`}
                 >
                   <dd className="wide text-[clamp(16px,1.5vw,25px)] leading-none font-bold text-ember-2">{x.value}</dd>
-                  <dt
-                    className={`leading-snug text-ink-2 ${pinned ? "text-[13.5px]" : "text-[12.5px]"} ${split ? "mt-1.5" : "min-w-0"}`}
-                  >
-                    {x.label}
-                  </dt>
+                  {x.label && (
+                    <dt
+                      className={`leading-snug text-ink-2 ${pinned ? "text-[13.5px]" : "text-[12.5px]"} ${split ? "mt-1.5" : "min-w-0"}`}
+                    >
+                      {x.label}
+                    </dt>
+                  )}
                 </div>
               );
             })}
@@ -77,22 +79,19 @@ function Card({ i, pinned = false }: { i: number; pinned?: boolean }) {
   );
 }
 
-/** The Steam profile as one more line of the datasheet, like the specs on the index. */
-function SteamRow() {
+/** Plain and unmistakable: lit, underlined, and it says what it does. */
+function SteamLink() {
   return (
     <a
       href={STEAM.url}
       target="_blank"
       rel="noreferrer"
-      className="group pointer-events-auto !mt-3 flex items-center gap-3 py-2 text-ink-2 transition-colors duration-200 hover:text-ink"
+      title={STEAM.name}
+      className="group pointer-events-auto !mt-4 inline-flex items-center gap-2.5 py-1 text-[clamp(17px,1.35vw,21px)] font-medium text-ember-2 transition-colors duration-200 hover:text-white"
     >
-      <Steam className="size-[22px] shrink-0 transition-colors duration-200 group-hover:text-ember-2" />
-      <span className="text-[clamp(16px,1.2vw,19px)]">Steam</span>
-      <span className="relative h-px flex-1 border-t border-dotted border-white/25">
-        <span className="absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-ember transition-transform duration-500 ease-out group-hover:scale-x-100" />
-      </span>
-      <span className="text-[clamp(16px,1.2vw,19px)] font-medium text-ink">{STEAM.name}</span>
-      <ArrowUpRight className="size-5 shrink-0 transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ember-2" />
+      <Steam className="size-[1.3em] shrink-0" />
+      <span className="underline decoration-ember decoration-2 underline-offset-[6px]">Find me on Steam</span>
+      <ArrowUpRight className="size-[1.1em] shrink-0 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
     </a>
   );
 }
@@ -167,7 +166,7 @@ export function Life() {
           {p}
         </p>
       ))}
-      <SteamRow />
+      <SteamLink />
     </div>
   );
 

@@ -631,7 +631,7 @@ type Favorite = {
   label: string;
   value: string;
   /** What the card opens up to say when it is pointed at. */
-  facts: { value: string; label: string }[];
+  facts: { value: string; label?: string }[];
   /** Second to fourth place. */
   runners: string[];
 };
@@ -668,7 +668,7 @@ export const FAVORITES: Favorite[] = [
     reg: "R3",
     label: "SHOW",
     value: "Arcane",
-    facts: [{ value: "1st", label: "streaming series to win the animation Emmy" }],
+    facts: [{ value: "Need I say more?" }],
     runners: ["Loki", "How I Met Your Mother", "You"],
   },
 ];
