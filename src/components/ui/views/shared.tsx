@@ -162,8 +162,5 @@ export function when(s: string) {
   return Number(y) + (mi < 0 ? 0 : mi) / 12;
 }
 
-export const years = (start: string, end: string) => {
-  const a = start.slice(-4);
-  const b = /present/i.test(end) ? "now" : end.slice(-4);
-  return a === b ? a : `${a}–${b}`;
-};
+/** "Jun 2025 – Aug 2025". */
+export const span = (start: string, end: string) => `${start} – ${/present/i.test(end) ? "Now" : end}`;

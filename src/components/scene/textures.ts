@@ -446,12 +446,6 @@ const SILK = "rgba(222,224,228,0.8)";
 const SILK_DIM = "rgba(222,224,228,0.46)";
 const ink = (mode: Mode, a = 1) => (mode === "glow" ? `rgba(255,255,255,${a})` : a >= 0.9 ? SILK : SILK_DIM);
 
-const years = (start: string, end: string) => {
-  const a = start.slice(-4);
-  const b = /present/i.test(end) ? "NOW" : end.slice(-4);
-  return a === b ? a : `${a} — ${b}`;
-};
-
 /** Power-stage choke: a ferrite block, marked with the role it stands for. */
 const paintChoke: Painter = (ctx, w, h, i, mode, r) => {
   const j = EXPERIENCE[i];
@@ -469,9 +463,9 @@ const paintChoke: Painter = (ctx, w, h, i, mode, r) => {
   ctx.fillStyle = ink(mode, 0.5);
   font(ctx, 500, 26, "mono");
   ctx.textAlign = "left";
-  ctx.fillText(`PH${String(EXPERIENCE.length - i).padStart(2, "0")}`, 54, 84);
+  ctx.fillText("R22", 54, 84);
   ctx.textAlign = "right";
-  ctx.fillText("R22 · 70A", w - 54, 84);
+  ctx.fillText("70A", w - 54, 84);
 
   ctx.textAlign = "center";
   ctx.fillStyle = ink(mode, 1);
@@ -484,7 +478,7 @@ const paintChoke: Painter = (ctx, w, h, i, mode, r) => {
 
   ctx.fillStyle = ink(mode, 0.5);
   font(ctx, 500, 28, "mono");
-  ctx.fillText(years(j.start, j.end), w / 2, h - 108);
+  ctx.fillText(`${j.start} — ${j.end}`.toUpperCase(), w / 2, h - 108);
   font(ctx, 500, 20, "mono");
   ctx.fillText((j.team ?? j.role).toUpperCase().slice(0, 26), w / 2, h - 70);
 };

@@ -62,7 +62,7 @@ export const VIEWS: View[] = [
   },
   {
     id: "work",
-    label: "Work",
+    label: "Experience",
     part: "Power stage",
     ref: "L1–L7",
     wide: { target: [-6, 1.2, -24], dist: 76, az: -2, el: 38, fov: 30, fx: 0, fy: 0.19 },
@@ -86,9 +86,11 @@ export const VIEWS: View[] = [
     label: "Skills",
     part: "GPC array",
     ref: "U1",
-    wide: { target: [0.9, 1.1, 0], dist: 23, az: 8, el: 62, fov: 34, fx: -0.2, fy: 0.02 },
+    wide: { target: [0.9, 1.1, 0], dist: 25.5, az: 8, el: 62, fov: 34, fx: -0.21, fy: 0.055 },
     narrow: { target: [0.9, 1.1, 0], dist: 36, az: 0, el: 70, fov: 38, fx: 0, fy: 0.2 },
-    follow: 0.3,
+    // Barely leans: all six clusters have to stay in shot whichever is picked.
+    follow: 0.08,
+    nfollow: 0.3,
   },
   {
     id: "education",

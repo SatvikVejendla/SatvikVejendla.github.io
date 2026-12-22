@@ -90,7 +90,7 @@ function SteamLink() {
       target="_blank"
       rel="noreferrer"
       aria-label={`${STEAM.name} on Steam`}
-      className="group pointer-events-auto !mt-5 block w-fit transition-[filter] duration-300 [filter:drop-shadow(0_0_7px_rgb(255_90_31/0.45))] hover:[filter:drop-shadow(0_0_16px_rgb(255_90_31/0.9))]"
+      className="group pointer-events-auto !mt-5 block w-fit transition-[filter] duration-300 [filter:drop-shadow(0_0_5px_rgb(255_90_31/0.28))] hover:[filter:drop-shadow(0_0_10px_rgb(255_90_31/0.55))]"
     >
       {/* A clip can't carry a border, so the outline is the same shape a size up. */}
       <span className="block bg-ember-2 p-[2px]" style={{ clipPath: PORT_SHAPE }}>

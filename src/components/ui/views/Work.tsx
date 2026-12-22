@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { EXPERIENCE, type Job } from "@/lib/data";
 import { useApp } from "@/lib/store";
-import { Chip, Logo, pad, RoomHeader, Sheet, useNarrow, usePin, when, years } from "./shared";
+import { Chip, Logo, RoomHeader, Sheet, useNarrow, usePin, span, when } from "./shared";
 
 const Y0 = 2020.5;
 const Y1 = 2027.2;
@@ -36,11 +36,10 @@ function Pins() {
             className="pointer-events-auto absolute top-0 left-0 flex flex-col items-center"
           >
             <span
-              className={`flex items-center gap-2 border px-2 py-1 font-mono text-[10.5px] whitespace-nowrap transition-colors duration-300 ${on ? "text-black" : "border-white/15 bg-[#060607]/80 text-ink-2 hover:border-white/40 hover:text-ink"}`}
+              className={`border px-2 py-1 font-mono text-[clamp(9.5px,1.25vh,12px)] whitespace-nowrap transition-colors duration-300 ${on ? "text-black" : "border-white/15 bg-[#060607]/80 text-ink-2 hover:border-white/40 hover:text-ink"}`}
               style={on ? { background: j.color, borderColor: j.color, boxShadow: `0 0 18px -2px ${j.color}aa` } : undefined}
             >
-              <span className={on ? "text-black/60" : "text-ink-3"}>PH{pad(EXPERIENCE.length - i)}</span>
-              {years(j.start, j.end)}
+              {span(j.start, j.end)}
             </span>
             <span className="h-[46px] w-px bg-white/25 transition-colors duration-300" style={on ? { background: j.color } : undefined} />
           </button>

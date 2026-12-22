@@ -143,8 +143,8 @@ export function Skills() {
         style={{ background: "linear-gradient(90deg, rgb(6 6 7 / 0.95) 0%, rgb(6 6 7 / 0.7) 34%, transparent 50%)" }}
       />
       <Tags />
-      <div className="absolute top-[13vh] left-[5vw] w-[min(560px,40vw)]">
-        <RoomHeader n={4}>
+      <div className="absolute top-[13vh] left-[5vw] w-[min(660px,40vw)]">
+        <RoomHeader n={4} size="text-[clamp(40px,min(4.6vw,7.2vh),76px)]">
           The <em>toolkit</em>
         </RoomHeader>
         <p className="rise mt-5 max-w-[26rem] text-[14.5px] leading-relaxed text-ink-2">
