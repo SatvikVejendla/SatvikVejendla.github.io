@@ -8,8 +8,9 @@ export type Pin = {
   y: number;
   on: boolean;
   /**
-   * For the ports, how their face sits on screen: the rise of its level edges
-   * per pixel across, and the drift of its upright edges per pixel down.
+   * How the part sits on screen, for labels that line up with it: the rise of
+   * its level edges per pixel across, and (ports only) the drift of its
+   * upright edges per pixel down.
    */
   rise: number;
   lean: number;

@@ -97,10 +97,12 @@ export const VIEWS: View[] = [
     label: "Education",
     part: "Boot ROMs",
     ref: "U20–U21",
-    wide: { target: [-35, 0.9, -1], dist: 50, az: -14, el: 54, fov: 32, fx: -0.2, fy: 0.03 },
+    // Square on, so the classes fanning out of each ROM run level with it.
+    wide: { target: [-35, 0.9, -1], dist: 50, az: 0, el: 54, fov: 32, fx: -0.145, fy: 0.03 },
     narrow: { target: [-35, 0.9, -1], dist: 66, az: -12, el: 56, fov: 36, fx: 0, fy: 0.2 },
     follow: 0.12,
     nfollow: 0.3,
+    fit: 1.75,
   },
   {
     id: "life",
@@ -121,6 +123,7 @@ export const VIEWS: View[] = [
     wide: { target: [-8, 0.3, 30], dist: 44, az: 0, el: 34, fov: 32, fx: 0, fy: -0.16 },
     narrow: { target: [-8, 0.3, 30], dist: 74, az: 0, el: 30, fov: 36, fx: 0, fy: -0.06 },
     follow: 0,
+    fit: 1.6,
   },
 ];
 

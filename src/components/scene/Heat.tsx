@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { agxInverse } from "@/lib/agx";
 import { damp } from "@/lib/anim";
-import { BLOCKS, CHOKE, DIE, DIE_D, DIE_W, MEM, PORT, QFP, type Block } from "@/lib/chip";
+import { BLOCKS, CHOKE, DIE, DIE_D, DIE_W, FINGERS, MEM, PORT, QFP, type Block } from "@/lib/chip";
 import { EDUCATION, EXPERIENCE, PROJECTS } from "@/lib/data";
 import { goToId } from "@/lib/nav";
 import { useApp } from "@/lib/store";
@@ -63,6 +63,7 @@ export function selectBlock(b: Block) {
   if (b.group === "skills") s.set({ skill: b.index });
   if (b.group === "education") s.set({ school: b.index });
   if (b.group === "life") s.set({ fav: b.index });
+  if (b.group === "contact") s.set({ lane: b.index });
 }
 
 /** The index currently selected in a room, if any. */
@@ -72,6 +73,7 @@ export function selected(group: Block["group"], s: ReturnType<typeof useApp.getS
   if (group === "skills") return s.skill;
   if (group === "education") return s.school;
   if (group === "life") return s.fav;
+  if (group === "contact") return s.lane;
   return null;
 }
 
@@ -84,8 +86,7 @@ function heatTarget(b: Block, s: ReturnType<typeof useApp.getState>, time: numbe
     h = 0.7 * Math.pow(w, 14);
   } else if (b.group === v) {
     const sel = selected(b.group, s);
-    if (v === "contact") h = 1;
-    else if (sel === null) h = 0.4;
+    if (sel === null) h = v === "contact" ? 1 : 0.4;
     else if (b.index === sel) h = 1;
     else if (v === "projects" && s.filter !== "ALL" && PROJECTS[b.index]?.category === s.filter) h = 0.35;
     else h = 0.02;
@@ -144,8 +145,10 @@ function build(b: Block, i: number, tex: Textures): Omit<Item, "heat" | "fill"> 
     hit = { geo: new THREE.BoxGeometry(PORT.x1 - PORT.x0, PORT.h, PORT.w), pos: [cx, PORT.h / 2, cz] };
   } else if (b.kind === "edge") {
     map = tex.edgeGlow;
-    glow = { geo: new THREE.PlaneGeometry(w, d), pos: [cx, 0.03, cz], rot: FLAT };
-    halo = { pos: [cx, 0.012, cz - 1], scale: [w * 1.15, 12, 1] };
+    const span = FINGERS.x1 - FINGERS.x0;
+    const geo = uvRect(new THREE.PlaneGeometry(w, d), [(b.x0 - FINGERS.x0) / span, (b.x1 - FINGERS.x0) / span, 0, 1]);
+    glow = { geo, pos: [cx, 0.03, cz], rot: FLAT };
+    halo = { pos: [cx, 0.012, cz - 1], scale: [w * 1.8, 12, 1] };
     hit = { geo: new THREE.BoxGeometry(w, 0.1, d), pos: [cx, 0.03, cz] };
   } else {
     const kind = b.kind as "choke" | "mem" | "qfp";

@@ -24,6 +24,8 @@ type State = {
   skill: number;
   school: number | null;
   fav: number | null;
+  /** The contact link picked out on the edge connector; null lights all of it. */
+  lane: number | null;
 
   /** Block id the pointer is over in 3D or in a callout. */
   hover: string | null;
@@ -48,6 +50,7 @@ export const useApp = create<State>((set) => ({
   skill: 0,
   school: 0,
   fav: 0,
+  lane: 0,
   hover: null,
   palette: false,
   toast: null,
