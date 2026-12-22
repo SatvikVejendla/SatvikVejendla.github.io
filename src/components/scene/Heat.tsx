@@ -35,7 +35,7 @@ function shade(hex: string, k: number) {
   return `#${c.map((x) => x.toString(16).padStart(2, "0")).join("")}`;
 }
 
-function brandFill(b: Block, dim = 1): THREE.Color | null {
+function brandFill(b: Block): THREE.Color | null {
   const hex = b.group === "work" ? EXPERIENCE[b.index]?.color : b.group === "education" ? EDUCATION[b.index]?.color : null;
   if (!hex) return null;
   // The post chain tone-maps with AgX, which drains strong colours (scarlet
@@ -48,7 +48,6 @@ function brandFill(b: Block, dim = 1): THREE.Color | null {
     k -= 0.04;
     v = agxInverse(shade(hex, k));
   }
-  if (dim < 1) v = agxInverse(shade(hex, k * dim));
   return new THREE.Color(v[0], v[1], v[2]);
 }
 
@@ -108,15 +107,12 @@ type Item = {
   material: THREE.MeshBasicMaterial;
   /** Brand-colour paint over the part's top, faded in while it's selected. */
   fillMat: THREE.MeshBasicMaterial | null;
-  /** The same paint down its four sides, a touch darker so it still reads as a block. */
-  wrap: { geo: THREE.BufferGeometry; pos: [number, number, number]; mats: THREE.MeshBasicMaterial[] } | null;
   fill: number;
   haloMat: THREE.MeshBasicMaterial;
   heat: number;
   seed: number;
 };
 
-const UNPAINTED = new THREE.MeshBasicMaterial({ visible: false });
 const FLAT: [number, number, number] = [-Math.PI / 2, 0, 0];
 
 function build(b: Block, i: number, tex: Textures): Omit<Item, "heat" | "fill"> {
@@ -177,13 +173,11 @@ function build(b: Block, i: number, tex: Textures): Omit<Item, "heat" | "fill"> 
     depthWrite: false,
     toneMapped: false,
   });
-  const paint = (dim: number) => {
-    const color = brandFill(b, dim);
-    // Unlit: the studio lighting's sheen was washing the colour out to pink.
-    return (
-      color &&
+  const brand = brandFill(b);
+  const fillMat = brand
+    ? // Unlit: the studio lighting's sheen was washing the colour out to pink.
       new THREE.MeshBasicMaterial({
-        color,
+        color: brand,
         toneMapped: false,
         transparent: true,
         opacity: 0,
@@ -191,22 +185,8 @@ function build(b: Block, i: number, tex: Textures): Omit<Item, "heat" | "fill"> 
         polygonOffset: true,
         polygonOffsetFactor: -1,
       })
-    );
-  };
-  const fillMat = paint(1);
-  const flank = paint(0.72);
-  const front = paint(0.84);
-  let wrap: Item["wrap"] = null;
-  if (flank && front) {
-    const foot = b.kind === "qfp" ? 0.15 : 0;
-    // Box face order: +x, -x, +y, -y, +z, -z. The top has its own paint.
-    wrap = {
-      geo: new THREE.BoxGeometry(w + 0.02, b.y - foot, d + 0.02),
-      pos: [cx, (b.y + foot) / 2, cz],
-      mats: [flank, flank, UNPAINTED, UNPAINTED, front, front],
-    };
-  }
-  return { b, glow, halo, hit, material, fillMat, wrap, haloMat, seed: Math.sin(i * 91.7) * 0.5 + 0.5 };
+    : null;
+  return { b, glow, halo, hit, material, fillMat, haloMat, seed: Math.sin(i * 91.7) * 0.5 + 0.5 };
 }
 
 const HIT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -250,11 +230,6 @@ export function Heat({ tex }: { tex: Textures }) {
         it.fill = damp(it.fill, on ? 1 : 0, on ? 9 : 6, dt);
         it.fillMat.opacity = it.fill;
         it.fillMat.visible = it.fill > 0.005;
-        for (const m of it.wrap?.mats ?? []) {
-          if (m === UNPAINTED) continue;
-          m.opacity = it.fill;
-          m.visible = it.fillMat.visible;
-        }
       }
     }
   });
@@ -300,9 +275,6 @@ export function Heat({ tex }: { tex: Textures }) {
               renderOrder={1.5}
               raycast={noRay}
             />
-          )}
-          {it.wrap && (
-            <mesh geometry={it.wrap.geo} material={it.wrap.mats} position={it.wrap.pos} renderOrder={1.5} raycast={noRay} />
           )}
           {it.halo && (
             <mesh

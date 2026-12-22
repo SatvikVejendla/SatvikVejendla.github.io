@@ -36,14 +36,10 @@ function Tags() {
             onPointerEnter={() => set({ skill: i, hover: `gpc-${i}` })}
             onPointerLeave={() => set({ hover: null })}
             onClick={() => set({ skill: i })}
-            className={`pointer-events-auto absolute top-0 left-0 flex items-stretch transition-colors duration-200 ${on ? "border border-ember bg-[#170b06]/90" : "outline-box hover:border-white/40"}`}
+            className={`pointer-events-auto absolute top-0 left-0 flex flex-col items-start px-[0.8em] py-[0.45em] text-left text-[clamp(14px,2.1vh,22px)] transition-colors duration-200 ${on ? "border border-ember bg-[#170b06]/90" : "outline-box hover:border-white/40"}`}
           >
-            <span className={`grid place-items-center px-1.5 font-mono text-[9.5px] ${on ? "bg-ember text-black" : "border-r border-white/10 text-ink-3"}`}>
-              GPC{i}
-            </span>
-            <span className={`px-2.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap ${on ? "text-ink" : "text-ink-2"}`}>
-              {title(c.label)}
-            </span>
+            <span className={`font-mono text-[max(9.5px,0.56em)] leading-tight ${on ? "text-ember" : "text-ink-3"}`}>GPC{i}</span>
+            <span className="leading-tight font-semibold whitespace-nowrap text-ink">{title(c.label)}</span>
           </button>
         );
       })}
@@ -105,7 +101,7 @@ function Switcher() {
             onPointerEnter={() => set({ skill: i, hover: `gpc-${i}` })}
             onPointerLeave={() => set({ hover: null })}
             onClick={() => set({ skill: i })}
-            className={`flex items-center justify-between px-3 py-2.5 text-left text-[12.5px] transition-colors ${on ? "bg-ember text-black" : "bg-[#09090a] text-ink-2 hover:text-ink"}`}
+            className={`flex items-center justify-between px-3 py-2.5 text-left text-[clamp(15px,1.2vw,18px)] font-medium transition-colors ${on ? "bg-ember text-black" : "bg-[#09090a] text-ink-2 hover:text-ink"}`}
           >
             {title(c.label)}
             <span className={`font-mono text-[10px] ${on ? "text-black/60" : "text-ink-3"}`}>GPC{i}</span>
