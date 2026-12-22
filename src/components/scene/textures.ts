@@ -577,7 +577,7 @@ const paintPort: Painter = (ctx, w, h, i, mode) => {
   const pins = y0 + (y1 - y0) * 0.17;
   const mark = (fill: string) => {
     const word = FAVORITES[i].label;
-    const px = fit(ctx, word, x1 - x0 - 170, 64, 800, "display", true);
+    const px = fit(ctx, word, x1 - x0 - 150, 78, 800, "display", true);
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = fill;

@@ -35,7 +35,8 @@ export function Contact() {
           <em className="whitespace-nowrap">off-chip</em>
         </RoomHeader>
         <p className="rise mt-6 max-w-[32rem] text-[15.5px] leading-relaxed text-ink-2 md:text-[16.5px]">
-          Four lanes out to the host. Happy to talk GPUs, ML systems, hobbies, or what&apos;s next.
+          Four lanes out to the host. Happy to talk GPUs, ML systems, video games, hobbies,
+          or what&apos;s next.
         </p>
 
         <div className="rise pointer-events-auto mt-8 flex flex-col items-center gap-2 sm:flex-row">

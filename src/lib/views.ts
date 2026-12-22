@@ -105,7 +105,7 @@ export const VIEWS: View[] = [
     label: "Life",
     part: "Display outputs",
     ref: "J1–J4",
-    wide: { target: [-64, 1.3, -6], dist: 50, az: -98, el: 18, fov: 30, fx: 0, fy: -0.14 },
+    wide: { target: [-64, 1.3, -6], dist: 50, az: -98, el: 18, fov: 30, fx: 0, fy: -0.175 },
     narrow: { target: [-64, 1.4, -6], dist: 92, az: -100, el: 24, fov: 36, fx: 0, fy: 0.18 },
     follow: 0.15,
   },

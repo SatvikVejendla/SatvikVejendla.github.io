@@ -1,7 +1,8 @@
 "use client";
 
-import { FAVORITES, PERSONAL_BLURB } from "@/lib/data";
+import { FAVORITES, PERSONAL_BLURB, STEAM_URL } from "@/lib/data";
 import { useApp } from "@/lib/store";
+import { ArrowUpRight, Steam } from "../icons";
 import { RoomHeader, Sheet, useNarrow, usePin } from "./shared";
 
 const PORT_NAME = ["DP 1.4", "DP 1.4", "DP 1.4", "HDMI 2.1"];
@@ -16,19 +17,19 @@ function Card({ i, pinned = false }: { i: number; pinned?: boolean }) {
     <article
       onPointerEnter={() => set({ fav: i, hover: `port-${i}` })}
       onPointerLeave={() => set({ hover: null })}
-      className={`panel pointer-events-auto flex flex-col justify-between gap-3 p-4 transition-colors duration-200 ${on ? "panel-hot" : ""} ${pinned ? "w-[min(230px,17vw)]" : "min-h-[112px]"}`}
+      className={`panel pointer-events-auto flex flex-col justify-between gap-3 p-4 transition-colors duration-200 ${on ? "panel-hot" : ""} ${pinned ? "w-[clamp(200px,19vw,320px)]" : "min-h-[112px]"}`}
     >
       {pinned ? (
         <span className="sr-only">{f.label}</span>
       ) : (
         <div className="flex items-center justify-between gap-3">
-          <span className="label">{f.label}</span>
-          <span className={`font-mono text-[10px] ${on ? "text-ember" : "text-ink-3"}`}>
+          <span className="label !text-[12px]">{f.label}</span>
+          <span className={`font-mono text-[11px] ${on ? "text-ember" : "text-ink-3"}`}>
             J{i + 1} · {PORT_NAME[i]}
           </span>
         </div>
       )}
-      <p className="wide text-[clamp(16px,1.35vw,21px)] leading-[1.05] font-bold uppercase">{f.value}</p>
+      <p className="wide text-[clamp(18px,1.65vw,28px)] leading-[1.05] font-bold uppercase">{f.value}</p>
     </article>
   );
 }
@@ -66,10 +67,19 @@ export function Life() {
   const copy = (
     <div className="space-y-3">
       {PERSONAL_BLURB.map((p, i) => (
-        <p key={i} className="text-[15px] leading-relaxed text-ink-2 md:text-[15.5px]">
+        <p key={i} className="text-[16.5px] leading-relaxed text-ink-2 md:text-[clamp(17px,1.35vw,21px)]">
           {p}
         </p>
       ))}
+      <a
+        href={STEAM_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="btn btn-lg group pointer-events-auto !mt-5"
+      >
+        <Steam className="size-5" /> Steam profile
+        <ArrowUpRight className="size-[18px] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </a>
     </div>
   );
 
@@ -96,11 +106,11 @@ export function Life() {
       <div
         className="absolute inset-0"
         style={{
-          background: "linear-gradient(180deg, rgb(6 6 7 / 0.94) 0%, rgb(6 6 7 / 0.75) 26%, transparent 46%)",
+          background: "linear-gradient(180deg, rgb(6 6 7 / 0.94) 0%, rgb(6 6 7 / 0.84) 30%, transparent 50%)",
         }}
       />
-      <div className="absolute top-[12vh] right-[5vw] left-[5vw] grid grid-cols-[auto_minmax(0,34rem)] items-end justify-between gap-12">
-        <RoomHeader n={6}>
+      <div className="absolute top-[11.5vh] right-[5vw] left-[5vw] grid grid-cols-[auto_minmax(0,clamp(34rem,46vw,52rem))] items-start justify-between gap-12">
+        <RoomHeader n={6} size="text-[clamp(44px,5.6vw,96px)]">
           Off the
           <br />
           <em>clock</em>

@@ -621,6 +621,8 @@ export const PERSONAL_BLURB = [
   "I also love watching movies, with the Dune and Spider-Verse franchises being two of my favorites, and am always down to see the latest releases.",
 ];
 
+export const STEAM_URL = "https://steamcommunity.com/profiles/76561199102097306/";
+
 export const FAVORITES = [
   { reg: "R0", label: "MOVIE", value: "Dune: Part Two", accent: "orange" },
   {

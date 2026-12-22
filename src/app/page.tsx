@@ -8,6 +8,7 @@ import {
   PERSONAL_BLURB,
   PROJECTS,
   SKILL_CLUSTERS,
+  STEAM_URL,
 } from "@/lib/data";
 
 /**
@@ -91,6 +92,7 @@ function StaticMirror() {
       {PERSONAL_BLURB.map((p, i) => (
         <p key={i}>{p}</p>
       ))}
+      <a href={STEAM_URL}>Steam profile</a>
 
       <h2>Contact</h2>
       <ul>
