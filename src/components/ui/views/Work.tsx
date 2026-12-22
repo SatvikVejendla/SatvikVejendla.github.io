@@ -9,14 +9,13 @@ import { Chip, Logo, RoomHeader, Sheet, useNarrow, usePin, span, when } from "./
 const Y0 = 2020.5;
 const Y1 = 2027.2;
 
-/** A tag floating over each power-stage choke: the role that phase stands for. */
-function Pins() {
+/** When the picked role ran, popped up over its block on a lead. The rest keep theirs to themselves. */
+function Dates() {
   const job = useApp((s) => s.job);
-  const set = useApp((s) => s.set);
-  const refs = usePin<HTMLButtonElement>(
+  const refs = usePin<HTMLDivElement>(
     EXPERIENCE.map((_, i) => `vrm-${i}`),
     (el, p) => {
-      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, calc(-100% - 46px))`;
+      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, calc(-100% - 2.6vh))`;
       el.style.visibility = p.on ? "visible" : "hidden";
     },
   );
@@ -25,24 +24,26 @@ function Pins() {
       {EXPERIENCE.map((j, i) => {
         const on = i === job;
         return (
-          <button
+          <div
             key={j.id}
             ref={(el) => {
               refs.current[i] = el;
             }}
-            onPointerEnter={() => set({ job: i, hover: `vrm-${i}` })}
-            onPointerLeave={() => set({ hover: null })}
-            onClick={() => set({ job: i })}
-            className="pointer-events-auto absolute top-0 left-0 flex flex-col items-center"
+            aria-hidden={!on}
+            className="pointer-events-none absolute top-0 left-0 flex flex-col items-center"
           >
+            {/* The lead grows out of the back of the block, clear of its name, then the tag opens on the end of it. */}
             <span
-              className={`border px-2 py-1 font-mono text-[clamp(9.5px,1.25vh,12px)] whitespace-nowrap transition-colors duration-300 ${on ? "text-black" : "border-white/15 bg-[#060607]/80 text-ink-2 hover:border-white/40 hover:text-ink"}`}
-              style={on ? { background: j.color, borderColor: j.color, boxShadow: `0 0 18px -2px ${j.color}aa` } : undefined}
+              className={`px-3 py-1.5 font-mono text-[clamp(12px,min(1.05vw,1.7vh),16px)] font-medium whitespace-nowrap text-black ${on ? "translate-y-0 scale-100 opacity-100 transition-all delay-100 duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]" : "translate-y-3 scale-75 opacity-0"}`}
+              style={{ background: j.color, boxShadow: `0 0 18px -2px ${j.color}aa` }}
             >
               {span(j.start, j.end)}
             </span>
-            <span className="h-[46px] w-px bg-white/25 transition-colors duration-300" style={on ? { background: j.color } : undefined} />
-          </button>
+            <span
+              className={`h-[3.6vh] w-px origin-bottom ${on ? "scale-y-100 transition-transform duration-200 ease-out" : "scale-y-0"}`}
+              style={{ background: j.color }}
+            />
+          </div>
         );
       })}
     </>
@@ -178,7 +179,7 @@ export function Work() {
             "linear-gradient(0deg, rgb(6 6 7 / 0.96) 0%, rgb(6 6 7 / 0.82) 30%, rgb(6 6 7 / 0.2) 50%, transparent 60%)",
         }}
       />
-      <Pins />
+      <Dates />
 
       <div className="absolute right-[5vw] bottom-[6.2rem] left-[5vw] grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-end gap-[3vw]">
         <div>
