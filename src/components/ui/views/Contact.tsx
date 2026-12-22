@@ -23,13 +23,12 @@ const COPY: Record<string, string> = { EMAIL: "Copy address", PHONE: "Copy numbe
 const nice = (label: string) => ({ LINKEDIN: "LinkedIn", GITHUB: "GitHub" })[label] ?? label[0] + label.slice(1).toLowerCase();
 const handle = (v: string) => v.replace(/^(linkedin\.com\/in\/|github\.com\/)/, "@");
 
-const ROW = "pointer-events-auto flex w-full items-center gap-[clamp(10px,1vw,16px)] px-[clamp(12px,1.2vw,20px)] text-left";
-const MARK = "size-[clamp(20px,1.8vw,28px)] shrink-0";
-const OPTION = "py-[clamp(8px,1.75vh,20px)] leading-tight font-medium whitespace-nowrap text-ink transition-colors hover:bg-ember/25 focus-visible:bg-ember/25";
+/** The card's padding, icon and gap: the wire drops from under the icon, and its branches end under the words. */
+const COLS = "[--pad:clamp(12px,1.2vw,20px)] [--icon:clamp(20px,1.8vw,28px)] [--gap:clamp(10px,1vw,16px)]";
 
 /**
  * One card per lane of the edge connector, wired into its gold fingers. The
- * picked one opens downward, into what you can do with it.
+ * picked one's wire branches on the way down, into what you can do with it.
  */
 function Lanes() {
   const [lane, setLane] = useState(0);
@@ -56,38 +55,48 @@ function Lanes() {
             ref={(el) => {
               cards.current[i] = el;
             }}
-            className="absolute top-0 left-0 flex origin-top-left flex-col items-center"
+            className={`absolute top-0 left-0 w-[min(21.3vw,34.5vh)] origin-top-left ${COLS}`}
           >
-            <div className="relative w-[min(21.3vw,34.5vh)]">
-              <a
-                {...link(c)}
-                {...pick}
-                className={`${ROW} border py-[clamp(10px,2vh,20px)] transition-colors duration-200 ${on ? "border-ember bg-ember text-[#0a0605]" : "border-white/20 bg-[#09090a]/90 text-ink"}`}
-              >
-                <Icon className={`${MARK} ${on ? "" : "text-ink-2"}`} />
-                <span className="min-w-0">
-                  <span className={`block text-[clamp(13px,1.05vw,16px)] leading-tight ${on ? "text-black/70" : "text-ink-2"}`}>{nice(c.label)}</span>
-                  <span className="mt-0.5 block truncate text-[clamp(15px,min(1.42vw,2.35vh),24px)] leading-tight font-semibold">{handle(c.value)}</span>
-                </span>
-              </a>
-              {/* Flush with the card, and its icons and words in the card's own columns. */}
-              <div
-                className={`absolute inset-x-0 top-full z-10 origin-top border border-t-0 border-ember bg-[#0b0a0a] text-[clamp(15px,min(1.42vw,2.35vh),24px)] ${on ? "visible scale-y-100 opacity-100 transition-[transform,opacity] duration-200 ease-out" : "invisible scale-y-75 opacity-0"}`}
-              >
-                <a {...link(c)} className={`${ROW} ${OPTION}`}>
-                  <ArrowUpRight className={`${MARK} text-ember-2`} />
-                  {OPEN[c.label]}
-                </a>
-                <button
-                  onClick={() => copyText(c.value, c.copyable ? nice(c.label) : `${nice(c.label)} link`)}
-                  className={`${ROW} ${OPTION} border-t border-white/10`}
-                >
-                  <Copy className={`${MARK} text-ember-2`} />
-                  {COPY[c.label]}
-                </button>
-              </div>
+            <a
+              {...link(c)}
+              {...pick}
+              className={`pointer-events-auto flex items-center gap-(--gap) border px-(--pad) py-[clamp(10px,2vh,20px)] transition-colors duration-200 ${on ? "border-ember bg-ember text-[#0a0605]" : "border-white/20 bg-[#09090a]/90 text-ink"}`}
+            >
+              <Icon className={`size-(--icon) shrink-0 ${on ? "" : "text-ink-2"}`} />
+              <span className="min-w-0">
+                <span className={`block text-[clamp(13px,1.05vw,16px)] leading-tight ${on ? "text-black/70" : "text-ink-2"}`}>{nice(c.label)}</span>
+                <span className="mt-0.5 block truncate text-[clamp(15px,min(1.42vw,2.35vh),24px)] leading-tight font-semibold">{handle(c.value)}</span>
+              </span>
+            </a>
+            <div className="relative h-[12vh] pt-[0.7vh] text-[clamp(16px,min(1.55vw,2.5vh),26px)] leading-[1.75] whitespace-nowrap">
+              <span
+                className={`absolute inset-y-0 left-[calc(var(--pad)+var(--icon)/2)] w-px transition-colors duration-200 ${on ? "bg-ember" : "bg-white/30"}`}
+              />
+              {[0, 1].map((k) => {
+                const cls = `group relative ml-[calc(var(--pad)+var(--icon)/2)] flex items-center ${on ? "pointer-events-auto visible translate-x-0 opacity-100 transition-all duration-300 ease-out" : "invisible -translate-x-2 opacity-0"}`;
+                const style = on ? { transitionDelay: `${60 + k * 55}ms` } : undefined;
+                const Mark = k ? Copy : ArrowUpRight;
+                const body = (
+                  <>
+                    <span className="mr-2 h-px w-[calc(var(--icon)/2+var(--gap)-0.5rem)] bg-ember" />
+                    <Mark className="mr-2.5 size-[0.95em] text-ember-2" />
+                    {/* The shadow keeps the board's own print from running through the words. */}
+                    <span className="relative font-medium text-ink underline decoration-transparent decoration-2 underline-offset-4 transition-colors [text-shadow:0_0_3px_#0b0807,0_0_8px_#0b0807,0_0_14px_#0b0807,0_0_20px_#0b0807] group-hover:decoration-ember">
+                      {k ? COPY[c.label] : OPEN[c.label]}
+                    </span>
+                  </>
+                );
+                return k ? (
+                  <button key={k} onClick={() => copyText(c.value, c.copyable ? nice(c.label) : `${nice(c.label)} link`)} className={cls} style={style}>
+                    {body}
+                  </button>
+                ) : (
+                  <a key={k} {...link(c)} className={cls} style={style}>
+                    {body}
+                  </a>
+                );
+              })}
             </div>
-            <span className={`h-[clamp(18px,4.4vh,44px)] w-px transition-colors duration-200 ${on ? "bg-ember" : "bg-white/30"}`} />
           </div>
         );
       })}

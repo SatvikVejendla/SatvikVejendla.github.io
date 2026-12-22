@@ -40,11 +40,12 @@ function selectedAnchor(id: string, s: ReturnType<typeof useApp.getState>) {
   return key ? ANCHORS[key] : null;
 }
 
-function destination(i: number, aspect: number, s: ReturnType<typeof useApp.getState>): Pose {
+function destination(i: number, width: number, aspect: number, s: ReturnType<typeof useApp.getState>): Pose {
   const narrow = aspect < 0.9;
   const v = VIEWS[i];
   const p = copy(narrow ? v.narrow : v.wide);
   if (!narrow && v.fit) p.dist *= Math.min(1.5, Math.max(1, v.fit / aspect));
+  if (!narrow && v.column) p.fx += Math.max(0, 0.42 - v.column / width);
   const a = selectedAnchor(v.id, s);
   const f = narrow ? (v.nfollow ?? v.follow) : v.follow;
   if (a && v.tilt) {
@@ -108,7 +109,7 @@ export function CameraRig() {
       k = 40;
     } else if (nav.anim) {
       const a = start.current;
-      const b = destination(nav.to, aspect, s);
+      const b = destination(nav.to, size.width, aspect, s);
       const t = nav.t;
       let azB = b.az;
       while (azB - a.az > 180) azB -= 360;
@@ -126,7 +127,7 @@ export function CameraRig() {
       };
       k = 26;
     } else {
-      want = destination(nav.from, aspect, s);
+      want = destination(nav.from, size.width, aspect, s);
       k = 7;
     }
 

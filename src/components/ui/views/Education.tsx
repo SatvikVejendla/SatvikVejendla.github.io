@@ -187,7 +187,7 @@ export function Education() {
     <section className="absolute inset-0">
       <div
         className="absolute inset-0"
-        style={{ background: "linear-gradient(90deg, rgb(6 6 7 / 0.95) 0%, rgb(6 6 7 / 0.8) 36%, transparent 54%)" }}
+        style={{ background: "linear-gradient(90deg, rgb(6 6 7 / 0.95) 0%, rgb(6 6 7 / 0.8) min(36%, calc(5vw + 446px)), transparent min(54%, calc(5vw + 706px)))" }}
       />
       <div
         className="scroll-thin pointer-events-auto absolute top-[12vh] bottom-[6.2rem] left-[5vw] w-[min(600px,42vw)] overflow-y-auto pr-3"

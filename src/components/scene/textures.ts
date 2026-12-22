@@ -26,7 +26,7 @@ import type { Route } from "@/lib/routes";
 
 /**
  * Procedural textures. Every surface is drawn here at load time; the
- * only image assets are the company logos. Each marked part is drawn twice from the same code: once as
+ * only image assets are the company and school logos. Each marked part is drawn twice from the same code: once as
  * the physical surface (albedo), once as a glow mask (white on black) that
  * the heat overlays sample, so a part lights up along its own markings.
  */
@@ -531,7 +531,7 @@ const paintMem: Painter = (ctx, w, h, i, mode, r) => {
   ctx.fillText(meta, w - 30, h - 32);
 };
 
-/** Boot ROM: a QFP marked with the school. */
+/** Boot ROM: a QFP marked with the degree and its dates, under the school's logo (a tile of its own, see `Marks`). */
 const paintQfp: Painter = (ctx, w, h, i, mode, r) => {
   const d = EDUCATION[i];
   if (mode === "albedo") {
@@ -546,19 +546,13 @@ const paintQfp: Painter = (ctx, w, h, i, mode, r) => {
     frame(ctx, 10, 10, w - 20, h - 20, "rgba(255,255,255,0.45)", 3);
   }
   ctx.textAlign = "center";
-  ctx.fillStyle = ink(mode, 0.5);
-  font(ctx, 500, 22, "mono");
-  ctx.fillText(`U${20 + i} · BOOT ROM ${i}`, w / 2, 70);
   ctx.fillStyle = ink(mode, 1);
-  const px = fit(ctx, d.short, w - 80, 110, 800, "display", true);
-  font(ctx, 800, px, "display", true);
-  ctx.fillText(d.short, w / 2, h / 2 + px * 0.3);
-  ctx.fillStyle = ink(mode, 0.5);
   const deg = d.degree.replace("Master's in", "M.S.").toUpperCase();
-  fit(ctx, deg, w - 80, 26, 500, "mono");
-  ctx.fillText(deg, w / 2, h / 2 + px * 0.3 + 56);
-  font(ctx, 500, 22, "mono");
-  ctx.fillText(d.span.replace(/[A-Za-z]+ /g, "").replace("Present", "NOW").toUpperCase(), w / 2, h - 60);
+  fit(ctx, deg, w - 64, 40, 700, "mono");
+  ctx.fillText(deg, w / 2, 402);
+  ctx.fillStyle = ink(mode, 0.72);
+  fit(ctx, d.span.toUpperCase(), w - 64, 34, 600, "mono");
+  ctx.fillText(d.span.replace("Present", "Now").toUpperCase(), w / 2, 456);
 };
 
 /** The mouth of a display port (three DisplayPorts and an HDMI), marked with the kind of favourite it carries. */
@@ -880,29 +874,32 @@ function paintFilm(seed: number) {
 
 /* ------------------------------------------------------------------ */
 
-/** Pixels per logo tile, and the strip of them: one per role, in order. */
+/** Pixels per logo tile. */
 const LOGO = 256;
 
-export const logoUV = (i: number): [number, number, number, number] => [i / EXPERIENCE.length, (i + 1) / EXPERIENCE.length, 0, 1];
+type Mark = { color: string; logo?: string; logoScale?: number };
+
+/** Tile `i` of a strip of `n`. */
+export const logoUV = (i: number, n: number): [number, number, number, number] => [i / n, (i + 1) / n, 0, 1];
 
 /**
- * The company logos, on the same white tiles the UI puts them on. The files
+ * A strip of logos, one per role or school in order, on the same white tiles the UI puts them on. The files
  * arrive after the first frame rather than holding it up: until then each
- * tile is blank in the company's colour.
+ * tile is blank in the brand's colour.
  */
-function logoStrip(): THREE.Texture {
-  const { c, ctx } = canvas(LOGO * EXPERIENCE.length, LOGO);
+function logoStrip(marks: readonly Mark[], vivid = 1): THREE.Texture {
+  const { c, ctx } = canvas(LOGO * marks.length, LOGO);
   const t = finish(() => {
-    EXPERIENCE.forEach((j, i) => {
+    marks.forEach((j, i) => {
       ctx.fillStyle = j.color;
       ctx.fillRect(i * LOGO, 0, LOGO, LOGO);
     });
     void Promise.all(
-      EXPERIENCE.map(async (j, i) => {
+      marks.map(async (j, i) => {
         if (!j.logo) return;
         const img = new Image();
         img.src = j.logo;
-        // A logo that won't load leaves its tile in the company's colour.
+        // A logo that won't load leaves its tile in the brand's colour.
         await img.decode().catch(() => {});
         if (!img.naturalWidth) return;
         const k = (LOGO * (j.logoScale ?? 1)) / Math.max(img.naturalWidth, img.naturalHeight);
@@ -915,6 +912,8 @@ function logoStrip(): THREE.Texture {
         ctx.fillStyle = "#fff";
         ctx.fillRect(i * LOGO, 0, LOGO, LOGO);
         ctx.imageSmoothingQuality = "high";
+        // Tone mapping drains strong colours, most of all on a large tile.
+        ctx.filter = `saturate(${vivid}) contrast(${vivid})`;
         ctx.drawImage(img, (i + 0.5) * LOGO - w / 2, (LOGO - h) / 2, w, h);
         ctx.restore();
       }),
@@ -947,7 +946,8 @@ export function makeTextures(routes: Route[], low = false) {
     qfpGlow: finish(() => atlas("qfp", "glow", paintQfp), false),
     port: finish(() => atlas("port", "albedo", paintPort)),
     portGlow: finish(() => atlas("port", "glow", paintPort), false),
-    logos: logoStrip(),
+    logos: logoStrip(EXPERIENCE),
+    schools: logoStrip(EDUCATION, 1.5),
     edgeGlow: finish(() => paintEdgeGlow(), false),
     halo: finish(() => paintHalo(), false),
   };

@@ -47,6 +47,11 @@ export type View = {
    * aspect the camera backs off in step to keep the same width in shot.
    */
   fit?: number;
+  /**
+   * The most pixels the text column beside the subject grows to (42% of the
+   * window until then). Past that the subject slides over to stay next to it.
+   */
+  column?: number;
 };
 
 export const VIEWS: View[] = [
@@ -97,11 +102,12 @@ export const VIEWS: View[] = [
     label: "Education",
     part: "Boot ROMs",
     ref: "U20–U21",
-    wide: { target: [-35, 0.9, -1], dist: 50, az: -14, el: 54, fov: 32, fx: -0.115, fy: 0.03 },
-    narrow: { target: [-35, 0.9, -1], dist: 66, az: -12, el: 56, fov: 36, fx: 0, fy: 0.2 },
+    wide: { target: [-35, 0.9, -1], dist: 50, az: -14, el: 54, fov: 32, fx: -0.1, fy: 0.03 },
+    narrow: { target: [-35, 0.9, -1], dist: 66, az: -12, el: 56, fov: 36, fx: 0, fy: 0.115 },
     follow: 0.12,
     nfollow: 0.3,
     fit: 1.95,
+    column: 600,
   },
   {
     id: "life",
@@ -119,7 +125,7 @@ export const VIEWS: View[] = [
     label: "Contact",
     part: "PCIe x16 edge",
     ref: "P1",
-    wide: { target: [-8, 0.3, 30], dist: 44, az: 0, el: 34, fov: 32, fx: 0, fy: -0.16 },
+    wide: { target: [-8, 0.3, 30], dist: 44, az: 0, el: 34, fov: 32, fx: 0, fy: -0.23 },
     narrow: { target: [-8, 0.3, 30], dist: 74, az: 0, el: 30, fov: 36, fx: 0, fy: -0.06 },
     follow: 0,
     fit: 1.6,
