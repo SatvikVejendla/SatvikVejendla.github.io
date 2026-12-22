@@ -169,20 +169,14 @@ PORT.z.forEach((z, i) => {
   blocks.push({ id: `port-${i}`, group: "life", index: i, kind: "port", x0: PORT.x0, x1: PORT.x1, z0: z - PORT.w / 2, z1: z + PORT.w / 2, y: PORT.h });
 });
 
-/** Four lanes along the edge fingers, one per way to get in touch. */
-export const LANE = { pitch: 9, w: 8.6 };
-for (let i = 0; i < 4; i++) {
-  const x = (FINGERS.x0 + FINGERS.x1) / 2 + (i - 1.5) * LANE.pitch;
-  blocks.push({ id: `edge-${i}`, group: "contact", index: i, kind: "edge", x0: x - LANE.w / 2, x1: x + LANE.w / 2, z0: FINGERS.z0, z1: FINGERS.z1, y: 0.03 });
-}
+blocks.push({ id: "edge-0", group: "contact", index: 0, kind: "edge", x0: FINGERS.x0, x1: FINGERS.x1, z0: FINGERS.z0, z1: FINGERS.z1, y: 0.03 });
 
 export const BLOCKS = blocks;
 export const blockById = Object.fromEntries(BLOCKS.map((b) => [b.id, b]));
 
-/** Where a part's label is pinned: the top centre, the mouth of a port, or the board end of a lane. */
+/** Where a part's label is pinned: the top centre, or the mouth of a port. */
 export function blockCentre(b: Block): [number, number, number] {
   if (b.kind === "port") return [PORT.x0 - 0.05, PORT.h / 2, (b.z0 + b.z1) / 2];
-  if (b.kind === "edge") return [(b.x0 + b.x1) / 2, b.y, b.z0];
   return [(b.x0 + b.x1) / 2, b.y, (b.z0 + b.z1) / 2];
 }
 
@@ -201,10 +195,11 @@ export const ANCHORS: Record<string, [number, number, number]> = (() => {
   const a: Record<string, [number, number, number]> = {};
   for (const b of BLOCKS) {
     a[b.id] = blockCentre(b);
-    // Where a cable leaves: off the board from a lane, out of the east side of a ROM.
-    if (b.kind === "edge") a[`${b.id}-out`] = [(b.x0 + b.x1) / 2, -PCB.thick, PCB.z1];
+    // Where a ROM's cable comes out: its east side.
     if (b.kind === "qfp") a[`${b.id}-out`] = [b.x1 + 2.6, 0.1, (b.z0 + b.z1) / 2];
   }
+  // Four lanes on the edge fingers, one per way to get in touch.
+  for (let i = 0; i < 4; i++) a[`lane-${i}`] = [(FINGERS.x0 + FINGERS.x1) / 2 + (i - 1.5) * 9, 0.03, FINGERS.z0];
   for (const g in REGION) a[`g-${g}`] = REGION[g as Group];
   return a;
 })();

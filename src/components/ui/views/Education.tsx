@@ -48,7 +48,8 @@ function Classes() {
   const refs = usePin<HTMLDivElement>(
     EDUCATION.map((_, i) => `rom-${i}-out`),
     (el, p) => {
-      el.style.transform = `matrix(1, ${p.rise}, 0, 1, ${p.x}, ${p.y}) translateY(-50%)`;
+      // Laid flat on the board, in line with its chip.
+      el.style.transform = `matrix(1, ${p.rise}, ${p.lean}, 1, ${p.x}, ${p.y}) translateY(-50%)`;
       el.style.visibility = p.on ? "visible" : "hidden";
     },
   );
@@ -75,9 +76,9 @@ function Classes() {
               className={`absolute top-1/2 right-full h-px w-[5vh] origin-left bg-ember ${on ? "scale-x-100 transition-transform duration-200 ease-out" : "scale-x-0"}`}
             />
             <span
-              className={`absolute inset-y-[0.7em] left-0 w-px bg-ember text-[clamp(14px,min(1.2vw,1.95vh),20px)] ${on ? "scale-y-100 transition-transform delay-100 duration-300 ease-out" : "scale-y-0"}`}
+              className={`absolute inset-y-[0.7em] left-0 w-px bg-ember text-[clamp(13px,min(1.2vw,1.95vh),20px)] ${on ? "scale-y-100 transition-transform delay-100 duration-300 ease-out" : "scale-y-0"}`}
             />
-            <ul className="relative text-[clamp(14px,min(1.2vw,1.95vh),20px)] leading-[1.4]">
+            <ul className="relative text-[clamp(13px,min(1.2vw,1.95vh),20px)] leading-[1.4]">
               {list.map((c, k) => (
                 <li
                   key={c.name}

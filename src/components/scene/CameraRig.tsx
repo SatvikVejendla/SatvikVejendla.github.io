@@ -186,11 +186,15 @@ export function CameraRig() {
         // Mid-flight a port can be edge-on; only its own room needs these exact.
         o.rise = THREE.MathUtils.clamp(across.dy / Math.max(1, Math.abs(across.dx)), -0.3, 0.3);
         o.lean = THREE.MathUtils.clamp(down.dx / Math.max(1, Math.abs(down.dy)), -0.3, 0.3);
-      } else if (o.on && (id.startsWith("edge-") || id.startsWith("rom-"))) {
+      } else if (o.on && (id.startsWith("lane-") || id.startsWith("rom-"))) {
         A.set(w[0] - 2, w[1], w[2]);
         B.set(w[0] + 2, w[1], w[2]);
         const across = step(camera, size.width, size.height);
-        o.rise = THREE.MathUtils.clamp(across.dy / Math.max(1, Math.abs(across.dx)), -0.3, 0.3);
+        A.set(w[0], w[1], w[2] - 2);
+        B.set(w[0], w[1], w[2] + 2);
+        const toward = step(camera, size.width, size.height);
+        o.rise = THREE.MathUtils.clamp(across.dy / Math.max(1, Math.abs(across.dx)), -0.5, 0.5);
+        o.lean = THREE.MathUtils.clamp(toward.dx / Math.max(1, Math.abs(toward.dy)), -0.5, 0.5);
       }
     }
   });

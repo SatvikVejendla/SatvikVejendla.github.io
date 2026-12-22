@@ -31,7 +31,7 @@ function frameFor(b: Block) {
   // skip the hot rim: its bloom would tint the paint.
   const painted = b.group === "work" || b.group === "education";
   const rim = painted ? 0 : b.kind === "choke" ? CHOKE.h : b.kind === "mem" ? MEM.h : b.kind === "qfp" ? QFP.h : 0;
-  const pad = b.kind === "qfp" ? 2.2 : b.kind === "choke" ? 1.1 : b.kind === "edge" ? 0.3 : 0.9;
+  const pad = b.kind === "qfp" ? 2.2 : b.kind === "choke" ? 1.1 : 0.9;
   return { pos: [cx, 0.04, cz] as const, w, d, rim, vertical: false, pad };
 }
 
@@ -58,7 +58,7 @@ export function Selector() {
     const dt = Math.min(delta, 0.05);
     const s = useApp.getState();
     const room = VIEWS[s.view].id;
-    const idx = room === "index" ? null : selected(room, s);
+    const idx = room === "index" || room === "contact" ? null : selected(room, s);
     const b = idx === null ? undefined : BLOCKS.find((k) => k.group === room && k.index === idx);
     const m = st.current;
 

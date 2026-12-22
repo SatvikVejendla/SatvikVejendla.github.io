@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useState } from "react";
 import { CONTACT, type ContactLink } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { ArrowUpRight, Copy, Github, Linkedin, Mail, Phone } from "../icons";
@@ -17,30 +17,26 @@ export async function copyText(text: string, what: string) {
   }
 }
 
-/** What each lane carries off the board, besides the address itself. */
+/** What you can do with each one. */
 const OPEN: Record<string, string> = { EMAIL: "Write an email", PHONE: "Call me", LINKEDIN: "Open profile", GITHUB: "See my code" };
 const COPY: Record<string, string> = { EMAIL: "Copy address", PHONE: "Copy number", LINKEDIN: "Copy link", GITHUB: "Copy link" };
 const nice = (label: string) => ({ LINKEDIN: "LinkedIn", GITHUB: "GitHub" })[label] ?? label[0] + label.slice(1).toLowerCase();
 const handle = (v: string) => v.replace(/^(linkedin\.com\/in\/|github\.com\/)/, "@");
 
+const ROW = "pointer-events-auto flex w-full items-center gap-[clamp(10px,1vw,16px)] px-[clamp(12px,1.2vw,20px)] text-left";
+const MARK = "size-[clamp(20px,1.8vw,28px)] shrink-0";
+const OPTION = "py-[clamp(8px,1.75vh,20px)] leading-tight font-medium whitespace-nowrap text-ink transition-colors hover:bg-ember/25 focus-visible:bg-ember/25";
+
 /**
  * One card per lane of the edge connector, wired into its gold fingers. The
- * picked lane lights up and carries on off the board, to what you can do there.
+ * picked one opens downward, into what you can do with it.
  */
 function Lanes() {
-  const lane = useApp((s) => s.lane);
-  const set = useApp((s) => s.set);
+  const [lane, setLane] = useState(0);
   const cards = usePin<HTMLDivElement>(
-    CONTACT.map((_, i) => `edge-${i}`),
+    CONTACT.map((_, i) => `lane-${i}`),
     (el, p) => {
       el.style.transform = `matrix(1, ${p.rise}, 0, 1, ${p.x}, ${p.y}) translate(-50%, -100%)`;
-      el.style.visibility = p.on ? "visible" : "hidden";
-    },
-  );
-  const cables = usePin<HTMLDivElement>(
-    CONTACT.map((_, i) => `edge-${i}-out`),
-    (el, p) => {
-      el.style.transform = `matrix(1, ${p.rise}, 0, 1, ${p.x}, ${p.y})`;
       el.style.visibility = p.on ? "visible" : "hidden";
     },
   );
@@ -51,64 +47,47 @@ function Lanes() {
         const on = lane === i;
         const Icon = ICON[c.label as keyof typeof ICON];
         const pick = {
-          onPointerEnter: () => set({ lane: i, hover: `edge-${i}` }),
-          onPointerLeave: () => set({ hover: null }),
-          onFocus: () => set({ lane: i }),
+          onPointerEnter: () => setLane(i),
+          onFocus: () => setLane(i),
         };
         return (
-          <div key={c.label}>
-            <div
-              ref={(el) => {
-                cards.current[i] = el;
-              }}
-              className="absolute top-0 left-0 flex origin-top-left flex-col items-center"
-            >
+          <div
+            key={c.label}
+            ref={(el) => {
+              cards.current[i] = el;
+            }}
+            className="absolute top-0 left-0 flex origin-top-left flex-col items-center"
+          >
+            <div className="relative w-[min(21.3vw,34.5vh)]">
               <a
                 {...link(c)}
                 {...pick}
-                className={`pointer-events-auto flex w-[min(20.5vw,33vh)] items-center gap-[clamp(10px,1vw,16px)] border px-[clamp(12px,1.2vw,20px)] py-[clamp(9px,1.6vh,15px)] transition-colors duration-200 ${on ? "border-ember bg-ember text-[#0a0605]" : "border-white/20 bg-[#09090a]/90 text-ink"}`}
+                className={`${ROW} border py-[clamp(10px,2vh,20px)] transition-colors duration-200 ${on ? "border-ember bg-ember text-[#0a0605]" : "border-white/20 bg-[#09090a]/90 text-ink"}`}
               >
-                <Icon className={`size-[clamp(18px,1.6vw,24px)] shrink-0 ${on ? "" : "text-ink-2"}`} />
+                <Icon className={`${MARK} ${on ? "" : "text-ink-2"}`} />
                 <span className="min-w-0">
-                  <span className={`block text-[clamp(12px,0.95vw,14px)] leading-tight ${on ? "text-black/70" : "text-ink-2"}`}>{nice(c.label)}</span>
-                  <span className="mt-0.5 block truncate text-[clamp(14.5px,min(1.28vw,2.1vh),21px)] leading-tight font-semibold">{handle(c.value)}</span>
+                  <span className={`block text-[clamp(13px,1.05vw,16px)] leading-tight ${on ? "text-black/70" : "text-ink-2"}`}>{nice(c.label)}</span>
+                  <span className="mt-0.5 block truncate text-[clamp(15px,min(1.42vw,2.35vh),24px)] leading-tight font-semibold">{handle(c.value)}</span>
                 </span>
               </a>
-              <span className={`h-[clamp(18px,4.4vh,44px)] w-px transition-colors duration-200 ${on ? "bg-ember" : "bg-white/30"}`} />
+              {/* Flush with the card, and its icons and words in the card's own columns. */}
+              <div
+                className={`absolute inset-x-0 top-full z-10 origin-top border border-t-0 border-ember bg-[#0b0a0a] text-[clamp(15px,min(1.42vw,2.35vh),24px)] ${on ? "visible scale-y-100 opacity-100 transition-[transform,opacity] duration-200 ease-out" : "invisible scale-y-75 opacity-0"}`}
+              >
+                <a {...link(c)} className={`${ROW} ${OPTION}`}>
+                  <ArrowUpRight className={`${MARK} text-ember-2`} />
+                  {OPEN[c.label]}
+                </a>
+                <button
+                  onClick={() => copyText(c.value, c.copyable ? nice(c.label) : `${nice(c.label)} link`)}
+                  className={`${ROW} ${OPTION} border-t border-white/10`}
+                >
+                  <Copy className={`${MARK} text-ember-2`} />
+                  {COPY[c.label]}
+                </button>
+              </div>
             </div>
-            <div
-              ref={(el) => {
-                cables.current[i] = el;
-              }}
-              className="absolute top-0 left-0 origin-top-left pt-[clamp(8px,2vh,20px)] text-[clamp(15px,min(1.28vw,2.05vh),21px)] leading-[1.6] whitespace-nowrap"
-            >
-              <span
-                className={`absolute top-0 bottom-[0.8em] left-0 w-px origin-top bg-ember ${on ? "scale-y-100 transition-transform duration-300 ease-out" : "scale-y-0"}`}
-              />
-              {[0, 1].map((k) => {
-                const cls = `group flex items-center ${on ? "pointer-events-auto visible translate-x-0 opacity-100 transition-all duration-300 ease-out" : "invisible -translate-x-2 opacity-0"}`;
-                const style = on ? { transitionDelay: `${90 + k * 55}ms` } : undefined;
-                const Mark = k ? Copy : ArrowUpRight;
-                const body = (
-                  <>
-                    <span className="h-px w-4 bg-ember" />
-                    <Mark className="mr-2.5 ml-2 size-[0.95em] text-ember-2" />
-                    <span className="font-medium text-ink underline decoration-transparent decoration-2 underline-offset-4 transition-colors [text-shadow:0_1px_10px_#000] group-hover:decoration-ember">
-                      {k ? COPY[c.label] : OPEN[c.label]}
-                    </span>
-                  </>
-                );
-                return k ? (
-                  <button key={k} onClick={() => copyText(c.value, c.copyable ? nice(c.label) : `${nice(c.label)} link`)} className={cls} style={style}>
-                    {body}
-                  </button>
-                ) : (
-                  <a key={k} {...link(c)} className={cls} style={style}>
-                    {body}
-                  </a>
-                );
-              })}
-            </div>
+            <span className={`h-[clamp(18px,4.4vh,44px)] w-px transition-colors duration-200 ${on ? "bg-ember" : "bg-white/30"}`} />
           </div>
         );
       })}
@@ -118,10 +97,6 @@ function Lanes() {
 
 export function Contact() {
   const narrow = useNarrow();
-  // On a phone the links are a plain list, so the whole connector lights up.
-  useEffect(() => {
-    useApp.getState().set({ lane: narrow ? null : 0 });
-  }, [narrow]);
   const email = CONTACT.find((c) => c.label === "EMAIL")!;
   const rest = CONTACT.filter((c) => c.label !== "EMAIL");
 
@@ -191,7 +166,7 @@ export function Contact() {
       </div>
       {!narrow && <Lanes />}
 
-      <footer className="label absolute inset-x-0 bottom-[5.4rem] hidden justify-center gap-6 md:flex [@media(max-height:780px)]:hidden">
+      <footer className="label absolute inset-x-0 bottom-[5.4rem] hidden justify-center gap-6 md:flex">
         <span>© {new Date().getFullYear()} Satvik Vejendla</span>
         <span className="text-ink-3/70">Designed &amp; built from scratch · three.js · Next.js</span>
       </footer>

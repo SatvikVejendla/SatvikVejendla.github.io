@@ -9,8 +9,8 @@ export type Pin = {
   on: boolean;
   /**
    * How the part sits on screen, for labels that line up with it: the rise of
-   * its level edges per pixel across, and (ports only) the drift of its
-   * upright edges per pixel down.
+   * its level edges per pixel across, and the drift per pixel down of its
+   * other edges (upright on a port, front to back on a part lying flat).
    */
   rise: number;
   lean: number;
