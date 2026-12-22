@@ -5,12 +5,21 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { damp, lerp } from "@/lib/anim";
 import { cam, screen } from "@/lib/anchors";
-import { ANCHORS } from "@/lib/chip";
+import { ANCHORS, PORT } from "@/lib/chip";
 import { nav } from "@/lib/nav";
 import { useApp } from "@/lib/store";
 import { INTRO_POSE, VIEWS, type Pose } from "@/lib/views";
 
 const D2R = Math.PI / 180;
+
+/** Screen-space step between two world points, in pixels. */
+const A = new THREE.Vector3();
+const B = new THREE.Vector3();
+function step(camera: THREE.Camera, w: number, h: number) {
+  A.project(camera);
+  B.project(camera);
+  return { dx: ((B.x - A.x) / 2) * w, dy: (-(B.y - A.y) / 2) * h };
+}
 
 const copy = (p: Pose): Pose => ({ ...p, target: [...p.target] });
 
@@ -163,10 +172,21 @@ export function CameraRig() {
     for (const id in ANCHORS) {
       const w = ANCHORS[id];
       v.current.set(w[0], w[1], w[2]).project(camera);
-      const o = screen[id] ?? (screen[id] = { x: 0, y: 0, on: false });
+      const o = screen[id] ?? (screen[id] = { x: 0, y: 0, on: false, rise: 0, lean: 0 });
       o.x = (v.current.x * 0.5 + 0.5) * size.width;
       o.y = (-v.current.y * 0.5 + 0.5) * size.height;
       o.on = v.current.z < 1 && Math.abs(v.current.x) < 1.1 && Math.abs(v.current.y) < 1.1;
+      if (o.on && id.startsWith("port-")) {
+        A.set(w[0], w[1], w[2] - PORT.w / 2);
+        B.set(w[0], w[1], w[2] + PORT.w / 2);
+        const across = step(camera, size.width, size.height);
+        A.set(w[0], w[1] + PORT.h / 2, w[2]);
+        B.set(w[0], w[1] - PORT.h / 2, w[2]);
+        const down = step(camera, size.width, size.height);
+        // Mid-flight a port can be edge-on; only its own room needs these exact.
+        o.rise = THREE.MathUtils.clamp(across.dy / Math.max(1, Math.abs(across.dx)), -0.3, 0.3);
+        o.lean = THREE.MathUtils.clamp(down.dx / Math.max(1, Math.abs(down.dy)), -0.3, 0.3);
+      }
     }
   });
   /* eslint-enable react-hooks/immutability */

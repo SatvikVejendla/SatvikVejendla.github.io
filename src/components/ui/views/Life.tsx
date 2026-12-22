@@ -144,7 +144,8 @@ function Pinned() {
   const refs = usePin<HTMLDivElement>(
     FAVORITES.map((_, i) => `port-${i}`),
     (el, p) => {
-      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, calc(-100% - var(--lead)))`;
+      // Lies in the plane of its port, so the two read as one piece however the camera drifts.
+      el.style.transform = `matrix(1, ${p.rise}, ${p.lean}, 1, ${p.x}, ${p.y}) translate(-50%, calc(-100% - var(--lead)))`;
       el.style.visibility = p.on ? "visible" : "hidden";
     },
   );
@@ -157,7 +158,7 @@ function Pinned() {
           ref={(el) => {
             refs.current[i] = el;
           }}
-          className="absolute top-0 left-0 flex flex-col items-center [--lead:clamp(14px,10vh-56px,34px)]"
+          className="absolute top-0 left-0 flex origin-top-left flex-col items-center [--lead:clamp(14px,10vh-56px,34px)]"
         >
           <Card i={i} pinned />
           <span className={`h-[var(--lead)] w-px ${fav === i ? "bg-ember" : "bg-white/30"}`} />

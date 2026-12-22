@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { screen } from "@/lib/anchors";
+import { screen, type Pin } from "@/lib/anchors";
 import { VIEWS } from "@/lib/views";
 
 export function useNarrow() {
@@ -125,7 +125,7 @@ export function Spec({ k, v, className = "" }: { k: string; v: ReactNode; classN
  */
 export function usePin<T extends HTMLElement>(
   ids: string[],
-  place: (el: T, p: { x: number; y: number; on: boolean }, i: number) => void,
+  place: (el: T, p: Pin, i: number) => void,
 ) {
   const refs = useRef<(T | null)[]>([]);
   const placeRef = useRef(place);
