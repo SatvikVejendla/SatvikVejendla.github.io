@@ -49,11 +49,6 @@ export type View = {
    * aspect the camera backs off in step to keep the same width in shot.
    */
   fit?: number;
-  /**
-   * Pixels the text column beside the subject needs (42% of the window until
-   * then). Past that the subject slides a quarter as far over, to stay near it.
-   */
-  column?: number;
 };
 
 export const VIEWS: View[] = [
@@ -106,12 +101,11 @@ export const VIEWS: View[] = [
     label: "Education",
     part: "Boot ROMs",
     ref: "U20–U21",
-    wide: { target: [-35, 0.9, -1], dist: 50, az: -14, el: 54, fov: 32, fx: -0.11125, fy: 0.03 },
+    wide: { target: [-35, 0.9, -1], dist: 50, az: -14, el: 54, fov: 32, fx: -0.115, fy: 0.03 },
     narrow: { target: [-35, 0.9, -1], dist: 66, az: -12, el: 56, fov: 36, fx: 0, fy: 0.115 },
     follow: 0.12,
     nfollow: 0.3,
     fit: 1.95,
-    column: 600,
   },
   {
     id: "life",

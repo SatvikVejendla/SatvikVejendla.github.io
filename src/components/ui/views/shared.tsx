@@ -28,11 +28,14 @@ export function RoomHeader({
   children,
   className = "",
   size = "text-[clamp(40px,4.6vw,76px)]",
+  bare = false,
 }: {
   n: number;
   children: ReactNode;
   className?: string;
   size?: string;
+  /** Leaves off the part numbers. */
+  bare?: boolean;
 }) {
   const v = VIEWS[n - 1];
   return (
@@ -41,7 +44,7 @@ export function RoomHeader({
         <span className="text-ember">{pad(n)}</span>
         <span className="h-px w-6 bg-white/20" />
         <span className="text-ink-2">{v.part}</span>
-        <span className="text-ink-3">· {v.ref}</span>
+        {!bare && <span className="text-ink-3">· {v.ref}</span>}
       </div>
       <h2 className={`display rise-2 mt-4 ${size}`}>{children}</h2>
     </div>

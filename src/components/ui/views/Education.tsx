@@ -116,7 +116,6 @@ function School({ d, i, classes = false }: { d: Degree; i: number; classes?: boo
         <Logo src={d.logo} alt={d.short} size={classes ? 42 : 54} scale={d.logoScale ?? 1} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10.5px] text-ember md:text-[clamp(11px,min(0.88vw,1.4vh),18px)]">U{20 + i}</span>
             <span className="label md:!text-[clamp(11px,min(0.88vw,1.4vh),18px)]">{d.span}</span>
             {live && (
               <Chip tone="ember">
@@ -165,7 +164,7 @@ export function Education() {
   if (narrow) {
     return (
       <section className="absolute inset-0">
-        <RoomHeader n={5} className="absolute top-20 left-5" size="text-[40px]">
+        <RoomHeader n={5} bare className="absolute top-20 left-5" size="text-[40px]">
           Still <em>learning</em>
         </RoomHeader>
         <Sheet>
@@ -190,7 +189,7 @@ export function Education() {
         className="scroll-thin pointer-events-auto absolute top-[10.5vh] bottom-[5.6rem] left-[5vw] w-[var(--col)] overflow-y-auto pr-3"
         data-scroll
       >
-        <RoomHeader n={5} size="text-[clamp(40px,min(5.4vw,8.4vh),112px)]">
+        <RoomHeader n={5} bare size="text-[clamp(40px,min(5.4vw,8.4vh),112px)]">
           Still <em>learning</em>
         </RoomHeader>
         <Stats className="rise mt-[clamp(12px,2.4vh,32px)]" />
