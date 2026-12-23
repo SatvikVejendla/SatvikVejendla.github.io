@@ -25,14 +25,15 @@ export const RUN = 0.34;
 /**
  * When a part lands and comes on: the chip, the memory, the ROMs, then each
  * role from oldest to newest, which ends on the current one, and the ports.
+ * A section comes down almost as one, then there is a beat before the next.
  */
 export function comesOn(group: Group | null, i: number) {
   if (group === "skills") return 0.55 + i * 0.05;
-  if (group === "projects") return 1.15 + i * 0.07;
-  if (group === "education") return 2.1 + i * 0.16;
-  if (group === "work") return 2.42 + (6 - i) * 0.1;
-  if (group === "life") return 3.12 + i * 0.08;
-  return 3.3;
+  if (group === "projects") return 1.15 + i * 0.025;
+  if (group === "education") return 1.88 + i * 0.05;
+  if (group === "work") return 2.4 + (6 - i) * 0.03;
+  if (group === "life") return 3.02 + i * 0.03;
+  return 3.2;
 }
 
 /** The flash of a part coming on, dying away after. */
