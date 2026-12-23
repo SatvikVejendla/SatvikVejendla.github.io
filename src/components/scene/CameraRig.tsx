@@ -45,7 +45,7 @@ function destination(i: number, width: number, aspect: number, s: ReturnType<typ
   const v = VIEWS[i];
   const p = copy(narrow ? v.narrow : v.wide);
   if (!narrow && v.fit) p.dist *= Math.min(1.5, Math.max(1, v.fit / aspect));
-  if (!narrow && v.column) p.fx += Math.max(0, 0.42 - v.column / width) / 2;
+  if (!narrow && v.column) p.fx += Math.max(0, 0.42 - v.column / width) / 4;
   const a = selectedAnchor(v.id, s);
   const f = narrow ? (v.nfollow ?? v.follow) : v.follow;
   if (a && v.tilt) {
