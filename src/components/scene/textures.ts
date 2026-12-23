@@ -23,6 +23,7 @@ import {
 } from "@/lib/chip";
 import { EDUCATION, EXPERIENCE, FAVORITES, PROJECTS } from "@/lib/data";
 import type { Route } from "@/lib/routes";
+import { ETCHINGS } from "./etchings";
 
 /**
  * Procedural textures. Every surface is drawn here at load time; the
@@ -482,7 +483,7 @@ function stack(ctx: CanvasRenderingContext2D, name: string, maxW: number, maxH: 
   return best;
 }
 
-/** Memory chip: black epoxy, laser-marked with the project it holds. */
+/** Memory chip: black epoxy, laser-marked with the project it holds over a drawing of what it is. */
 const paintMem: Painter = (ctx, w, h, i, mode, r) => {
   const p = PROJECTS[i];
   if (mode === "albedo") {
@@ -501,18 +502,46 @@ const paintMem: Painter = (ctx, w, h, i, mode, r) => {
     frame(ctx, 10, 10, w - 20, h - 20, "rgba(255,255,255,0.4)", 3);
   }
   // The name as big as it goes, broken wherever that helps most.
+  const { lines, px } = stack(ctx, p.name.toUpperCase(), w - 60, h - 128, 88);
+
+  const art = ETCHINGS[p.id];
+  if (art) {
+    ctx.save();
+    ctx.lineCap = ctx.lineJoin = "round";
+    if (!art.beside) {
+      // In the middle of what's left between the name and the date, as big as fits.
+      const [x0, y0, x1, y1] = art.box;
+      const top = 34 + px * (0.74 + lines.length - 1) + 24;
+      const bottom = h - 32 - 26 - 22;
+      const k = Math.min(1.2, (w - 90) / (x1 - x0), (bottom - top) / (y1 - y0));
+      ctx.translate(w / 2, (top + bottom) / 2);
+      ctx.scale(k, k);
+      ctx.translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    }
+    const strength = mode === "glow" ? 0.5 : 0.3;
+    art.draw(ctx, (a) => `rgba(${mode === "glow" ? "255,255,255" : "222,224,228"},${a * strength})`);
+    ctx.restore();
+  }
+
+  // The words are cut clear of the drawing, so they read wherever it runs.
+  const word = (t: string, x: number, y: number, gap: number) => {
+    ctx.lineJoin = "round";
+    ctx.lineWidth = gap;
+    ctx.strokeStyle = mode === "glow" ? "#000" : "#121316";
+    ctx.strokeText(t, x, y);
+    ctx.fillText(t, x, y);
+  };
   ctx.textAlign = "left";
   ctx.fillStyle = ink(mode, 1);
-  const { lines, px } = stack(ctx, p.name.toUpperCase(), w - 60, h - 128, 88);
   font(ctx, 800, px, "display", true);
-  lines.forEach((l, k) => ctx.fillText(l, 30, 34 + px * 0.74 + k * px));
+  lines.forEach((l, k) => word(l, 30, 34 + px * 0.74 + k * px, 22));
 
   ctx.fillStyle = ink(mode, 0.95);
   const d = p.date.split(" ");
   const meta = `${p.category} · ${d[0].slice(0, 3).toUpperCase()} ${d[1] ?? ""}`;
   fit(ctx, meta, w - 100, 36, 600, "mono");
   ctx.textAlign = "right";
-  ctx.fillText(meta, w - 30, h - 32);
+  word(meta, w - 30, h - 32, 16);
 };
 
 /** Boot ROM: a QFP marked with the degree and its dates, under the school's logo (a tile of its own, see `Marks`). */

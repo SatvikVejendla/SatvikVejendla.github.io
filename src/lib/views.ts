@@ -57,7 +57,7 @@ export const VIEWS: View[] = [
     label: "Index",
     part: "SV-PG26 board",
     ref: "PCB",
-    wide: { target: [-2, 0, -3], dist: 240, az: 24, el: 52, fov: 28, fx: -0.18, fy: 0.01 },
+    wide: { target: [-2, 0, -3], dist: 230, az: 24, el: 49, fov: 28, fx: -0.165, fy: 0.01 },
     narrow: { target: [-2, 0, -3], dist: 230, az: 14, el: 62, fov: 34, fx: 0, fy: 0.18 },
     follow: 0,
     fit: 1.95,

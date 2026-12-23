@@ -8,6 +8,7 @@ import { damp } from "@/lib/anim";
 import { BLOCKS, CHOKE, DIE, DIE_D, DIE_W, MEM, PORT, QFP, type Block } from "@/lib/chip";
 import { EDUCATION, EXPERIENCE, PROJECTS } from "@/lib/data";
 import { goToId } from "@/lib/nav";
+import { flash, height, power, rippleAt } from "@/lib/power";
 import { useApp } from "@/lib/store";
 import { VIEWS } from "@/lib/views";
 import { atlasUV, uvRect, type Textures } from "./textures";
@@ -112,6 +113,8 @@ type Item = {
   haloMat: THREE.MeshBasicMaterial;
   heat: number;
   seed: number;
+  /** Distance from the middle of the board. */
+  out: number;
 };
 
 const FLAT: [number, number, number] = [-Math.PI / 2, 0, 0];
@@ -187,7 +190,7 @@ function build(b: Block, i: number, tex: Textures): Omit<Item, "heat" | "fill"> 
         polygonOffsetFactor: -1,
       })
     : null;
-  return { b, glow, halo, hit, material, fillMat, haloMat, seed: Math.sin(i * 91.7) * 0.5 + 0.5 };
+  return { b, glow, halo, hit, material, fillMat, haloMat, seed: Math.sin(i * 91.7) * 0.5 + 0.5, out: Math.hypot(cx, cz) };
 }
 
 const HIT = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -196,27 +199,32 @@ const noRay = () => null;
 export function Heat({ tex }: { tex: Textures }) {
   const items = useMemo<Item[]>(() => BLOCKS.map((b, i) => ({ ...build(b, i, tex), heat: 0, fill: 0 })), [tex]);
   const haloGeo = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
-  const bootAt = useRef<number | null>(null);
   const tmp = useMemo(() => new THREE.Color(), []);
+  /** The overlays that sit on each part, which ride down with it. */
+  const tops = useRef<(THREE.Group | null)[]>([]);
 
   // Three.js objects are mutated in place every frame, by design.
-  /* eslint-disable react-hooks/immutability */
+
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const s = useApp.getState();
     const time = state.clock.elapsedTime;
-    if (s.booted && bootAt.current === null) bootAt.current = time;
-    const since = bootAt.current === null ? -1 : time - bootAt.current;
+    const home = VIEWS[s.view].id === "index";
 
-    for (const it of items) {
-      let target = s.booted ? heatTarget(it.b, s, time, it.seed) : 0;
-      // Power-on: a wave of heat sweeps across the card once the loader lifts.
-      if (since >= 0 && since < 3) {
-        const sweep = -70 + since * 50;
-        const cx = (it.b.x0 + it.b.x1) / 2;
-        target += Math.exp(-(((cx - sweep) / 9) ** 2)) * 0.9;
+    items.forEach((it, n) => {
+      const top = tops.current[n];
+      if (top) {
+        const up = height(it.b.group, it.b.index);
+        top.visible = up !== null;
+        // Ports slot in from the side, through the bracket.
+        if (it.b.kind === "port") top.position.x = -(up ?? 0);
+        else top.position.y = up ?? 0;
       }
-      it.heat = damp(it.heat, target, target > it.heat ? 7 : 2.6, dt);
+      // Parts wait for their turn in the power-on before they do anything else.
+      const first = s.booted ? flash(it.b.group, it.b.index) : 0;
+      let target = s.booted && power.level >= 1 ? heatTarget(it.b, s, time, it.seed) : 0;
+      if (home) target = Math.max(target, 0.5 * rippleAt(it.out));
+      it.heat = Math.max(first, damp(it.heat, target, target > it.heat ? 7 : 2.6, dt));
       const h = it.heat;
       tmp.copy(EMBER).lerp(WHITE_HOT, Math.min(1, h * h * 0.55));
       // On a painted part the markings burn plain white, not ember on top of the colour.
@@ -228,13 +236,14 @@ export function Heat({ tex }: { tex: Textures }) {
       it.haloMat.color.copy(EMBER).multiplyScalar(0.55 * h * h);
       if (it.fillMat) {
         const on = s.booted && VIEWS[s.view].id === it.b.group && selected(it.b.group, s) === it.b.index;
-        it.fill = damp(it.fill, on ? 1 : 0, on ? 9 : 6, dt);
+        // On the home page they flare in their own colour rather than plain heat.
+        it.fill = damp(it.fill, on ? 1 : home ? Math.min(1, h * 1.5) : 0, on || home ? 9 : 6, dt);
         it.fillMat.opacity = it.fill;
         it.fillMat.visible = it.fill > 0.005;
       }
-    }
+    });
   });
-  /* eslint-enable react-hooks/immutability */
+
 
   const over = (b: Block) => (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
@@ -257,26 +266,32 @@ export function Heat({ tex }: { tex: Textures }) {
 
   return (
     <group>
-      {items.map((it) => (
+      {items.map((it, n) => (
         <group key={it.b.id}>
-          <mesh
-            geometry={it.glow.geo}
-            material={it.material}
-            position={it.glow.pos}
-            rotation={it.glow.rot}
-            renderOrder={2}
-            raycast={noRay}
-          />
-          {it.fillMat && (
+          <group
+            ref={(e) => {
+              tops.current[n] = e;
+            }}
+          >
             <mesh
               geometry={it.glow.geo}
-              material={it.fillMat}
-              position={[it.glow.pos[0], it.glow.pos[1] - 0.003, it.glow.pos[2]]}
+              material={it.material}
+              position={it.glow.pos}
               rotation={it.glow.rot}
-              renderOrder={1.5}
+              renderOrder={2}
               raycast={noRay}
             />
-          )}
+            {it.fillMat && (
+              <mesh
+                geometry={it.glow.geo}
+                material={it.fillMat}
+                position={[it.glow.pos[0], it.glow.pos[1] - 0.003, it.glow.pos[2]]}
+                rotation={it.glow.rot}
+                renderOrder={1.5}
+                raycast={noRay}
+              />
+            )}
+          </group>
           {it.halo && (
             <mesh
               geometry={haloGeo}

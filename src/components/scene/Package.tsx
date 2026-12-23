@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import {
   BRACKET,
@@ -23,8 +23,10 @@ import {
   VCAP,
   memCentre,
   phaseX,
+  type Group,
 } from "@/lib/chip";
 import { damp, hash } from "@/lib/anim";
+import { END, height, power } from "@/lib/power";
 import { useApp } from "@/lib/store";
 import { VIEWS } from "@/lib/views";
 import { atlasUV, logoUV, uvRect, type Textures } from "./textures";
@@ -35,18 +37,45 @@ import { atlasUV, logoUV, uvRect, type Textures } from "./textures";
  * comes from reflections, not from coloured geometry.
  */
 
+/** Which part something comes down with, in the power-on. */
+type With = readonly [group: Group, index: number];
+
+/** Holds a part, and brings it down onto the board when its turn comes. */
+function Part({ of: [group, index], children }: { of: With; children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const down = useRef(false);
+  useFrame(() => {
+    const g = ref.current;
+    if (!g || down.current) return;
+    const up = height(group, index);
+    g.visible = up !== null;
+    // Ports slot in from the side, through the bracket.
+    if (group === "life") g.position.x = -(up ?? 0);
+    else g.position.y = up ?? 0;
+    down.current = power.t >= END;
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
+const GONE = new THREE.Matrix4().makeScale(0, 0, 0);
+const MOVED = new THREE.Matrix4();
+
 function Instances({
   geometry,
   material,
   matrices,
   castShadow = true,
+  parts,
 }: {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
   matrices: THREE.Matrix4[];
   castShadow?: boolean;
+  /** The part each one comes down with, for those that do. */
+  parts?: With[];
 }) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  const down = useRef(!parts);
   useLayoutEffect(() => {
     const m = ref.current;
     if (!m) return;
@@ -54,6 +83,18 @@ function Instances({
     m.instanceMatrix.needsUpdate = true;
     m.computeBoundingSphere();
   }, [matrices]);
+  useFrame(() => {
+    const m = ref.current;
+    if (!m || !parts || down.current) return;
+    matrices.forEach((mx, i) => {
+      const up = height(...parts[i]);
+      if (up === null) return m.setMatrixAt(i, GONE);
+      MOVED.copy(mx).elements[13] += up;
+      m.setMatrixAt(i, MOVED);
+    });
+    m.instanceMatrix.needsUpdate = true;
+    down.current = power.t >= END;
+  });
   return <instancedMesh ref={ref} args={[geometry, material, matrices.length]} castShadow={castShadow} receiveShadow />;
 }
 
@@ -104,10 +145,14 @@ function useCaps() {
 
 function Passives() {
   const k = useCaps();
-  const { body, caps } = useMemo(() => {
+  const { body, caps, bodyOf, capsOf } = useMemo(() => {
     const body: THREE.Matrix4[] = [];
     const caps: THREE.Matrix4[] = [];
-    const add = (x: number, y: number, z: number, along: "x" | "z") => {
+    const bodyOf: With[] = [];
+    const capsOf: With[] = [];
+    const add = (x: number, y: number, z: number, along: "x" | "z", of: With) => {
+      bodyOf.push(of);
+      capsOf.push(of, of);
       const ry = along === "x" ? 0 : Math.PI / 2;
       body.push(mat(x, y + 0.13, z, ry));
       const dx = along === "x" ? 0.23 : 0;
@@ -118,27 +163,29 @@ function Passives() {
     // Decoupling ring on the package substrate.
     for (const zs of [-1, 1])
       for (const row of [8.35, 9.25])
-        for (let x = -12.4; x <= 12.4; x += 0.8) if (hash(++n) > 0.18) add(x, SUBSTRATE.y1, zs * row, "x");
+        for (let x = -12.4; x <= 12.4; x += 0.8) if (hash(++n) > 0.18) add(x, SUBSTRATE.y1, zs * row, "x", ["skills", 0]);
     for (const xs of [-1, 1])
       for (const col of [13.45, 14.2])
-        for (let z = -6.6; z <= 6.6; z += 0.78) if (hash(++n) > 0.18) add(xs * col, SUBSTRATE.y1, z, "z");
+        for (let z = -6.6; z <= 6.6; z += 0.78) if (hash(++n) > 0.18) add(xs * col, SUBSTRATE.y1, z, "z", ["skills", 0]);
     // A pair beside every memory chip.
     for (let i = 0; i < 12; i++) {
       const c = memCentre(i);
-      for (let j = 0; j < 4; j++) add(c.x + MEM.w / 2 + 0.7, 0, c.z - 1.6 + j * 1.05, "z");
+      for (let j = 0; j < 4; j++) add(c.x + MEM.w / 2 + 0.7, 0, c.z - 1.6 + j * 1.05, "z", ["projects", i]);
     }
     // Under the board's back half, around the ROMs and the power stage.
     for (let i = 0; i < 7; i++) {
       const x = phaseX(i);
-      for (let j = 0; j < 3; j++) add(x - 1.2 + j * 1.2, 0, DRMOS.z + DRMOS.s / 2 + 1.0, "x");
+      for (let j = 0; j < 3; j++) add(x - 1.2 + j * 1.2, 0, DRMOS.z + DRMOS.s / 2 + 1.0, "x", ["work", i]);
     }
-    for (const z of QFP.z) for (let j = 0; j < 5; j++) add(QFP.x - QFP.s / 2 - 2.0, 0, z - 2 + j, "z");
-    return { body, caps };
+    QFP.z.forEach((z, i) => {
+      for (let j = 0; j < 5; j++) add(QFP.x - QFP.s / 2 - 2.0, 0, z - 2 + j, "z", ["education", i]);
+    });
+    return { body, caps, bodyOf, capsOf };
   }, []);
   return (
     <>
-      <Instances geometry={k.bodyGeo} material={k.bodyMat} matrices={body} />
-      <Instances geometry={k.capGeo} material={k.capMat} matrices={caps} />
+      <Instances geometry={k.bodyGeo} material={k.bodyMat} matrices={body} parts={bodyOf} />
+      <Instances geometry={k.capGeo} material={k.capMat} matrices={caps} parts={capsOf} />
     </>
   );
 }
@@ -199,12 +246,17 @@ function Marks({ map, litMap, room, spots, size }: { map: THREE.Texture; litMap?
     });
   });
   return chips.map((c, i) => (
-    <group key={i} position={c.at} rotation-x={-Math.PI / 2}>
-      <mesh geometry={c.geo} material={c.mat} renderOrder={3} receiveShadow />
-      {c.litMat && <mesh geometry={c.geo} material={c.litMat} renderOrder={3.1} receiveShadow />}
-    </group>
+    <Part key={i} of={[room, i]}>
+      <group position={c.at} rotation-x={-Math.PI / 2}>
+        <mesh geometry={c.geo} material={c.mat} renderOrder={3} receiveShadow />
+        {c.litMat && <mesh geometry={c.geo} material={c.litMat} renderOrder={3.1} receiveShadow />}
+      </group>
+    </Part>
   ));
 }
+
+const PHASES: With[] = Array.from({ length: 7 }, (_, i) => ["work", i]);
+const PHASE_PAIRS: With[] = PHASES.flatMap((p) => [p, p]);
 
 /** The power stage: a choke, a power stage IC and bulk capacitors per phase. */
 function PowerStage({ tex }: { tex: Textures }) {
@@ -246,15 +298,15 @@ function PowerStage({ tex }: { tex: Textures }) {
   return (
     <>
       {Array.from({ length: 7 }, (_, i) => (
-        <group key={i}>
+        <Part key={i} of={["work", i]}>
           <mesh geometry={m.chokeGeo} material={side} position={[phaseX(i), CHOKE.h / 2, CHOKE.z]} castShadow receiveShadow />
           <Top x={phaseX(i)} z={CHOKE.z} y={CHOKE.h} w={CHOKE.s} d={CHOKE.s} uv={atlasUV("choke", i)} material={m.chokeTop} />
-        </group>
+        </Part>
       ))}
-      <Instances geometry={m.fetGeo} material={m.fetMat} matrices={fets} />
+      <Instances geometry={m.fetGeo} material={m.fetMat} matrices={fets} parts={PHASES} />
       <Marks map={tex.logos} room="work" spots={PHASE_SPOTS} size={DRMOS.s * 0.88} />
-      <Instances geometry={m.capGeo} material={m.capMat} matrices={caps} />
-      <Instances geometry={m.capTopGeo} material={m.capTopMat} matrices={capTops} castShadow={false} />
+      <Instances geometry={m.capGeo} material={m.capMat} matrices={caps} parts={PHASE_PAIRS} />
+      <Instances geometry={m.capTopGeo} material={m.capTopMat} matrices={capTops} parts={PHASE_PAIRS} castShadow={false} />
     </>
   );
 }
@@ -274,10 +326,10 @@ function Memory({ tex }: { tex: Textures }) {
       {Array.from({ length: 12 }, (_, i) => {
         const c = memCentre(i);
         return (
-          <group key={i}>
+          <Part key={i} of={["projects", i]}>
             <mesh geometry={m.geo} material={m.side} position={[c.x, MEM.h / 2, c.z]} castShadow receiveShadow />
             <Top x={c.x} z={c.z} y={MEM.h} w={MEM.w} d={MEM.d} uv={atlasUV("mem", i)} material={m.top} />
-          </group>
+          </Part>
         );
       })}
     </>
@@ -311,13 +363,13 @@ function Roms({ tex }: { tex: Textures }) {
   return (
     <>
       {QFP.z.map((z, i) => (
-        <group key={i}>
+        <Part key={i} of={["education", i]}>
           <mesh geometry={m.geo} material={m.side} position={[QFP.x, 0.15 + (QFP.h - 0.15) / 2, z]} castShadow receiveShadow />
           <Top x={QFP.x} z={z} y={QFP.h} w={QFP.s} d={QFP.s} uv={atlasUV("qfp", i)} material={m.top} />
-        </group>
+        </Part>
       ))}
       <Marks map={tex.schools} litMap={tex.schoolsLit} room="education" spots={ROM_SPOTS} size={QFP.s * 0.56} />
-      <Instances geometry={m.legGeo} material={m.legMat} matrices={legs} castShadow={false} />
+      <Instances geometry={m.legGeo} material={m.legMat} matrices={legs} parts={legs.map((_, k) => ["education", k < legs.length / 2 ? 0 : 1])} castShadow={false} />
     </>
   );
 }
@@ -346,10 +398,10 @@ function Outputs({ tex }: { tex: Textures }) {
         receiveShadow
       />
       {PORT.z.map((z, i) => (
-        <group key={i}>
+        <Part key={i} of={["life", i]}>
           <mesh geometry={m.shell} material={m.steel} position={[(PORT.x0 + PORT.x1) / 2, PORT.h / 2, z]} castShadow receiveShadow />
           <PortFace z={z} i={i} material={m.face} />
-        </group>
+        </Part>
       ))}
     </>
   );
@@ -446,41 +498,43 @@ export function Package({ tex }: { tex: Textures }) {
       <PowerIn />
       <Passives />
 
-      {/* Package substrate */}
-      <mesh position={[0, SUBSTRATE.y1 / 2, 0]} material={subMats} castShadow receiveShadow>
-        <boxGeometry args={[SUBSTRATE.w, SUBSTRATE.y1 - SUBSTRATE.y0, SUBSTRATE.d]} />
-      </mesh>
-      <mesh position={[0, (INTERPOSER.y0 + INTERPOSER.y1) / 2, 0]} material={m.interposer} castShadow receiveShadow>
-        <boxGeometry args={[INTERPOSER.w, INTERPOSER.y1 - INTERPOSER.y0, INTERPOSER.d]} />
-      </mesh>
+      <Part of={["skills", 0]}>
+        {/* Package substrate */}
+        <mesh position={[0, SUBSTRATE.y1 / 2, 0]} material={subMats} castShadow receiveShadow>
+          <boxGeometry args={[SUBSTRATE.w, SUBSTRATE.y1 - SUBSTRATE.y0, SUBSTRATE.d]} />
+        </mesh>
+        <mesh position={[0, (INTERPOSER.y0 + INTERPOSER.y1) / 2, 0]} material={m.interposer} castShadow receiveShadow>
+          <boxGeometry args={[INTERPOSER.w, INTERPOSER.y1 - INTERPOSER.y0, INTERPOSER.d]} />
+        </mesh>
 
-      {/* Die */}
-      <mesh position={[0, DIE.y0 + 0.05, 0]} material={m.underfill}>
-        <boxGeometry args={[DIE_W + 0.36, 0.1, DIE_D + 0.36]} />
-      </mesh>
-      <mesh position={[0, DIE.y0 + dieH / 2, 0]} material={m.dieSide} castShadow receiveShadow>
-        <boxGeometry args={[DIE_W, dieH, DIE_D]} />
-      </mesh>
-      <mesh position={[0, DIE.y1 + 0.001, 0]} rotation-x={-Math.PI / 2} material={m.dieTop} receiveShadow>
-        <planeGeometry args={[DIE_W, DIE_D]} />
-      </mesh>
+        {/* Die */}
+        <mesh position={[0, DIE.y0 + 0.05, 0]} material={m.underfill}>
+          <boxGeometry args={[DIE_W + 0.36, 0.1, DIE_D + 0.36]} />
+        </mesh>
+        <mesh position={[0, DIE.y0 + dieH / 2, 0]} material={m.dieSide} castShadow receiveShadow>
+          <boxGeometry args={[DIE_W, dieH, DIE_D]} />
+        </mesh>
+        <mesh position={[0, DIE.y1 + 0.001, 0]} rotation-x={-Math.PI / 2} material={m.dieTop} receiveShadow>
+          <planeGeometry args={[DIE_W, DIE_D]} />
+        </mesh>
 
-      {/* HBM stacks */}
-      {[-1, 1].flatMap((side) =>
-        HBM_Z.map((z) => (
-          <group key={`${side}${z}`} position={[side * HBM_X, 0, z]}>
-            <mesh position={[0, HBM.y0 + 0.05, 0]} material={m.underfill}>
-              <boxGeometry args={[HBM.w + 0.28, 0.1, HBM.d + 0.28]} />
-            </mesh>
-            <mesh position={[0, HBM.y0 + hbmH / 2, 0]} material={m.hbmSide} castShadow receiveShadow>
-              <boxGeometry args={[HBM.w, hbmH, HBM.d]} />
-            </mesh>
-            <mesh position={[0, HBM.y1 + 0.001, 0]} rotation-x={-Math.PI / 2} material={m.hbmTop} receiveShadow>
-              <planeGeometry args={[HBM.w, HBM.d]} />
-            </mesh>
-          </group>
-        )),
-      )}
+        {/* HBM stacks */}
+        {[-1, 1].flatMap((side) =>
+          HBM_Z.map((z) => (
+            <group key={`${side}${z}`} position={[side * HBM_X, 0, z]}>
+              <mesh position={[0, HBM.y0 + 0.05, 0]} material={m.underfill}>
+                <boxGeometry args={[HBM.w + 0.28, 0.1, HBM.d + 0.28]} />
+              </mesh>
+              <mesh position={[0, HBM.y0 + hbmH / 2, 0]} material={m.hbmSide} castShadow receiveShadow>
+                <boxGeometry args={[HBM.w, hbmH, HBM.d]} />
+              </mesh>
+              <mesh position={[0, HBM.y1 + 0.001, 0]} rotation-x={-Math.PI / 2} material={m.hbmTop} receiveShadow>
+                <planeGeometry args={[HBM.w, HBM.d]} />
+              </mesh>
+            </group>
+          )),
+        )}
+      </Part>
     </group>
   );
 }

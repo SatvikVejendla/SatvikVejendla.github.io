@@ -14,12 +14,14 @@ import { memo, type RefObject, useCallback, useEffect, useMemo, useRef, useState
 import * as THREE from "three";
 import { cam } from "@/lib/anchors";
 import { gpuTier } from "@/lib/gpu";
+import { power } from "@/lib/power";
 import { makeRoutes } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { CameraRig } from "./CameraRig";
 import { Heat } from "./Heat";
 import { Selector } from "./Selector";
 import { Package } from "./Package";
+import { Power, STUDIO } from "./Power";
 import { Pulses } from "./Pulses";
 import { makeTextures } from "./textures";
 import { Warm } from "./Warm";
@@ -33,6 +35,7 @@ function KeyLight() {
     l.position.set(cam.tx - 16, 30, cam.tz + 14);
     l.target.position.set(cam.tx, 0, cam.tz);
     l.target.updateMatrixWorld();
+    l.intensity = 1.5 * power.level * (1 + 0.5 * power.home);
     const r = Math.min(70, Math.max(26, cam.dist * 0.55));
     const c = l.shadow.camera;
     if (c.right !== r) {
@@ -77,7 +80,7 @@ const World = memo(function World({ low, composer, onWarm }: { low: boolean; com
       <color attach="background" args={["#050506"]} />
       <fogExp2 attach="fog" args={["#050506", 0.008]} />
 
-      <Environment resolution={256} frames={1} environmentIntensity={1.5}>
+      <Environment resolution={256} frames={1} environmentIntensity={STUDIO}>
         {/* Overhead softbox */}
         <Lightformer form="rect" intensity={1.6} color="#ffffff" scale={[40, 16]} position={[0, 22, 2]} rotation-x={Math.PI / 2} />
         {/* Warm strip, camera left */}
@@ -105,6 +108,7 @@ const World = memo(function World({ low, composer, onWarm }: { low: boolean; com
         })}
       </Environment>
 
+      <Power routes={routes} tex={tex} />
       <ambientLight intensity={0.08} />
       <KeyLight />
 
