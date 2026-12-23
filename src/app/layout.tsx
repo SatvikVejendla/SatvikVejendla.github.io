@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { SITE } from "@/lib/data";
 import "./globals.css";
 
 /* Type that reads like hardware: Archivo at its widest for the headlines (the
@@ -27,10 +28,14 @@ const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
+const TITLE = "Satvik Vejendla — GPU Programmer / ML Engineer";
+
 export const metadata: Metadata = {
-  title: "Satvik Vejendla — GPU Programmer / ML Engineer",
+  metadataBase: new URL(SITE),
+  alternates: { canonical: "/" },
+  title: TITLE,
   description:
-    "Portfolio of Satvik Vejendla. GPU programming, CUDA kernels, and ML systems. Master's in Computer Science at UIUC, SDE at Amazon on GPU-accelerated vector search.",
+    "Satvik Vejendla is a GPU programmer and ML engineer: SDE at AWS on GPU-accelerated vector search, Master's in CS at UIUC. CUDA, LLM evals, and RL projects.",
   keywords: [
     "Satvik Vejendla",
     "GPU programming",
@@ -42,11 +47,15 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Satvik Vejendla" }],
   openGraph: {
-    title: "Satvik Vejendla — GPU Programmer / ML Engineer",
-    description:
-      "A portfolio you fly over: a GPU package where every block of silicon holds part of the story.",
+    title: TITLE,
+    description: "SDE at AWS and Master's in CS at UIUC. Fly over the board to see my work in CUDA, LLM evals, and RL.",
     type: "website",
+    url: "/",
+    siteName: "Satvik Vejendla",
+    locale: "en_US",
   },
+  // The picture is opengraph-image.jpg, which this shows at full width.
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

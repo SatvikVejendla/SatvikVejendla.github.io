@@ -8,9 +8,39 @@ import {
   IDENTITY,
   PERSONAL_BLURB,
   PROJECTS,
+  SITE,
   SKILL_CLUSTERS,
   STEAM,
 } from "@/lib/data";
+
+const url = (label: string) => CONTACT.find((c) => c.label.toLowerCase() === label)?.href;
+
+/** Who the site is about, in the form search engines read. */
+const PERSON = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: `${SITE}/`,
+  mainEntity: {
+    "@type": "Person",
+    name: IDENTITY.name,
+    url: `${SITE}/`,
+    jobTitle: "Software Development Engineer",
+    description: `${IDENTITY.roles.join(" and ")}. ${IDENTITY.known}`,
+    worksFor: { "@type": "Organization", name: "Amazon Web Services" },
+    affiliation: { "@type": "CollegeOrUniversity", name: "University of Illinois Urbana-Champaign" },
+    alumniOf: { "@type": "CollegeOrUniversity", name: "Rutgers University" },
+    knowsAbout: ["CUDA", "GPU programming", "Machine learning", "LLM evaluation", "Reinforcement learning"],
+    sameAs: [url("github"), url("linkedin")].filter(Boolean),
+  },
+};
+
+const STATUS: Record<(typeof PROJECTS)[number]["status"], string> = {
+  COMPLETE: "",
+  IN_PROGRESS: " In progress.",
+  RESEARCH: " Research.",
+  DEPLOYED: " Live.",
+  LAUNCHED: " Launched.",
+};
 
 /**
  * A plain, server-rendered mirror of every fact on the site.
@@ -64,8 +94,7 @@ function StaticMirror() {
           <li key={p.id}>
             <h3>{p.name}</h3>
             <p>
-              {p.tagline}. {p.date}. Status: {p.status}. Tech:{" "}
-              {p.tech.join(", ")}.
+              {p.tagline}. {p.date}.{STATUS[p.status]} Tech: {p.tech.join(", ")}.
             </p>
             <ul>
               {p.bullets.map((b, i) => (
@@ -122,6 +151,10 @@ function StaticMirror() {
 export default function Page() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON).replace(/</g, "\\u003c") }}
+      />
       <StaticMirror />
       <App />
     </>

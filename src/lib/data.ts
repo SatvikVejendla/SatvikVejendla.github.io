@@ -14,6 +14,9 @@ export const ACCENT = {
 
 export type AccentName = keyof typeof ACCENT;
 
+/** Where the site lives. */
+export const SITE = "https://satvikvejendla.com";
+
 export const IDENTITY = {
   name: "Satvik Vejendla",
   first: "SATVIK",
