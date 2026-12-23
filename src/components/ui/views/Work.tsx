@@ -57,7 +57,7 @@ function Timeline() {
   const ticks = [2021, 2022, 2023, 2024, 2025, 2026, 2027];
   const x = (y: number) => `${((y - Y0) / (Y1 - Y0)) * 100}%`;
   return (
-    <div className="pointer-events-auto relative [--row:clamp(12px,1.85vh,22px)]">
+    <div className="pointer-events-auto relative [--row:clamp(13px,2vh,28px)]">
       <div className="relative" style={{ height: `calc(var(--row) * ${EXPERIENCE.length} + 4px)` }}>
         {EXPERIENCE.map((j, i) => {
           const a = when(j.start);
@@ -81,9 +81,9 @@ function Timeline() {
           );
         })}
       </div>
-      <div className="relative mt-1 h-6 border-t border-white/15">
+      <div className="relative mt-1 h-7 border-t border-white/15">
         {ticks.map((y) => (
-          <span key={y} className="label absolute top-2 -translate-x-1/2 !text-[clamp(10px,min(0.8vw,1.35vh),14px)]" style={{ left: x(y) }}>
+          <span key={y} className="label absolute top-2 -translate-x-1/2 !text-[clamp(11px,min(0.95vw,1.55vh),18px)]" style={{ left: x(y) }}>
             {y}
           </span>
         ))}
@@ -101,11 +101,13 @@ function Detail({ j }: { j: Job }) {
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="flex items-start gap-4">
-        <Logo src={j.logo} alt={j.org} size={44} scale={j.logoScale ?? 1} />
+      <div className="flex items-center gap-[1em]">
+        <Logo src={j.logo} alt={j.org} size={56} scale={j.logoScale ?? 1} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="label tabular-nums">
+          <h3 className="wide text-[1.75em] leading-[1.1] font-bold tracking-tight uppercase">{j.org}</h3>
+          <div className="mt-[0.35em] flex flex-wrap items-center gap-x-[0.9em] gap-y-1 leading-tight">
+            <span className="text-ink">{j.role}</span>
+            <span className="label !text-[0.78em] !text-ink-2 tabular-nums">
               {j.start} — {j.end}
             </span>
             {j.active && (
@@ -114,22 +116,18 @@ function Detail({ j }: { j: Job }) {
               </Chip>
             )}
           </div>
-          <h3 className="wide mt-1.5 text-[clamp(22px,2vw,30px)] leading-tight font-bold tracking-tight uppercase">
-            {j.org}
-          </h3>
-          <p className="mt-1 text-[14.5px] text-ink-2">{j.role}</p>
         </div>
       </div>
       {(j.team || j.note) && (
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {j.team && <Chip>{j.team}</Chip>}
-          {j.note && <Chip tone="quiet">{j.note}</Chip>}
+        <div className="mt-[0.9em] flex flex-wrap gap-1.5">
+          {j.team && <Chip className="!text-[0.76em]">{j.team}</Chip>}
+          {j.note && <Chip tone="quiet" className="!text-[0.76em]">{j.note}</Chip>}
         </div>
       )}
-      <ul className="mt-5 space-y-2.5 border-t border-white/10 pt-5">
+      <ul className="mt-[1em] space-y-[0.45em] border-t border-white/10 pt-[0.9em]">
         {j.bullets.map((b, i) => (
-          <li key={i} className="flex gap-3.5 text-[15.5px] leading-relaxed text-ink-2">
-            <span className="mt-[10px] size-[6px] shrink-0 bg-ember" />
+          <li key={i} className="flex gap-[0.8em] leading-[1.4] text-ink-2">
+            <span className="mt-[0.53em] size-[0.36em] shrink-0 bg-ember" />
             {b}
           </li>
         ))}
@@ -162,9 +160,11 @@ export function Work() {
               </button>
             ))}
           </div>
-          <AnimatePresence mode="wait">
-            <Detail j={j} />
-          </AnimatePresence>
+          <div className="text-[16.5px]">
+            <AnimatePresence mode="wait">
+              <Detail j={j} />
+            </AnimatePresence>
+          </div>
         </Sheet>
       </section>
     );
@@ -181,22 +181,19 @@ export function Work() {
       />
       <Dates />
 
-      <div className="absolute right-[5vw] bottom-[6.2rem] left-[5vw] grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-end gap-[3vw]">
+      <div className="absolute right-[5vw] bottom-[clamp(5.3rem,11vh,6.2rem)] left-[5vw] grid grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] items-end gap-[3vw]">
         <div>
           {/* Shrinks with the height too: the logo chips sit right above it. */}
-          <RoomHeader n={2} size="text-[clamp(38px,min(4.3vw,12.6vh-46px),76px)]">
+          <RoomHeader n={2} size="whitespace-nowrap text-[clamp(38px,min(4.2vw,7.7vh),100px)]">
             Where I&apos;ve
             <br />
             <em>shipped</em>
           </RoomHeader>
-          <p className="rise mt-[clamp(8px,5vh-30px,20px)] max-w-[26rem] text-[14.5px] leading-relaxed text-ink-2">
-            Seven roles, seven phases of the power stage, oldest on the left. Point at a phase to read it.
-          </p>
-          <div className="rise mt-[clamp(2px,2vh-14px,14px)]">
+          <div className="rise mt-[clamp(12px,3vh,36px)]">
             <Timeline />
           </div>
         </div>
-        <div className="panel rise-x pointer-events-auto max-h-[42vh] overflow-y-auto p-7 scroll-thin" data-scroll>
+        <div className="panel rise-x pointer-events-auto max-h-[46vh] overflow-y-auto px-[1.4em] py-[1.2em] text-[clamp(16px,min(1.24vw,2.02vh),30px)] scroll-thin" data-scroll>
           <AnimatePresence mode="wait">
             <Detail j={j} />
           </AnimatePresence>

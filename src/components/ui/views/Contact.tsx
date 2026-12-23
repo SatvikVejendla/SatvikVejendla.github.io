@@ -124,7 +124,7 @@ export function Contact() {
           <br />
           <em className="whitespace-nowrap">off-chip</em>
         </RoomHeader>
-        <p className="rise mt-6 max-w-[32rem] md:mt-[2.2vh] text-[15.5px] leading-relaxed text-ink-2 md:text-[16.5px]">
+        <p className="rise mt-6 max-w-[30em] text-[17.5px] leading-normal text-ink-2 md:mt-[2.2vh] md:text-[clamp(18px,min(1.6vw,2.6vh),34px)]">
           Four lanes out to the host. Happy to talk GPUs, ML systems, video games, hobbies,
           or what&apos;s next.
         </p>
@@ -176,9 +176,8 @@ export function Contact() {
       </div>
       {!narrow && <Lanes />}
 
-      <footer className="label absolute inset-x-0 bottom-[5.4rem] hidden justify-center gap-6 md:flex">
+      <footer className="label absolute inset-x-0 bottom-[5.4rem] hidden justify-center md:flex">
         <span>© {new Date().getFullYear()} Satvik Vejendla</span>
-        <span className="text-ink-3/70">Designed &amp; built from scratch · three.js · Next.js</span>
       </footer>
     </section>
   );

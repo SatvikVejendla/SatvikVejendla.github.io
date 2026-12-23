@@ -155,7 +155,7 @@ export function Skills() {
           <em>toolkit</em>
         </RoomHeader>
         <p className="rise mt-[2.4vh] max-w-[25em] text-[clamp(16px,min(1.35vw,2.2vh),27px)] leading-relaxed text-ink-2">
-          {`${total} tools in six clusters. Point at one on the chip to see what's in it.`}
+          {`${total} tools in six clusters.`}
         </p>
         <div className="rise-2 mt-[4.4vh]">
           <Tools />
