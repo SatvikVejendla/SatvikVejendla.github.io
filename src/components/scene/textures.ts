@@ -10,6 +10,7 @@ import {
   FINGERS,
   HBM,
   MEM,
+  MEM_N,
   MEM_X,
   MEM_Z,
   PCB,
@@ -375,7 +376,7 @@ function paintHbmSide() {
 
 const LAYOUT: Record<Exclude<Kind, "gpc" | "edge">, { n: number; cols: number; cw: number; ch: number }> = {
   choke: { n: 7, cols: 4, cw: 512, ch: 512 },
-  mem: { n: 12, cols: 4, cw: 512, ch: Math.round((512 * MEM.d) / MEM.w) },
+  mem: { n: MEM_N, cols: 4, cw: 512, ch: Math.round((512 * MEM.d) / MEM.w) },
   qfp: { n: 2, cols: 2, cw: 512, ch: 512 },
   port: { n: 4, cols: 4, cw: 512, ch: Math.round((512 * PORT.h) / PORT.w) },
 };
@@ -839,12 +840,12 @@ function paintPCB(routes: Route[]) {
   section("POWER STAGE  ·  7 PHASES", phaseX(6) - CHOKE.s / 2, -35.4);
   label("ONE PHASE PER ROLE  ·  OLDEST → NEWEST", phaseX(0) + CHOKE.s / 2, -35.4, 0.7, "right");
 
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < MEM_N; i++) {
     const m = memCentre(i);
     outline(m.x - MEM.w / 2, m.z - MEM.d / 2, m.x + MEM.w / 2, m.z + MEM.d / 2, 0.45);
   }
-  section("MEMORY  ·  12 CHANNELS", MEM_X[0] - MEM.w / 2, MEM_Z[0] - MEM.d / 2 - 2.2);
-  label("ONE PROJECT PER CHIP", MEM_X[2] + MEM.w / 2, MEM_Z[3] + MEM.d / 2 + 2.2, 0.7, "right");
+  section(`MEMORY  ·  ${MEM_N} CHANNELS`, MEM_X[0] - MEM.w / 2, MEM_Z[0] - MEM.d / 2 - 2.2);
+  label("ONE PROJECT PER CHIP", MEM_X[2] + MEM.w / 2, MEM_Z[MEM_Z.length - 1] + MEM.d / 2 + 2.2, 0.7, "right");
 
   QFP.z.forEach((z, i) => {
     outline(QFP.x - QFP.s / 2 - 1.1, z - QFP.s / 2 - 1.1, QFP.x + QFP.s / 2 + 1.1, z + QFP.s / 2 + 1.1, 0.2);

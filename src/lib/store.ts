@@ -43,7 +43,7 @@ export const useApp = create<State>((set) => ({
   booted: false,
   fault: false,
   job: 0,
-  project: 1,
+  project: 4,
   filter: "ALL",
   skill: 0,
   school: 0,

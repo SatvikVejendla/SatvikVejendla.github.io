@@ -76,6 +76,7 @@ function StaticMirror() {
             {p.links.github && p.links.github !== "#" && (
               <a href={p.links.github}>{p.links.github}</a>
             )}
+            {p.links.docs && <a href={p.links.docs}>{p.links.docs}</a>}
           </li>
         ))}
       </ul>

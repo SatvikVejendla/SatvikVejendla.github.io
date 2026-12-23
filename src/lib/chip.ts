@@ -42,10 +42,11 @@ export const DRMOS = { s: 3, h: 0.5, z: -19.7 };
 export const VCAP = { r: 0.8, h: 2.4, z: -31 };
 export const phaseX = (i: number) => 18 - i * 8;
 
-/* ---- Memory (east): twelve chips, 3 columns x 4 rows ---- */
+/* ---- Memory (east): fifteen chips, 3 columns x 5 rows ---- */
 export const MEM = { w: 6.4, d: 5.2, h: 0.9 };
 export const MEM_X = [29, 38.5, 48];
-export const MEM_Z = [-15, -7.5, 0, 7.5];
+export const MEM_Z = [-17.6, -10.6, -3.6, 3.4, 10.4];
+export const MEM_N = MEM_X.length * MEM_Z.length;
 export const memCentre = (i: number) => ({ x: MEM_X[i % 3], z: MEM_Z[Math.floor(i / 3)] });
 
 /* ---- Boot ROMs (west): two QFPs ---- */
@@ -145,7 +146,7 @@ for (let i = 0; i < 7; i++) {
   blocks.push({ id: `vrm-${i}`, group: "work", index: i, kind: "choke", x0: x - h, x1: x + h, z0: CHOKE.z - h, z1: CHOKE.z + h, y: CHOKE.h });
 }
 
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < MEM_N; i++) {
   const c = memCentre(i);
   blocks.push({
     id: `mem-${i}`,
@@ -183,7 +184,7 @@ export function blockCentre(b: Block): [number, number, number] {
 /** Each room's part of the board, for callouts and camera targets. */
 export const REGION: Record<Group, [number, number, number]> = {
   work: [phaseX(3), CHOKE.h, CHOKE.z],
-  projects: [MEM_X[1], MEM.h, (MEM_Z[0] + MEM_Z[3]) / 2],
+  projects: [MEM_X[1], MEM.h, (MEM_Z[0] + MEM_Z[MEM_Z.length - 1]) / 2],
   skills: [(GPC_X0 + GPC_X1) / 2, DIE.y1, 0],
   education: [QFP.x, QFP.h, (QFP.z[0] + QFP.z[1]) / 2],
   life: [PORT.x0, PORT.h / 2, (PORT.z[0] + PORT.z[3]) / 2],

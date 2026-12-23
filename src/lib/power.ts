@@ -29,7 +29,7 @@ export const RUN = 0.34;
  */
 export function comesOn(group: Group | null, i: number) {
   if (group === "skills") return 0.35 + i * 0.04;
-  if (group === "projects") return 0.65 + i * 0.025;
+  if (group === "projects") return 0.65 + i * 0.02;
   if (group === "education") return 1.14 + i * 0.05;
   if (group === "work") return 1.4 + (6 - i) * 0.03;
   if (group === "life") return 1.8 + i * 0.03;

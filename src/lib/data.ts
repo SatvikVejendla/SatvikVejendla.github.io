@@ -274,21 +274,77 @@ export type Project = {
   accent: AccentName;
   category: string;
   bullets: string[];
-  links: { github?: string; live?: string };
+  links: { github?: string; live?: string; docs?: string };
   status: ProjectStatus;
 };
 
+/** One per memory chip on the board (MEM_N in chip.ts), in reading order. */
 export const PROJECTS: Project[] = [
+  {
+    id: "evals",
+    name: "Early Eval Prediction",
+    tagline: "Predicting model eval results early to design better evals",
+    tech: ["LLM Evals", "Benchmark Design", "Sample Efficiency"],
+    date: "Dec 2026",
+    accent: "orange",
+    category: "LLM",
+    bullets: [
+      "Researching how early signals, such as partial runs and small question subsets, can predict a model's full evaluation results",
+      "Using those predictions to compare and optimize evaluation formats, from prompt style and answer format to question count",
+      "Aiming for evals that need fewer samples and less compute while keeping model rankings reliable",
+    ],
+    links: {},
+    status: "IN_PROGRESS",
+  },
+  {
+    id: "pyhealth",
+    name: "PyHealth",
+    tagline: "Open-source contribution to a healthcare machine learning library",
+    tech: ["Python", "LightGBM", "SHAP", "Clinical Data"],
+    date: "Dec 2026",
+    accent: "cyan",
+    category: "AI",
+    bullets: [
+      "Added a LightGBM model to the library, merged upstream, with classification and regression support, early stopping, and TreeSHAP explanations",
+      "Built a clinical value set task with controls for data leakage, plus title matching that raised retrieval recall from 0.556 to 0.628",
+      "Evaluated on 11,799 clinical value sets and found that most of the classifier's gain came from the 19% of targets with a same-title match",
+      "Shipped with 40 tests, documentation, and an example that runs without licensed medical data",
+    ],
+    links: { docs: "https://pyhealth.readthedocs.io/en/latest/api/models/pyhealth.models.LightGBMModel.html" },
+    status: "COMPLETE",
+  },
+  {
+    id: "mcsr",
+    name: "MCSR Split Lab",
+    tagline: "Split analysis and improvement planning for ranked Minecraft speedrunning",
+    tech: ["JavaScript", "Python", "Cloudflare Workers", "GitHub Actions"],
+    date: "Nov 2026",
+    accent: "orange",
+    category: "FULLSTACK",
+    bullets: [
+      "Breaks every MCSR Ranked run into seven segments and compares them with any rank to show exactly where a player loses time",
+      "Turns the biggest gaps into a daily practice plan, and adds up a player's best splits into a Potential PB",
+      "Projects a player's future elo by simulating matches from their recent splits",
+      "Refreshes rank averages daily from thousands of match timelines",
+    ],
+    links: { live: "https://mcsrsplits.com/" },
+    status: "DEPLOYED",
+  },
   {
     id: "xec",
     name: "Xec",
     tagline: "Developer CLI tool for using local LLMs to debug workflows",
     tech: ["Go", "Cobra", "Ollama"],
-    date: "June 2026",
+    date: "Jun 2026",
     accent: "orange",
     category: "LLM",
-    bullets: ["Developer CLI tool for using local LLMs to debug workflows"],
-    links: { github: "#" },
+    bullets: [
+      "Runs build, test, and run steps from a YAML Xecfile and repairs the ones that fail using a local LLM, with no cloud API keys",
+      "Parses Python, Go, JavaScript, and Java stack traces to give the model only the source lines around the failure",
+      "Diagnoses each failure as a code or environment issue, then patches the source or runs recovery commands",
+      "Rejects low-confidence fixes, feeds past attempts into each retry, and escalates to the developer when it can't recover",
+    ],
+    links: { github: "https://github.com/SatvikVejendla/xec" },
     status: "COMPLETE",
   },
   {

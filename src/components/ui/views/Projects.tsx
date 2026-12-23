@@ -105,6 +105,11 @@ function Feature({ p }: { p: Project }) {
             <Github className="size-3.5" /> Source
           </a>
         )}
+        {realLink(p.links.docs) && (
+          <a href={p.links.docs} target="_blank" rel="noreferrer" className="btn pointer-events-auto shrink-0">
+            Docs <ArrowUpRight className="size-3.5" />
+          </a>
+        )}
       </div>
       {bullets.length > 0 && (
         <div className="mt-[2vh]">

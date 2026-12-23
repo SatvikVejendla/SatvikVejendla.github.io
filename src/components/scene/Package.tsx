@@ -16,6 +16,7 @@ import {
   HBM_Z,
   INTERPOSER,
   MEM,
+  MEM_N,
   PCB,
   PORT,
   QFP,
@@ -166,7 +167,7 @@ function Passives() {
       for (const col of [13.45, 14.2])
         for (let z = -6.6; z <= 6.6; z += 0.78) if (hash(++n) > 0.18) add(xs * col, SUBSTRATE.y1, z, "z", ["skills", 0]);
     // A pair beside every memory chip.
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < MEM_N; i++) {
       const c = memCentre(i);
       for (let j = 0; j < 4; j++) add(c.x + MEM.w / 2 + 0.7, 0, c.z - 1.6 + j * 1.05, "z", ["projects", i]);
     }
@@ -309,7 +310,7 @@ function PowerStage({ tex }: { tex: Textures }) {
   );
 }
 
-/** Twelve memory chips, one per project. */
+/** The memory chips, one per project. */
 function Memory({ tex }: { tex: Textures }) {
   const m = useMemo(
     () => ({
@@ -321,7 +322,7 @@ function Memory({ tex }: { tex: Textures }) {
   );
   return (
     <>
-      {Array.from({ length: 12 }, (_, i) => {
+      {Array.from({ length: MEM_N }, (_, i) => {
         const c = memCentre(i);
         return (
           <Part key={i} of={["projects", i]}>

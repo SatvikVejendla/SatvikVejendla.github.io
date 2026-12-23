@@ -264,10 +264,85 @@ const network: Etching = (c, ink) => {
   for (const [x, y] of N) dot(c, x, y, 17);
 };
 
+/** Results so far, and the range they're heading for. */
+const forecast: Etching = (c, ink) => {
+  c.strokeStyle = ink(0.55);
+  c.lineWidth = PEN;
+  line(c, [[96, 130], [96, 320], [440, 320]]);
+  c.fillStyle = ink(0.3);
+  c.beginPath();
+  c.moveTo(236, 228);
+  c.quadraticCurveTo(330, 150, 436, 126);
+  c.lineTo(436, 214);
+  c.quadraticCurveTo(330, 214, 236, 228);
+  c.fill();
+  c.strokeStyle = c.fillStyle = ink(1);
+  c.lineWidth = 11;
+  c.beginPath();
+  c.moveTo(112, 302);
+  c.quadraticCurveTo(168, 288, 236, 228);
+  c.stroke();
+  c.lineWidth = 9;
+  c.setLineDash([16, 16]);
+  c.beginPath();
+  c.moveTo(236, 228);
+  c.quadraticCurveTo(320, 176, 436, 166);
+  c.stroke();
+  c.setLineDash([]);
+  dot(c, 236, 228, 15);
+};
+
+/** A decision tree, growing from a medical cross. */
+const tree: Etching = (c, ink) => {
+  const mid: [number, number][] = [[176, 236], [336, 236]];
+  const leaves: [number, number][] = [[126, 318], [226, 318], [286, 318], [386, 318]];
+  c.lineWidth = 8;
+  c.strokeStyle = ink(0.6);
+  mid.forEach((m, i) => {
+    line(c, [[256, 176], m]);
+    for (const l of leaves.slice(i * 2, i * 2 + 2)) line(c, [m, l]);
+  });
+  c.fillStyle = ink(1);
+  c.fillRect(241, 108, 30, 86);
+  c.fillRect(213, 136, 86, 30);
+  for (const [x, y] of mid) dot(c, x, y, 17);
+  leaves.forEach(([x, y], i) => {
+    c.fillStyle = ink(i === 2 ? 1 : 0.55);
+    box(c, x - 20, y - 16, 40, 32, 6, true);
+  });
+};
+
+/** A stopwatch whose dial is a run's seven splits, one of them slow. */
+const splits: Etching = (c, ink) => {
+  const x = 402;
+  const y = 246;
+  const cuts = [0, 0.1, 0.26, 0.42, 0.58, 0.68, 0.8, 1];
+  c.save();
+  c.lineCap = "butt";
+  for (let i = 0; i < 7; i++) {
+    const at = (k: number) => -Math.PI / 2 + k * Math.PI * 2;
+    c.strokeStyle = ink(i === 2 ? 1 : 0.5);
+    c.lineWidth = i === 2 ? 30 : 18;
+    c.beginPath();
+    c.arc(x, y, 76, at(cuts[i]) + 0.05, at(cuts[i + 1]) - 0.05);
+    c.stroke();
+  }
+  c.restore();
+  c.strokeStyle = c.fillStyle = ink(1);
+  c.lineWidth = 11;
+  line(c, [[x, y], [x + 36, y + 32]]);
+  dot(c, x, y, 11);
+  c.fillRect(x - 9, y - 108, 18, 20);
+  c.fillRect(x - 26, y - 121, 52, 16);
+};
+
 export type Placed = { draw: Etching; box: [x0: number, y0: number, x1: number, y1: number]; beside?: true };
 
 /** By project id. */
 export const ETCHINGS: Record<string, Placed> = {
+  evals: { draw: forecast, box: [93, 123, 442, 323] },
+  pyhealth: { draw: tree, box: [106, 108, 406, 334] },
+  mcsr: { draw: splits, box: [311, 125, 493, 337], beside: true },
   xec: { draw: prompt, box: [197, 137, 444, 307] },
   "cuda-gpt": { draw: attention, box: [85, 131, 485, 317], beside: true },
   "rl-agents": { draw: loop, box: [250, 110, 494, 354] },

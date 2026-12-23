@@ -3,6 +3,7 @@ import {
   DRMOS,
   FINGERS,
   MEM,
+  MEM_N,
   PCB,
   PORT,
   QFP,
@@ -63,13 +64,13 @@ export function makeRoutes(): Route[] {
   }
 
   // East: a memory channel to every chip, staggered so the lanes never cross.
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < MEM_N; i++) {
     const c = memCentre(i);
     const col = i % 3;
     const row = Math.floor(i / 3);
     for (let k = -1; k <= 1; k++) {
-      const zs = -9.4 + i * 1.6 + k * 0.4;
-      const xa = SX + 2.5 + (11 - i) * 0.55 + k * 0.4;
+      const zs = -9.4 + i * 1.3 + k * 0.34;
+      const xa = SX + 2.5 + (MEM_N - 1 - i) * 0.46 + k * 0.34;
       const zc = c.z + k * 0.5 + (col === 0 ? 0 : (col - 1.5) * 0.3);
       add(
         [[SX - 0.2, zs], [xa, zs], [xa, zc], [c.x - MEM.w / 2 + (col ? 0.2 : 0), zc], ...(col ? ([[c.x, zc]] as [number, number][]) : [])],
@@ -109,7 +110,7 @@ export function makeRoutes(): Route[] {
     const z = -34 + i * 0.7;
     add([[PCB.x0 + 4, z], [-36, z], [-36 + (34 + z) * 0.2, z + 6]], null, -1, false);
     const x = 30 + i * 0.7;
-    add([[x, PCB.z1 - 3], [x, 18], [x - 4, 14]], null, -1, false);
+    add([[x, PCB.z1 - 3], [x, 22.5], [x - 4, 18.5]], null, -1, false);
   }
   return out;
 }
