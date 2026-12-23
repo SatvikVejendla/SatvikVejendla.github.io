@@ -51,7 +51,7 @@ const attention: Etching = (c, ink) => {
       c.lineWidth = strong ? PEN : 3;
       const r = (x(i) - x(j)) / 2;
       c.beginPath();
-      c.ellipse(x(j) + r, y, r, r * 0.64, 0, Math.PI, 0);
+      c.ellipse(x(j) + r, y, r, Math.min(r * 0.95, 172), 0, Math.PI, 0);
       c.stroke();
     }
   c.fillStyle = ink(1);
@@ -269,7 +269,7 @@ export type Placed = { draw: Etching; box: [x0: number, y0: number, x1: number, 
 /** By project id. */
 export const ETCHINGS: Record<string, Placed> = {
   xec: { draw: prompt, box: [197, 137, 444, 307] },
-  "cuda-gpt": { draw: attention, box: [85, 182, 485, 317] },
+  "cuda-gpt": { draw: attention, box: [85, 131, 485, 317], beside: true },
   "rl-agents": { draw: loop, box: [250, 110, 494, 354] },
   snn: { draw: quadruped, box: [184, 140, 484, 346] },
   sqlengine: { draw: table, box: [212, 128, 472, 348], beside: true },
