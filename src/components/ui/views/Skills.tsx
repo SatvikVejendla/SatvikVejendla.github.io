@@ -1,9 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { SKILL_CLUSTERS } from "@/lib/data";
 import { useApp } from "@/lib/store";
-import { pad, RoomHeader, Sheet, useNarrow, usePin } from "./shared";
+import { RoomHeader, Sheet, useNarrow, usePin } from "./shared";
 
 const title = (s: string) =>
   s === "AI / ML"
@@ -13,14 +13,14 @@ const title = (s: string) =>
         .map((w) => (w === "&" || w === "DB" ? w : w[0] + w.slice(1).toLowerCase()))
         .join(" ");
 
-/** One tag per GPC, pinned to the cluster it names. */
+/** One tag per cluster, lying on the die over the cluster it names. Pointing at one picks it. */
 function Tags() {
   const skill = useApp((s) => s.skill);
   const set = useApp((s) => s.set);
   const refs = usePin<HTMLButtonElement>(
     SKILL_CLUSTERS.map((_, i) => `gpc-${i}`),
     (el, p) => {
-      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, -50%)`;
+      el.style.transform = `matrix(1, ${p.rise}, ${p.lean}, 1, ${p.x}, ${p.y}) translate(-50%, -50%)`;
     },
   );
   return (
@@ -33,13 +33,14 @@ function Tags() {
             ref={(el) => {
               refs.current[i] = el;
             }}
+            aria-pressed={on}
             onPointerEnter={() => set({ skill: i, hover: `gpc-${i}` })}
             onPointerLeave={() => set({ hover: null })}
+            onFocus={() => set({ skill: i })}
             onClick={() => set({ skill: i })}
-            className={`pointer-events-auto absolute top-0 left-0 flex flex-col items-start px-[0.8em] py-[0.45em] text-left text-[clamp(14px,2.1vh,22px)] transition-colors duration-200 ${on ? "border border-ember bg-[#170b06]/90" : "outline-box hover:border-white/40"}`}
+            className={`panel pointer-events-auto !absolute top-0 left-0 origin-top-left px-[0.6em] py-[0.55em] [font-family:var(--font-display)] text-[clamp(13px,min(1.24vw,2vh),30px)] leading-none font-bold whitespace-nowrap uppercase transition-colors duration-200 ${on ? "panel-hot !bg-[#170b06]/90 text-ember-2" : "text-ink"}`}
           >
-            <span className={`font-mono text-[max(9.5px,0.56em)] leading-tight ${on ? "text-ember" : "text-ink-3"}`}>GPC{i}</span>
-            <span className="leading-tight font-semibold whitespace-nowrap text-ink">{title(c.label)}</span>
+            {c.label}
           </button>
         );
       })}
@@ -47,64 +48,72 @@ function Tags() {
   );
 }
 
-function Wall() {
+/** The picked cluster's tools, broken out in two columns off a bar under its name. */
+function Tools() {
   const skill = useApp((s) => s.skill);
   const c = SKILL_CLUSTERS[skill];
+  const half = Math.ceil(c.skills.length / 2);
   return (
-    <AnimatePresence mode="wait">
+    // Keyed, so the old list is gone the moment another cluster is picked.
+    <motion.div
+      key={c.id}
+      initial="hide"
+      animate="show"
+      variants={{ show: { transition: { staggerChildren: 0.03 } }, hide: {} }}
+    >
+      <div className="flex items-baseline justify-between gap-4 pb-[clamp(10px,1.5vh,20px)]">
+        <h3 className="wide text-[clamp(24px,min(2.7vw,4.3vh),56px)] leading-none font-extrabold uppercase">{c.label}</h3>
+        <span className="font-mono text-[clamp(12px,min(1.05vw,1.7vh),20px)] whitespace-nowrap text-ember-2">
+          {c.skills.length} tools
+        </span>
+      </div>
       <motion.div
-        key={c.id}
-        initial="hide"
-        animate="show"
-        exit="hide"
-        variants={{ show: { transition: { staggerChildren: 0.022 } }, hide: {} }}
-      >
-        <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-3">
-          <motion.h3
-            variants={{ hide: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }}
-            className="wide text-[clamp(22px,2.2vw,34px)] leading-none font-extrabold uppercase"
-          >
-            {title(c.label)}
-          </motion.h3>
-          <span className="label">
-            {pad(c.skills.length)} · {c.sublabel}
-          </span>
-        </div>
-        <ul className="mt-4 grid grid-cols-2 gap-x-6 sm:grid-cols-3">
-          {c.skills.map((s, k) => (
-            <motion.li
-              key={s}
-              variants={{ hide: { opacity: 0, x: -6 }, show: { opacity: 1, x: 0 } }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="flex items-baseline gap-2.5 border-b border-white/[0.06] py-2 text-[clamp(14px,1.1vw,16px)] text-ink"
-            >
-              <span className="font-mono text-[10px] text-ink-3">{pad(k + 1)}</span>
-              {s}
-            </motion.li>
-          ))}
-        </ul>
-      </motion.div>
-    </AnimatePresence>
+        variants={{ hide: { scaleX: 0 }, show: { scaleX: 1 } }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        className="h-px origin-left bg-ember"
+      />
+      <div className="grid grid-cols-[1fr_1fr] items-start gap-x-3 text-[clamp(12px,3.9vw,16px)] md:text-[clamp(16px,min(1.65vw,2.7vh),34px)] leading-none">
+        {[c.skills.slice(0, half), c.skills.slice(half)].map((list, k) => (
+          <ul key={k} className="relative pt-[0.35em]">
+            {/* Down from the bar to the last branch, and no further. */}
+            <motion.span
+              variants={{ hide: { scaleY: 0 }, show: { scaleY: 1 } }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="absolute top-0 bottom-[0.85em] left-0 w-px origin-top bg-ember"
+            />
+            {list.map((s) => (
+              <motion.li
+                key={s}
+                variants={{ hide: { opacity: 0, x: -8 }, show: { opacity: 1, x: 0 } }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className="flex h-[1.7em] items-center font-medium whitespace-nowrap text-ink"
+              >
+                <span className="mr-[0.55em] h-px w-[0.9em] shrink-0 bg-ember" />
+                {s}
+              </motion.li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </motion.div>
   );
 }
 
+/** Phones have no room for tags on the die, so the clusters are picked from a grid. */
 function Switcher() {
   const skill = useApp((s) => s.skill);
   const set = useApp((s) => s.set);
   return (
-    <div className="pointer-events-auto grid grid-cols-2 gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
+    <div className="pointer-events-auto grid grid-cols-2 gap-px border border-white/10 bg-white/10">
       {SKILL_CLUSTERS.map((c, i) => {
         const on = i === skill;
         return (
           <button
             key={c.id}
-            onPointerEnter={() => set({ skill: i, hover: `gpc-${i}` })}
-            onPointerLeave={() => set({ hover: null })}
             onClick={() => set({ skill: i })}
-            className={`flex items-center justify-between px-3 py-2.5 text-left text-[clamp(15px,1.2vw,18px)] font-medium transition-colors ${on ? "bg-ember text-black" : "bg-[#09090a] text-ink-2 hover:text-ink"}`}
+            className={`px-3 py-2.5 text-left text-[15px] font-medium transition-colors ${on ? "bg-ember text-black" : "bg-[#09090a] text-ink-2"}`}
           >
             {title(c.label)}
-            <span className={`font-mono text-[10px] ${on ? "text-black/60" : "text-ink-3"}`}>GPC{i}</span>
           </button>
         );
       })}
@@ -113,19 +122,20 @@ function Switcher() {
 }
 
 export function Skills() {
-  const narrow = useNarrow();
+  // An upright tablet too: the camera takes its phone shot there (see CameraRig), with the die up top.
+  const narrow = useNarrow("(max-width: 767px), (max-aspect-ratio: 9/10)");
   const total = SKILL_CLUSTERS.reduce((n, c) => n + c.skills.length, 0);
 
   if (narrow) {
     return (
       <section className="absolute inset-0">
-        <RoomHeader n={4} className="absolute top-20 left-5" size="text-[40px]">
+        <RoomHeader n={4} bare className="absolute top-20 left-5" size="text-[40px]">
           The <em>toolkit</em>
         </RoomHeader>
-        <Sheet>
+        <Sheet className="md:!block">
           <Switcher />
           <div className="mt-6">
-            <Wall />
+            <Tools />
           </div>
         </Sheet>
       </section>
@@ -136,21 +146,20 @@ export function Skills() {
     <section className="absolute inset-0">
       <div
         className="absolute inset-0"
-        style={{ background: "linear-gradient(90deg, rgb(6 6 7 / 0.95) 0%, rgb(6 6 7 / 0.7) 34%, transparent 50%)" }}
+        style={{ background: "linear-gradient(90deg, rgb(6 6 7 / 0.96) 0%, rgb(6 6 7 / 0.86) 32%, transparent 52%)" }}
       />
       <Tags />
-      <div className="absolute top-[13vh] left-[5vw] w-[min(660px,40vw)]">
-        <RoomHeader n={4} size="text-[clamp(40px,min(4.6vw,7.2vh),76px)]">
-          The <em>toolkit</em>
+      <div className="absolute top-[11.5vh] left-[5vw] w-[38vw]">
+        <RoomHeader n={4} bare size="text-[clamp(44px,min(5.6vw,8.8vh),112px)]">
+          The
+          <br />
+          <em>toolkit</em>
         </RoomHeader>
-        <p className="rise mt-5 max-w-[26rem] text-[14.5px] leading-relaxed text-ink-2">
-          {total} tools in six clusters, each one a GPC on the die. Point at a cluster to light it.
+        <p className="rise mt-[2.4vh] max-w-[25em] text-[clamp(16px,min(1.35vw,2.2vh),27px)] leading-relaxed text-ink-2">
+          {`${total} tools in six clusters. Point at one on the chip to see what's in it.`}
         </p>
-        <div className="rise mt-8">
-          <Switcher />
-        </div>
-        <div className="rise-2 mt-8 min-h-[240px]">
-          <Wall />
+        <div className="rise-2 mt-[4.4vh]">
+          <Tools />
         </div>
       </div>
     </section>

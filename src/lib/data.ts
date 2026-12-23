@@ -508,7 +508,6 @@ export const PROJECTS: Project[] = [
 export type SkillCluster = {
   id: string;
   label: string;
-  sublabel: string;
   accent: AccentName;
   skills: string[];
 };
@@ -517,7 +516,6 @@ export const SKILL_CLUSTERS: SkillCluster[] = [
   {
     id: "languages",
     label: "LANGUAGES",
-    sublabel: "SM CLUSTER A",
     accent: "cyan",
     skills: [
       "JavaScript",
@@ -537,7 +535,6 @@ export const SKILL_CLUSTERS: SkillCluster[] = [
   {
     id: "frameworks",
     label: "FRAMEWORKS",
-    sublabel: "SM CLUSTER B",
     accent: "purple",
     skills: [
       "React",
@@ -553,7 +550,6 @@ export const SKILL_CLUSTERS: SkillCluster[] = [
   {
     id: "ai-ml",
     label: "AI / ML",
-    sublabel: "TENSOR CORE",
     accent: "pink",
     skills: [
       "LLMs",
@@ -568,7 +564,6 @@ export const SKILL_CLUSTERS: SkillCluster[] = [
   {
     id: "libraries",
     label: "LIBRARIES",
-    sublabel: "SM CLUSTER C",
     accent: "orange",
     skills: [
       "Pandas",
@@ -584,7 +579,6 @@ export const SKILL_CLUSTERS: SkillCluster[] = [
   {
     id: "cloud",
     label: "CLOUD & DB",
-    sublabel: "MEMORY CTRL",
     accent: "green",
     skills: [
       "AWS",
@@ -600,7 +594,6 @@ export const SKILL_CLUSTERS: SkillCluster[] = [
   {
     id: "devtools",
     label: "DEV TOOLS",
-    sublabel: "COMMAND PROC",
     accent: "yellow",
     skills: [
       "Git",
