@@ -253,6 +253,40 @@ body {
   z-index: 60;
 }
 
+/* ------------------------------------------------------------------ *
+ * Boot log
+ * ------------------------------------------------------------------ */
+
+.boot-line {
+  animation: boot-line 0.18s ease-out backwards;
+}
+@keyframes boot-line {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+.boot-dots {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.28) 1px, transparent 1.2px) 0 50% / 9px 2px repeat-x;
+  animation: boot-dots 0.2s linear backwards;
+}
+@keyframes boot-dots {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.boot-cursor {
+  animation: boot-cursor 0.9s steps(1) infinite;
+}
+@keyframes boot-cursor {
+  50% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
