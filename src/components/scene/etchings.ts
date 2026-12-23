@@ -341,7 +341,7 @@ export type Placed = { draw: Etching; box: [x0: number, y0: number, x1: number, 
 /** By project id. */
 export const ETCHINGS: Record<string, Placed> = {
   evals: { draw: forecast, box: [93, 123, 442, 323] },
-  pyhealth: { draw: tree, box: [106, 108, 406, 334] },
+  rasc: { draw: tree, box: [106, 108, 406, 334] },
   mcsr: { draw: splits, box: [311, 125, 493, 337], beside: true },
   xec: { draw: prompt, box: [197, 137, 444, 307] },
   "cuda-gpt": { draw: attention, box: [85, 131, 485, 317], beside: true },
