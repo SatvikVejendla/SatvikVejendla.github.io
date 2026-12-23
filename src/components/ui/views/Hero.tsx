@@ -1,34 +1,30 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { EDUCATION, EXPERIENCE, IDENTITY } from "@/lib/data";
 import { goToId, step } from "@/lib/nav";
 import type { ViewId } from "@/lib/views";
 import { useNarrow } from "./shared";
 
-/** Points sideways, the way the rooms go by: a light runs down the line and sets off the arrow at its end. */
+/** A trace off the board, pointing sideways the way the rooms go by. */
 function ScrollCue({ narrow }: { narrow: boolean }) {
+  // The phone's is drawn shorter rather than shrunk, so its line stays as thick.
+  const w = narrow ? 350 : 530;
+  const trace = narrow ? "M12 9H92L118 35H252L265 22H332" : "M12 9H150L176 35H406L419 22H512";
   return (
     <button
       onClick={() => step(1)}
       aria-label="Next section"
-      className="group pointer-events-auto flex w-full items-center gap-4 py-2 text-left"
+      className="group pointer-events-auto block w-full py-1 text-ember"
     >
-      <span className="label shrink-0 !text-[clamp(12px,min(0.95vw,1.55vh),17px)] !text-ink transition-colors group-hover:!text-ember-2">
-        {narrow ? "Swipe" : "Scroll"}
-      </span>
-      <span className="relative h-[2px] flex-1 overflow-hidden bg-white/15 transition-colors duration-300 group-hover:bg-ember/60">
-        <span className="scroll-cue absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent to-ember" />
-      </span>
-      <svg
-        viewBox="0 0 40 20"
-        className="-ml-1 h-[clamp(18px,2.4vh,28px)] shrink-0 text-ember transition-transform duration-300 group-hover:translate-x-1.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.6"
-      >
-        {[0, 1, 2].map((k) => (
-          <path key={k} d={`M${3 + k * 12} 2l8 8-8 8`} className="cue-chevron" style={{ animationDelay: `${1.32 + k * 0.13}s` }} />
-        ))}
+      <svg viewBox={`0 0 ${w} 44`} className="block h-auto w-full overflow-visible" fill="none" stroke="currentColor" strokeWidth="2.6">
+        <path d={trace} className="stroke-white/20 transition-colors duration-200 group-hover:stroke-white/45" />
+        <path d={trace} pathLength={1} className="cue-run" style={{ "--lit": 0.22, "--gone": -1.03 } as CSSProperties} />
+        <path d={trace} pathLength={1} className="cue-run stroke-[#ffc9ae]" style={{ "--lit": 0.05, "--gone": -1.2 } as CSSProperties} />
+        <circle cx="6.5" cy="9" r="5" />
+        <g className="transition-transform duration-200 group-hover:translate-x-1.5">
+          <path d={`M${w - 18} 9L${w - 2} 22L${w - 18} 35Z`} className="cue-land" fill="currentColor" strokeLinejoin="round" />
+        </g>
       </svg>
     </button>
   );

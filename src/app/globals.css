@@ -286,39 +286,40 @@ body {
   transform: translate3d(calc((1 - var(--p, 1)) * 40px), 0, 0);
 }
 
-/* Hero scroll cue: a light runs along its line and sets off the chevrons at the end. */
-@keyframes scroll-cue {
+/* Hero scroll cue: a light (--lit long, --gone once past the end; browsers won't tween a calc() here) runs the length of a trace (pathLength 1) and sets off the arrow as it lands, at 48%. */
+@keyframes cue-run {
   0% {
-    transform: translateX(-100%);
+    stroke-dashoffset: var(--lit);
   }
-  70%,
+  60%,
   100% {
-    transform: translateX(334%);
+    stroke-dashoffset: var(--gone);
   }
 }
-.scroll-cue {
-  animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+.cue-run {
+  stroke-dasharray: var(--lit) 3;
+  animation: cue-run 2.6s linear infinite;
 }
-@keyframes cue-chevron {
+@keyframes cue-land {
   0%,
   45%,
   100% {
     opacity: 0.4;
-    transform: none;
   }
-  12% {
+  51%,
+  60% {
     opacity: 1;
-    transform: translateX(3px);
   }
 }
-.cue-chevron {
-  opacity: 0.4;
-  animation: cue-chevron 2.2s ease-out infinite;
+.cue-land {
+  animation: cue-land 2.6s ease-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue,
-  .cue-chevron {
+  .cue-run,
+  .cue-land {
     animation: none;
-    opacity: 1;
+  }
+  .cue-run {
+    stroke-dasharray: none;
   }
 }
