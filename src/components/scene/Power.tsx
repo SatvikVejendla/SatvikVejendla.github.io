@@ -103,12 +103,12 @@ const LANDINGS = [
   })),
 ];
 
-/** A square outline thrown out across the board by each part as it lands. */
+/** A thin outline that slips out from under each part as it lands, and stays close to it. */
 function Shocks() {
   const root = useRef<THREE.Group>(null);
   const items = useMemo(() => {
     // Four sides make a square ring once it's turned an eighth of the way round.
-    const geo = new THREE.RingGeometry(0.665, 0.707, 4, 1, Math.PI / 4);
+    const geo = new THREE.RingGeometry(0.688, 0.707, 4, 1, Math.PI / 4);
     return LANDINGS.map((l) => ({
       l,
       geo,
@@ -122,12 +122,12 @@ function Shocks() {
     g.visible = power.t < END;
     if (!g.visible) return;
     items.forEach(({ l, mat }, i) => {
-      const k = (power.t - l.at) / 0.6;
+      const k = (power.t - l.at) / 0.45;
       const m = g.children[i];
       m.visible = k > 0 && k < 1;
       if (!m.visible) return;
       const out = 1 - (1 - k) ** 3;
-      const reach = Math.min(11, l.w * 1.1) * out;
+      const reach = Math.min(1.6, l.w * 0.16) * out;
       m.scale.set(l.w + reach * 2, l.d + reach * 2, 1);
       mat.color.set("#ffd9c2").multiplyScalar(0.9 * (1 - k) ** 1.5);
     });
