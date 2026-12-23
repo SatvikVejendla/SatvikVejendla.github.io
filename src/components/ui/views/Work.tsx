@@ -57,8 +57,8 @@ function Timeline() {
   const ticks = [2021, 2022, 2023, 2024, 2025, 2026, 2027];
   const x = (y: number) => `${((y - Y0) / (Y1 - Y0)) * 100}%`;
   return (
-    <div className="pointer-events-auto relative">
-      <div className="relative h-[78px]">
+    <div className="pointer-events-auto relative [--row:clamp(12px,1.85vh,22px)]">
+      <div className="relative" style={{ height: `calc(var(--row) * ${EXPERIENCE.length} + 4px)` }}>
         {EXPERIENCE.map((j, i) => {
           const a = when(j.start);
           const b = when(j.end);
@@ -70,20 +70,20 @@ function Timeline() {
               onPointerLeave={() => set({ hover: null })}
               onClick={() => set({ job: i })}
               aria-label={`${j.org}, ${j.start} to ${j.end}`}
-              className="group absolute h-[11px] -translate-y-1/2"
-              style={{ left: x(a), width: `calc(${x(b)} - ${x(a)})`, top: `${6 + i * 11}px` }}
+              className="group absolute h-(--row)"
+              style={{ left: x(a), width: `calc(${x(b)} - ${x(a)})`, top: `calc(var(--row) * ${i})` }}
             >
               <span
-                className={`absolute inset-x-0 top-1/2 h-[5px] -translate-y-1/2 transition-colors duration-300 ${on ? "" : "bg-white/15 group-hover:bg-white/35"}`}
+                className={`absolute inset-x-0 top-1/2 h-[70%] -translate-y-1/2 transition-colors duration-300 ${on ? "" : "bg-white/15 group-hover:bg-white/35"}`}
                 style={on ? { background: j.color, boxShadow: `0 0 14px ${j.color}cc` } : undefined}
               />
             </button>
           );
         })}
       </div>
-      <div className="relative mt-1 h-5 border-t border-white/15">
+      <div className="relative mt-1 h-6 border-t border-white/15">
         {ticks.map((y) => (
-          <span key={y} className="label absolute top-2 -translate-x-1/2 !text-[9.5px]" style={{ left: x(y) }}>
+          <span key={y} className="label absolute top-2 -translate-x-1/2 !text-[clamp(10px,min(0.8vw,1.35vh),14px)]" style={{ left: x(y) }}>
             {y}
           </span>
         ))}
@@ -184,15 +184,15 @@ export function Work() {
       <div className="absolute right-[5vw] bottom-[6.2rem] left-[5vw] grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-end gap-[3vw]">
         <div>
           {/* Shrinks with the height too: the logo chips sit right above it. */}
-          <RoomHeader n={2} size="text-[clamp(40px,min(4.6vw,13.5vh-46px),76px)]">
+          <RoomHeader n={2} size="text-[clamp(38px,min(4.3vw,12.6vh-46px),76px)]">
             Where I&apos;ve
             <br />
             <em>shipped</em>
           </RoomHeader>
-          <p className="rise mt-[clamp(10px,5vh-26px,20px)] max-w-[26rem] text-[14.5px] leading-relaxed text-ink-2">
+          <p className="rise mt-[clamp(8px,5vh-30px,20px)] max-w-[26rem] text-[14.5px] leading-relaxed text-ink-2">
             Seven roles, seven phases of the power stage, oldest on the left. Point at a phase to read it.
           </p>
-          <div className="rise mt-[clamp(12px,7vh-36px,28px)]">
+          <div className="rise mt-[clamp(2px,2vh-14px,14px)]">
             <Timeline />
           </div>
         </div>
