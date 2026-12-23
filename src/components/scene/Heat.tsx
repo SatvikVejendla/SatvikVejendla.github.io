@@ -200,7 +200,7 @@ export function Heat({ tex }: { tex: Textures }) {
   const items = useMemo<Item[]>(() => BLOCKS.map((b, i) => ({ ...build(b, i, tex), heat: 0, fill: 0 })), [tex]);
   const haloGeo = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
   const tmp = useMemo(() => new THREE.Color(), []);
-  /** The overlays that sit on each part, which ride down with it. */
+  /** The overlays that sit on each part, which ride up with it. */
   const tops = useRef<(THREE.Group | null)[]>([]);
 
   // Three.js objects are mutated in place every frame, by design.
@@ -216,9 +216,7 @@ export function Heat({ tex }: { tex: Textures }) {
       if (top) {
         const up = height(it.b.group, it.b.index);
         top.visible = up !== null;
-        // Ports slot in from the side, through the bracket.
-        if (it.b.kind === "port") top.position.x = -(up ?? 0);
-        else top.position.y = up ?? 0;
+        top.position.y = up ?? 0;
       }
       // Parts wait for their turn in the power-on before they do anything else.
       const first = s.booted ? flash(it.b.group, it.b.index) : 0;

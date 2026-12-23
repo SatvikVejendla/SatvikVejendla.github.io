@@ -91,8 +91,8 @@ function copper(routes: Route[], width = 0.15) {
   return g;
 }
 
-/** Where parts hit the board: their footprint, and the moment they land. */
-const LANDINGS = [
+/** Where parts break through the board: their footprint, and the moment they do. */
+const OPENINGS = [
   { x: 0, z: 0, w: SUBSTRATE.w, d: SUBSTRATE.d, at: comesOn("skills", 0) },
   ...BLOCKS.filter((b) => b.group === "projects" || b.group === "education" || b.group === "work").map((b) => ({
     x: (b.x0 + b.x1) / 2,
@@ -103,13 +103,13 @@ const LANDINGS = [
   })),
 ];
 
-/** A thin outline that slips out from under each part as it lands, and stays close to it. */
+/** A thin outline that slips out from under each part as it comes up, and stays close to it. */
 function Shocks() {
   const root = useRef<THREE.Group>(null);
   const items = useMemo(() => {
     // Four sides make a square ring once it's turned an eighth of the way round.
     const geo = new THREE.RingGeometry(0.688, 0.707, 4, 1, Math.PI / 4);
-    return LANDINGS.map((l) => ({
+    return OPENINGS.map((l) => ({
       l,
       geo,
       mat: new THREE.MeshBasicMaterial({ color: "#000", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),

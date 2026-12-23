@@ -37,22 +37,20 @@ import { atlasUV, logoUV, uvRect, type Textures } from "./textures";
  * comes from reflections, not from coloured geometry.
  */
 
-/** Which part something comes down with, in the power-on. */
+/** Which part something comes up with, in the power-on. */
 type With = readonly [group: Group, index: number];
 
-/** Holds a part, and brings it down onto the board when its turn comes. */
+/** Holds a part, and pops it up through the board when its turn comes. */
 function Part({ of: [group, index], children }: { of: With; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null);
-  const down = useRef(false);
+  const settled = useRef(false);
   useFrame(() => {
     const g = ref.current;
-    if (!g || down.current) return;
+    if (!g || settled.current) return;
     const up = height(group, index);
     g.visible = up !== null;
-    // Ports slot in from the side, through the bracket.
-    if (group === "life") g.position.x = -(up ?? 0);
-    else g.position.y = up ?? 0;
-    down.current = power.t >= END;
+    g.position.y = up ?? 0;
+    settled.current = power.t >= END;
   });
   return <group ref={ref}>{children}</group>;
 }
@@ -71,11 +69,11 @@ function Instances({
   material: THREE.Material;
   matrices: THREE.Matrix4[];
   castShadow?: boolean;
-  /** The part each one comes down with, for those that do. */
+  /** The part each one comes up with, for those that do. */
   parts?: With[];
 }) {
   const ref = useRef<THREE.InstancedMesh>(null);
-  const down = useRef(!parts);
+  const settled = useRef(!parts);
   useLayoutEffect(() => {
     const m = ref.current;
     if (!m) return;
@@ -85,7 +83,7 @@ function Instances({
   }, [matrices]);
   useFrame(() => {
     const m = ref.current;
-    if (!m || !parts || down.current) return;
+    if (!m || !parts || settled.current) return;
     matrices.forEach((mx, i) => {
       const up = height(...parts[i]);
       if (up === null) return m.setMatrixAt(i, GONE);
@@ -93,7 +91,7 @@ function Instances({
       m.setMatrixAt(i, MOVED);
     });
     m.instanceMatrix.needsUpdate = true;
-    down.current = power.t >= END;
+    settled.current = power.t >= END;
   });
   return <instancedMesh ref={ref} args={[geometry, material, matrices.length]} castShadow={castShadow} receiveShadow />;
 }

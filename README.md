@@ -53,7 +53,7 @@ Get anywhere from anywhere:
     surface, once as a white-on-black glow mask the heat overlays sample.
   - `Heat.tsx` — the thermal layer and 3D picking.
   - `etchings.ts` — the line drawing on each project's memory chip, by project id.
-  - `Power.tsx` — the power-on: parts drop onto the board in the order set by
+  - `Power.tsx` — the power-on: parts pop up through the board in the order set by
     `src/lib/power.ts`. Plays only when a visit opens on the home page.
   - `Pulses.tsx` — signal pulses down the PCB traces, animated entirely in a
     shader along each ribbon's arc length. Each trace belongs to a part, so
