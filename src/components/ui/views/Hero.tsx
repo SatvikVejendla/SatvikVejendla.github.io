@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
+import type { ReactNode } from "react";
 import { EDUCATION, EXPERIENCE, IDENTITY } from "@/lib/data";
 import { goToId, step } from "@/lib/nav";
 import type { ViewId } from "@/lib/views";
-import { Logo, useNarrow } from "./shared";
+import { useNarrow } from "./shared";
 
 /** Points sideways, the way the rooms go by: a light runs down the line and sets off the arrow at its end. */
 function ScrollCue({ narrow }: { narrow: boolean }) {
@@ -34,36 +36,18 @@ function ScrollCue({ narrow }: { narrow: boolean }) {
   );
 }
 
-/** What I'm up to: a mark, the thing itself, and where. Takes you to its room. */
-function Current({
-  k,
-  title,
-  sub,
-  logo,
-  scale,
-  alt,
-  to,
-}: {
-  k: string;
-  title: string;
-  sub: string;
-  logo?: string;
-  scale?: number;
-  alt: string;
-  to: ViewId;
-}) {
+/** What I'm up to, on one line. Takes you to its room. */
+function Current({ k, mark, title, place, to }: { k: string; mark: ReactNode; title: string; place: string; to: ViewId }) {
   return (
-    <button onClick={() => goToId(to)} className="group pointer-events-auto flex w-full items-center gap-4 py-[clamp(9px,1.5vh,18px)] text-left">
-      <Logo src={logo} alt={alt} size={52} scale={scale ?? 1} />
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 font-mono text-[clamp(11.5px,min(0.88vw,1.4vh),16px)] leading-none text-ember-2">
-          <span className="led !size-[5px]" />
-          {k}
-        </span>
-        <span className="wide mt-[0.35em] block text-[clamp(16px,min(1.4vw,2.35vh),28px)] leading-[1.1] font-bold text-ink transition-colors group-hover:text-ember-2">
-          {title}
-        </span>
-        <span className="mt-[0.25em] block text-[clamp(14px,min(1.08vw,1.8vh),21px)] leading-snug text-ink-2">{sub}</span>
+    <button
+      onClick={() => goToId(to)}
+      className="group pointer-events-auto col-span-full grid grid-cols-subgrid items-center text-left leading-none"
+    >
+      <span className="text-ember-2 max-md:col-span-full max-md:mb-[0.45em]">{k}</span>
+      <span className="grid w-[2.5em] place-items-center">{mark}</span>
+      <span className="whitespace-nowrap text-ink transition-colors group-hover:text-ember-2">
+        {title}
+        <span className="text-[#77756f] max-md:hidden">, {place}</span>
       </span>
     </button>
   );
@@ -101,31 +85,27 @@ export function Hero() {
           {IDENTITY.blurb} <span className="block text-ink">{IDENTITY.known}</span>
         </p>
 
-        <div className="rise mt-5 max-w-[34rem] md:mt-[2.6vh] md:max-w-[max(34rem,34vw)]">
+        <div className="rise mt-6 md:mt-[4vh] md:w-max">
           {/* A short phone has no room for these under the board. */}
-          <div className="divide-y divide-white/10 border-y border-white/10 max-md:[@media(max-height:760px)]:hidden">
+          <div className="wide grid w-max grid-cols-[auto_1fr] gap-x-[0.85em] gap-y-[1.05em] max-md:gap-y-[1.3em] text-[clamp(14px,min(1.3vw,2.15vh),29px)] font-bold max-md:text-[min(16px,3.7vw)] md:grid-cols-[auto_auto_1fr] max-md:[@media(max-height:760px)]:hidden">
             {now && (
               <Current
                 k="Now"
+                mark={<Image src="/aws-light.png" alt="" width={320} height={192} className="w-[2.35em]" />}
                 title={now.role}
-                sub={`${now.short} · GPU-accelerated vector search`}
-                logo={now.logo}
-                scale={now.logoScale}
-                alt={now.short}
+                place={now.short}
                 to="work"
               />
             )}
             <Current
               k="Studying"
+              mark={<Image src="/uiuc-mark.png" alt="" width={98} height={140} className="h-[1.75em] w-auto" />}
               title={school.degree}
-              sub={school.school}
-              logo={school.logo}
-              scale={school.logoScale}
-              alt={school.short}
+              place={school.short}
               to="education"
             />
           </div>
-          <div className="mt-3 md:mt-[2.4vh]">
+          <div className="mt-5 md:mt-[4vh]">
             <ScrollCue narrow={narrow} />
           </div>
         </div>
