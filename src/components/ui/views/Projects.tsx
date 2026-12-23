@@ -6,8 +6,9 @@ import { useApp } from "@/lib/store";
 import { ArrowUpRight, ChevronDown, ChevronUp, Github } from "../icons";
 import { Chip, pad, RoomHeader, Sheet, UPRIGHT, useNarrow } from "./shared";
 
-const STATUS: Record<Project["status"], string> = {
-  COMPLETE: "Complete",
+/** A finished project needs no saying so. */
+const STATUS: Record<Project["status"], string | null> = {
+  COMPLETE: null,
   IN_PROGRESS: "In progress",
   RESEARCH: "Research",
   DEPLOYED: "Live",
@@ -134,10 +135,12 @@ function Feature({ p }: { p: Project }) {
         </div>
       )}
       <div className="mt-[2.2vh] flex flex-wrap items-center gap-1.5">
-        <Chip tone={live ? "ember" : "default"} className={SMALL}>
-          {live && <span className="led !size-[5px]" />}
-          {STATUS[p.status]}
-        </Chip>
+        {STATUS[p.status] && (
+          <Chip tone={live ? "ember" : "default"} className={SMALL}>
+            {live && <span className="led !size-[5px]" />}
+            {STATUS[p.status]}
+          </Chip>
+        )}
         {p.tech.map((t) => (
           <Chip key={t} className={SMALL}>
             {t}

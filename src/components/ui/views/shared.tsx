@@ -114,17 +114,6 @@ export function Logo({
   );
 }
 
-/** A key/value line in a spec table, with a dotted leader between. */
-export function Spec({ k, v, className = "" }: { k: string; v: ReactNode; className?: string }) {
-  return (
-    <div className={`flex items-baseline gap-3 ${className}`}>
-      <span className="label shrink-0">{k}</span>
-      <span className="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-white/15" />
-      <span className="text-right text-[13.5px] text-ink">{v}</span>
-    </div>
-  );
-}
-
 /**
  * Keeps an element pinned to a world anchor (see chip.ts). Writes transform
  * and visibility straight to the DOM every frame.

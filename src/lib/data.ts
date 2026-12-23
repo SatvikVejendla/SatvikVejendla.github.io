@@ -24,6 +24,7 @@ export const IDENTITY = {
   arch: "GPU PROGRAMMER / ML ENGINEER",
   blurb:
     "Curious enough to build things myself at the level where abstractions disappear.",
+  known: "Experienced in CUDA, LLM evals, and RL environments.",
 };
 
 /* ------------------------------------------------------------------ *
