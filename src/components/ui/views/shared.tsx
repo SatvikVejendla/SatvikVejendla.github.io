@@ -5,6 +5,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { screen, type Pin } from "@/lib/anchors";
 import { VIEWS } from "@/lib/views";
 
+/** Phones and upright tablets: the camera takes its phone shot on both (see CameraRig), with the subject up top. */
+export const UPRIGHT = "(max-width: 767px), (max-aspect-ratio: 9/10)";
+
 export function useNarrow(query = "(max-width: 767px)") {
   const [n, setN] = useState(false);
   useEffect(() => {

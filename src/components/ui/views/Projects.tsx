@@ -1,10 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { PROJECTS, type Project } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { ArrowUpRight, ChevronDown, ChevronUp, Github } from "../icons";
-import { Chip, pad, RoomHeader, Sheet, useNarrow } from "./shared";
+import { Chip, pad, RoomHeader, Sheet, UPRIGHT, useNarrow } from "./shared";
 
 const STATUS: Record<Project["status"], string> = {
   COMPLETE: "Complete",
@@ -61,74 +61,99 @@ function Pager() {
   const go = (d: number) => set({ project: list[(k + d + list.length) % list.length].i });
   return (
     <div className="pointer-events-auto flex shrink-0 items-center border border-white/15">
-      <button onClick={() => go(-1)} aria-label="Previous project" className="grid size-8 place-items-center text-ink-2 hover:bg-white/5 hover:text-ink">
-        <ChevronUp className="size-3.5 -rotate-90" />
+      <button onClick={() => go(-1)} aria-label="Previous project" className="grid size-[clamp(32px,min(2.6vw,4.2vh),46px)] place-items-center text-ink-2 hover:bg-white/5 hover:text-ink">
+        <ChevronUp className="size-[45%] -rotate-90" />
       </button>
-      <span className="border-x border-white/15 px-2.5 font-mono text-[11px] whitespace-nowrap text-ink-2 tabular-nums">
+      <span className="border-x border-white/15 px-[0.8em] font-mono text-[clamp(12px,min(0.95vw,1.5vh),17px)] whitespace-nowrap text-ink-2 tabular-nums">
         {pad(k + 1)} / {pad(list.length)}
       </span>
-      <button onClick={() => go(1)} aria-label="Next project" className="grid size-8 place-items-center text-ink-2 hover:bg-white/5 hover:text-ink">
-        <ChevronDown className="size-3.5 -rotate-90" />
+      <button onClick={() => go(1)} aria-label="Next project" className="grid size-[clamp(32px,min(2.6vw,4.2vh),46px)] place-items-center text-ink-2 hover:bg-white/5 hover:text-ink">
+        <ChevronDown className="size-[45%] -rotate-90" />
       </button>
     </div>
   );
 }
 
-function Feature({ p, i }: { p: Project; i: number }) {
+const SMALL = "!text-[clamp(11.5px,min(0.92vw,1.5vh),17px)]";
+
+function Feature({ p }: { p: Project }) {
   const live = p.status === "DEPLOYED" || p.status === "IN_PROGRESS";
+  const bullets = p.bullets.length > 1 || p.bullets[0] !== p.tagline ? p.bullets.slice(0, 4) : [];
+  // The wordiest few are set a size down, to fit without scrolling.
+  const long = bullets.join("").length > 430;
   return (
+    // Keyed, so the old project is gone the moment another is picked.
     <motion.article
       key={p.id}
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[11px] text-ember">
-          U{i + 2} · {p.bank}
-        </span>
-        <Chip tone={live ? "ember" : "default"}>
+      <h3 className="wide text-[clamp(28px,min(3vw,4.8vh),62px)] leading-[0.98] font-extrabold tracking-[-0.02em] text-balance uppercase">
+        {p.name}
+      </h3>
+      <div className="mt-[1.4vh] flex items-center justify-between gap-5">
+        <p className="text-[clamp(16px,min(1.35vw,2.2vh),27px)] leading-snug text-ink">{p.tagline}</p>
+        {realLink(p.links.live) && (
+          <a href={p.links.live} target="_blank" rel="noreferrer" className="btn btn-hot pointer-events-auto shrink-0">
+            Visit live <ArrowUpRight className="size-3.5" />
+          </a>
+        )}
+        {realLink(p.links.github) && (
+          <a href={p.links.github} target="_blank" rel="noreferrer" className="btn pointer-events-auto shrink-0">
+            <Github className="size-3.5" /> Source
+          </a>
+        )}
+      </div>
+      {bullets.length > 0 && (
+        <div className="mt-[2vh]">
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="h-px origin-left bg-ember"
+          />
+          <ul
+            className={`leading-[1.42] text-ink-2 ${long ? "text-[clamp(14.5px,min(1.1vw,1.72vh),21px)]" : "text-[clamp(15.5px,min(1.25vw,2vh),25px)]"}`}
+          >
+            {bullets.map((b, k) => (
+              <motion.li
+                key={k}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3, delay: 0.06 + k * 0.05 }}
+                className="relative pt-[0.6em] pl-[1.7em]"
+              >
+                {/* The trunk runs on past every branch but the last. */}
+                <span className={`absolute top-0 left-0 w-px bg-ember ${k === bullets.length - 1 ? "h-[1.31em]" : "bottom-0"}`} />
+                <span className="absolute top-[1.31em] left-0 h-px w-[1.05em] bg-ember" />
+                {b}
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="mt-[2.2vh] flex flex-wrap items-center gap-1.5">
+        <Chip tone={live ? "ember" : "default"} className={SMALL}>
           {live && <span className="led !size-[5px]" />}
           {STATUS[p.status]}
         </Chip>
-        <Chip tone="quiet">{pretty(p.category)}</Chip>
-        <span className="label ml-1">{p.date}</span>
-      </div>
-      <h3 className="wide mt-4 text-[clamp(30px,3.1vw,52px)] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
-        {p.name}
-      </h3>
-      <p className="mt-3 max-w-[34rem] text-[clamp(16px,1.2vw,19px)] leading-snug text-ink">{p.tagline}</p>
-      {p.bullets.length > 1 || p.bullets[0] !== p.tagline ? (
-        <ul className="mt-5 max-w-[36rem] space-y-2">
-          {p.bullets.slice(0, 4).map((b, k) => (
-            <li key={k} className="flex gap-3.5 text-[15.5px] leading-relaxed text-ink-2">
-              <span className="mt-[10px] size-[6px] shrink-0 bg-ember" />
-              {b}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <div className="mt-5 flex flex-wrap gap-1.5">
         {p.tech.map((t) => (
-          <Chip key={t}>{t}</Chip>
+          <Chip key={t} className={SMALL}>
+            {t}
+          </Chip>
         ))}
       </div>
-      {(realLink(p.links.live) || realLink(p.links.github)) && (
-        <div className="pointer-events-auto mt-6 flex gap-2">
-          {realLink(p.links.live) && (
-            <a href={p.links.live} target="_blank" rel="noreferrer" className="btn btn-hot">
-              Visit live <ArrowUpRight className="size-3.5" />
-            </a>
-          )}
-          {realLink(p.links.github) && (
-            <a href={p.links.github} target="_blank" rel="noreferrer" className="btn">
-              <Github className="size-3.5" /> Source
-            </a>
-          )}
-        </div>
-      )}
     </motion.article>
+  );
+}
+
+/** What kind of project it is and when, over its name. */
+function Kind({ p }: { p: Project }) {
+  return (
+    <p className="font-mono text-[clamp(12.5px,min(1.02vw,1.65vh),19px)] whitespace-nowrap text-ember-2">
+      {pretty(p.category)} <span className="text-ink-3">·</span> <span className="text-ink-2">{p.date}</span>
+    </p>
   );
 }
 
@@ -149,25 +174,24 @@ function List() {
 }
 
 export function Projects() {
-  const narrow = useNarrow();
+  const narrow = useNarrow(UPRIGHT);
   const project = useApp((s) => s.project);
   const p = PROJECTS[project];
 
   if (narrow) {
     return (
       <section className="absolute inset-0">
-        <RoomHeader n={3} className="absolute top-20 left-5" size="text-[40px]">
+        <RoomHeader n={3} bare className="absolute top-20 left-5" size="text-[40px]">
           Things I&apos;ve <em>built</em>
         </RoomHeader>
-        <Sheet>
+        <Sheet className="md:!block">
           <Filters />
           <div className="mt-3">
             <List />
           </div>
-          <div className="mt-6">
-            <AnimatePresence mode="wait">
-              <Feature p={p} i={project} />
-            </AnimatePresence>
+          <div className="mt-6 space-y-2.5">
+            <Kind p={p} />
+            <Feature p={p} />
           </div>
         </Sheet>
       </section>
@@ -179,25 +203,23 @@ export function Projects() {
       <div
         className="absolute inset-0"
         style={{
-          background: "linear-gradient(90deg, rgb(6 6 7 / 0.96) 0%, rgb(6 6 7 / 0.86) 34%, transparent 52%)",
+          background: "linear-gradient(90deg, rgb(6 6 7 / 0.96) 0%, rgb(6 6 7 / 0.88) 36%, transparent 54%)",
         }}
       />
-
-      <div className="absolute top-[12vh] bottom-[6.4rem] left-[5vw] flex w-[min(620px,42vw)] flex-col">
-        <RoomHeader n={3}>
-          Things I&apos;ve <em>built</em>
+      <div className="absolute top-[10.5vh] bottom-[5.6rem] left-[5vw] flex w-[42vw] flex-col">
+        <RoomHeader n={3} bare size="text-[clamp(38px,min(4.9vw,7.4vh),104px)]">
+          Things I&apos;ve
+          <br />
+          <em>built</em>
         </RoomHeader>
-        <div className="rise mt-6 flex items-start justify-between gap-6">
-          <Filters />
+        <div className="rise mt-[2.6vh] flex items-center justify-between gap-6 border-t border-white/10 pt-[1.8vh]">
+          <Kind p={p} />
           <Pager />
         </div>
-        <div className="rise-2 pointer-events-auto mt-7 min-h-0 flex-1 overflow-y-auto border-t border-white/10 pt-6 pr-4 scroll-thin" data-scroll>
-          <AnimatePresence mode="wait">
-            <Feature p={p} i={project} />
-          </AnimatePresence>
+        <div className="rise-2 scroll-thin pointer-events-auto mt-[1.2vh] min-h-0 flex-1 overflow-y-auto pr-3 pb-7 [mask-image:linear-gradient(#000_calc(100%-28px),transparent)]" data-scroll>
+          <Feature p={p} />
         </div>
       </div>
-
     </section>
   );
 }

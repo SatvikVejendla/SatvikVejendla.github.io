@@ -272,7 +272,6 @@ export type Project = {
   date: string;
   accent: AccentName;
   category: string;
-  bank: string;
   bullets: string[];
   links: { github?: string; live?: string };
   status: ProjectStatus;
@@ -287,7 +286,6 @@ export const PROJECTS: Project[] = [
     date: "June 2026",
     accent: "orange",
     category: "LLM",
-    bank: "BANK-0",
     bullets: ["Developer CLI tool for using local LLMs to debug workflows"],
     links: { github: "#" },
     status: "COMPLETE",
@@ -300,7 +298,6 @@ export const PROJECTS: Project[] = [
     date: "Apr 2026",
     accent: "orange",
     category: "COMPUTE",
-    bank: "BANK-1",
     bullets: [
       "GPT-style Transformer inference and training engine from the ground up in C++/CUDA, bypassing high-level libraries (PyTorch/TensorFlow/Thrust)",
       "Fused Multi-Head Attention & LayerNorm reducing global memory round-trips and maximizing arithmetic intensity",
@@ -319,7 +316,6 @@ export const PROJECTS: Project[] = [
     date: "Apr 2026",
     accent: "cyan",
     category: "AI",
-    bank: "BANK-2",
     bullets: [
       "Designed RL training environment for LLM agents to synthesize CUDA/C++ attention kernels (targeting FlashAttention)",
       "Formulating multi-objective reward infrastructure for RL agents operating over program space, integrating stress testing, numerical stability, and GPU memory throughput into a unified objective for iterative policy optimization",
@@ -337,7 +333,6 @@ export const PROJECTS: Project[] = [
     date: "Nov 2025",
     accent: "orange",
     category: "ROBOTICS",
-    bank: "BANK-3",
     bullets: [
       "Designed a hybrid locomotion system with adaptive spiking neural networks (ALIF) as temporal extractors",
       "Trained diffusion models on path trajectories in Mujoco quadruped environments",
@@ -354,7 +349,6 @@ export const PROJECTS: Project[] = [
     date: "Apr 2026",
     accent: "orange",
     category: "COMPUTE",
-    bank: "BANK-4",
     bullets: [
       "GPU-accelerated SQL query engine for large-scale data processing",
       "Profiled on NVIDIA Blackwell (RTX 5080) via Nsight Compute — resolved cache bottlenecks",
@@ -370,7 +364,6 @@ export const PROJECTS: Project[] = [
     date: "Jan 2025",
     accent: "pink",
     category: "LLM",
-    bank: "BANK-5",
     bullets: [
       "Reverse-engineered iMessage SQLite schema with SQL-based data extraction pipelines for entity data",
       "Fine-tuned Llama 3.1 8B with LoRA on RTX A4500 to replicate personal linguistic style",
@@ -386,7 +379,6 @@ export const PROJECTS: Project[] = [
     date: "Mar 2026",
     accent: "orange",
     category: "COMPUTE",
-    bank: "BANK-6",
     bullets: [
       "Designed a CUDA kernel performance exploration system that automates structured parameter sweeps across execution configurations",
       "Supports block size, warp scheduling, memory tiling hierarchy, and grid decomposition strategies",
@@ -402,7 +394,6 @@ export const PROJECTS: Project[] = [
     date: "Apr 2023",
     accent: "cyan",
     category: "ROBOTICS",
-    bank: "BANK-7",
     bullets: [
       "Modular robot control framework with PID motion tuning, Odometry, and Pure Pursuit path tracking",
       "React Native scouting app with optimized heuristics to predict match performance from live telemetry data",
@@ -418,7 +409,6 @@ export const PROJECTS: Project[] = [
     date: "Dec 2025",
     accent: "purple",
     category: "FULLSTACK",
-    bank: "BANK-8",
     bullets: [
       "AI-driven journaling platform with automatic mood classification and semantic tag extraction using Llama 3.2",
       "LLM companion with context-aware responses via RAG and semantic embedding search pipelines",
@@ -444,7 +434,6 @@ export const PROJECTS: Project[] = [
     date: "Oct 2025",
     accent: "purple",
     category: "FULLSTACK",
-    bank: "BANK-9",
     bullets: [
       "Jira-inspired productivity platform featuring time blocking, task management, and Kanban workflows",
       "Implemented custom OAuth2 authentication, user analytics, and calendar integrations with Google API",
@@ -470,7 +459,6 @@ export const PROJECTS: Project[] = [
     date: "Feb 2021",
     accent: "pink",
     category: "NLP",
-    bank: "BANK-10",
     bullets: [
       "Built Mentalth, an AI-powered Discord bot for real-time detection of cyberbullying and mental health risk signals across user conversations",
       "Developed a dual-model architecture combining a TensorFlow toxicity classifier (Node.js) and a custom NLP pipeline (Python + Keras) for depression and suicide risk detection",
@@ -489,7 +477,6 @@ export const PROJECTS: Project[] = [
     date: "Mar 2021",
     accent: "cyan",
     category: "AI",
-    bank: "BANK-11",
     bullets: [
       "Implemented NeuroEvolution of Augmenting Topologies (NEAT) from scratch in JavaScript, creating a flexible and extensible framework for evolving artificial neural networks",
       "Built genetic algorithm components including mutation, crossover, and speciation to evolve neural network architectures over generations",

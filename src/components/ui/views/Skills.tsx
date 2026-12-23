@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { SKILL_CLUSTERS } from "@/lib/data";
 import { useApp } from "@/lib/store";
-import { RoomHeader, Sheet, useNarrow, usePin } from "./shared";
+import { RoomHeader, Sheet, UPRIGHT, useNarrow, usePin } from "./shared";
 
 const title = (s: string) =>
   s === "AI / ML"
@@ -122,8 +122,7 @@ function Switcher() {
 }
 
 export function Skills() {
-  // An upright tablet too: the camera takes its phone shot there (see CameraRig), with the die up top.
-  const narrow = useNarrow("(max-width: 767px), (max-aspect-ratio: 9/10)");
+  const narrow = useNarrow(UPRIGHT);
   const total = SKILL_CLUSTERS.reduce((n, c) => n + c.skills.length, 0);
 
   if (narrow) {

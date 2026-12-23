@@ -111,28 +111,6 @@ function fit(ctx: Ctx, text: string, w: number, max: number, weight: number, fam
   return px;
 }
 
-/** Break `text` into at most `lines` lines that each fit `w` at `px`. */
-function wrap(ctx: Ctx, text: string, w: number, lines: number) {
-  const words = text.split(/\s+/);
-  const out: string[] = [];
-  let cur = "";
-  for (const word of words) {
-    const t = cur ? `${cur} ${word}` : word;
-    if (ctx.measureText(t).width <= w || !cur) cur = t;
-    else {
-      out.push(cur);
-      cur = word;
-    }
-  }
-  if (cur) out.push(cur);
-  if (out.length > lines) {
-    const head = out.slice(0, lines - 1);
-    head.push(out.slice(lines - 1).join(" "));
-    return head;
-  }
-  return out;
-}
-
 /* ------------------------------------------------------------------ *
  * Drawing primitives
  * ------------------------------------------------------------------ */
@@ -483,6 +461,27 @@ const paintChoke: Painter = (ctx, w, h, i, mode, r) => {
   ctx.fillText((j.team ?? j.role).toUpperCase().slice(0, 26), w / 2, h - 70);
 };
 
+/**
+ * Breaks a name into the lines that let it be set largest inside a box. An
+ * extra line has to earn its place, so near-ties go to the fewer.
+ */
+function stack(ctx: CanvasRenderingContext2D, name: string, maxW: number, maxH: number, max: number) {
+  // A hyphen is a place to break too.
+  const words = name.split(/(?<=-)| /);
+  let best = { lines: [name], px: 0, score: 0 };
+  for (let cut = 0; cut < 1 << (words.length - 1); cut++) {
+    const lines = [words[0]];
+    for (let k = 1; k < words.length; k++) {
+      if (cut & (1 << (k - 1))) lines.push(words[k]);
+      else lines[lines.length - 1] += (words[k - 1].endsWith("-") ? "" : " ") + words[k];
+    }
+    const px = Math.min(maxH / lines.length, ...lines.map((l) => fit(ctx, l, maxW, max, 800, "display", true)));
+    const score = px * 0.92 ** lines.length;
+    if (score > best.score) best = { lines, px, score };
+  }
+  return best;
+}
+
 /** Memory chip: black epoxy, laser-marked with the project it holds. */
 const paintMem: Painter = (ctx, w, h, i, mode, r) => {
   const p = PROJECTS[i];
@@ -501,33 +500,18 @@ const paintMem: Painter = (ctx, w, h, i, mode, r) => {
   } else {
     frame(ctx, 10, 10, w - 20, h - 20, "rgba(255,255,255,0.4)", 3);
   }
+  // The name as big as it goes, broken wherever that helps most.
   ctx.textAlign = "left";
   ctx.fillStyle = ink(mode, 1);
-  font(ctx, 800, 30, "display", true);
-  ctx.fillText("SV", 30, 54);
-  ctx.fillStyle = ink(mode, 0.5);
-  font(ctx, 500, 20, "mono");
-  ctx.fillText(`U${i + 2}`, 88, 52);
-  ctx.textAlign = "right";
-  ctx.fillText(p.bank, w - 30, 52);
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = ink(mode, 1);
-  const name = p.name.toUpperCase();
-  font(ctx, 800, 52, "display", true);
-  let lines = wrap(ctx, name, w - 60, 2);
-  let px = 52;
-  for (const l of lines) px = Math.min(px, fit(ctx, l, w - 60, 52, 800, "display", true));
+  const { lines, px } = stack(ctx, p.name.toUpperCase(), w - 60, h - 128, 88);
   font(ctx, 800, px, "display", true);
-  lines = wrap(ctx, name, w - 60, 2);
-  const y0 = h / 2 - ((lines.length - 1) * px * 1.05) / 2 + px * 0.3;
-  lines.forEach((l, k) => ctx.fillText(l, 30, y0 + k * px * 1.05));
+  lines.forEach((l, k) => ctx.fillText(l, 30, 34 + px * 0.74 + k * px));
 
-  ctx.fillStyle = ink(mode, 0.78);
-  ctx.textAlign = "right";
+  ctx.fillStyle = ink(mode, 0.95);
   const d = p.date.split(" ");
   const meta = `${p.category} · ${d[0].slice(0, 3).toUpperCase()} ${d[1] ?? ""}`;
-  fit(ctx, meta, w - 60, 30, 600, "mono");
+  fit(ctx, meta, w - 100, 36, 600, "mono");
+  ctx.textAlign = "right";
   ctx.fillText(meta, w - 30, h - 32);
 };
 
