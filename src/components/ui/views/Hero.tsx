@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import type { ReactNode } from "react";
 import { EDUCATION, EXPERIENCE, IDENTITY } from "@/lib/data";
 import { goToId, step } from "@/lib/nav";
 import type { ViewId } from "@/lib/views";
@@ -36,19 +34,24 @@ function ScrollCue({ narrow }: { narrow: boolean }) {
   );
 }
 
-/** What I'm up to, on one line. Takes you to its room. */
-function Current({ k, mark, title, place, to }: { k: string; mark: ReactNode; title: string; place: string; to: ViewId }) {
+/** Illinois orange, a touch brighter than its chip so it reads as type on black. */
+const ILLINI = "#FF5F05";
+
+/** Where I am right now, in that place's own color. Takes you to its room. */
+function Current({ k, place, what, color, to }: { k: string; place: string; what: string; color: string; to: ViewId }) {
   return (
     <button
       onClick={() => goToId(to)}
-      className="group pointer-events-auto col-span-full grid grid-cols-subgrid items-center text-left leading-none"
+      className="group pointer-events-auto border-l border-white/15 pl-[1.6em] pr-[2.6em] pt-[1.1em] text-left leading-none first:border-l-0 first:pl-0 last:pr-0 max-md:pl-[1em] max-md:pr-[1em]"
     >
-      <span className="text-ember-2 max-md:col-span-full max-md:mb-[0.45em]">{k}</span>
-      <span className="grid w-[2.5em] place-items-center">{mark}</span>
-      <span className="whitespace-nowrap text-ink transition-colors group-hover:text-ember-2">
-        {title}
-        <span className="text-[#77756f] max-md:hidden">, {place}</span>
+      <span className="block text-ink-2">{k}</span>
+      <span
+        className="wide mt-[0.22em] block text-[2.55em] font-extrabold leading-none transition-[filter] duration-200 group-hover:brightness-125 max-md:text-[2.1em]"
+        style={{ color }}
+      >
+        {place}
       </span>
+      <span className="mt-[0.65em] block text-[1.03em] leading-tight text-ink md:whitespace-nowrap">{what}</span>
     </button>
   );
 }
@@ -87,23 +90,9 @@ export function Hero() {
 
         <div className="rise mt-6 md:mt-[4vh] md:w-max">
           {/* A short phone has no room for these under the board. */}
-          <div className="wide grid w-max grid-cols-[auto_1fr] gap-x-[0.85em] gap-y-[1.05em] max-md:gap-y-[1.3em] text-[clamp(14px,min(1.3vw,2.15vh),29px)] font-bold max-md:text-[min(16px,3.7vw)] md:grid-cols-[auto_auto_1fr] max-md:[@media(max-height:760px)]:hidden">
-            {now && (
-              <Current
-                k="Now"
-                mark={<Image src="/aws-light.png" alt="" width={320} height={192} className="w-[2.35em]" />}
-                title={now.role}
-                place={now.short}
-                to="work"
-              />
-            )}
-            <Current
-              k="Studying"
-              mark={<Image src="/uiuc-mark.png" alt="" width={98} height={140} className="h-[1.75em] w-auto" />}
-              title={school.degree}
-              place={school.short}
-              to="education"
-            />
+          <div className="flex w-full border-t border-white/15 text-[clamp(14px,min(1.12vw,1.85vh),25px)] max-md:[@media(max-height:760px)]:hidden">
+            {now && <Current k="Now" place={now.short} what={now.role} color={now.color} to="work" />}
+            <Current k="Studying" place={school.short} what={school.degree} color={ILLINI} to="education" />
           </div>
           <div className="mt-5 md:mt-[4vh]">
             <ScrollCue narrow={narrow} />
