@@ -304,14 +304,15 @@ body {
   0%,
   45%,
   100% {
-    opacity: 0.4;
+    opacity: 0;
   }
-  51%,
-  60% {
+  50%,
+  58% {
     opacity: 1;
   }
 }
 .cue-land {
+  opacity: 0;
   animation: cue-land 2.6s ease-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
