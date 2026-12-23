@@ -81,8 +81,9 @@ function Lanes() {
                   <>
                     <span className="mr-2 h-px w-[calc(var(--icon)/2+var(--gap)-0.5rem)] bg-ember" />
                     <Mark className="mr-2.5 size-[0.95em] text-ember-2" />
-                    {/* The shadow keeps the board's own print from running through the words. */}
-                    <span className="relative font-medium text-ink underline decoration-transparent decoration-2 underline-offset-4 transition-colors [text-shadow:0_0_3px_#0b0807,0_0_8px_#0b0807,0_0_14px_#0b0807,0_0_20px_#0b0807] group-hover:decoration-ember">
+                    {/* The shadow keeps the board's own print from running through the words. The hover line is drawn
+                        apart from the text: a real underline casts that shadow too, even while transparent. */}
+                    <span className="relative font-medium text-ink after:absolute after:inset-x-0 after:bottom-[0.18em] after:h-0.5 after:bg-ember after:opacity-0 after:transition-opacity [text-shadow:0_0_3px_#0b0807,0_0_8px_#0b0807,0_0_14px_#0b0807,0_0_20px_#0b0807] group-hover:after:opacity-100">
                       {k ? COPY[c.label] : OPEN[c.label]}
                     </span>
                   </>
