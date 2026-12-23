@@ -262,8 +262,9 @@ export const EXPERIENCE: Job[] = [
  * PROJECTS  →  HBM STACK region (each project is a memory bank)
  * ------------------------------------------------------------------ */
 
+/** DEPLOYED is up now, and shows as Live. LAUNCHED ran, and has no site to visit. */
 export type ProjectStatus =
-  "COMPLETE" | "IN_PROGRESS" | "RESEARCH" | "DEPLOYED";
+  "COMPLETE" | "IN_PROGRESS" | "RESEARCH" | "DEPLOYED" | "LAUNCHED";
 
 export type Project = {
   id: string;
@@ -472,8 +473,8 @@ export const PROJECTS: Project[] = [
       "Query restructuring pipeline transforming free-form messages into structured semantic outputs for reliable intent extraction",
       "Personalized adaptive room space with mood-based lighting and customizable badge accessories",
     ],
-    links: { live: "https://reflevapp.com" },
-    status: "DEPLOYED",
+    links: {},
+    status: "LAUNCHED",
   },
   {
     id: "kanzure",
@@ -496,8 +497,8 @@ export const PROJECTS: Project[] = [
       "Implemented custom OAuth2 authentication, user analytics, and calendar integrations with Google API",
       "Designed custom session tracking and role-based access control (RLS) to enforce data isolation",
     ],
-    links: { live: "https://kanzure.com" },
-    status: "DEPLOYED",
+    links: {},
+    status: "LAUNCHED",
   },
   {
     id: "mentalth",

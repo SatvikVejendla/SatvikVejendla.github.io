@@ -12,6 +12,7 @@ const STATUS: Record<Project["status"], string | null> = {
   IN_PROGRESS: "In progress",
   RESEARCH: "Research",
   DEPLOYED: "Live",
+  LAUNCHED: "Launched",
 };
 
 const CATS = ["ALL", ...Array.from(new Set(PROJECTS.map((p) => p.category)))];
@@ -141,7 +142,7 @@ function Feature({ p }: { p: Project }) {
       )}
       <div className="mt-[2.2vh] flex flex-wrap items-center gap-1.5">
         {STATUS[p.status] && (
-          <Chip tone={live ? "ember" : "default"} className={SMALL}>
+          <Chip tone={live ? "ember" : "default"} className={live ? SMALL : `${SMALL} !border-white/40 !text-ink`}>
             {live && <span className="led !size-[5px]" />}
             {STATUS[p.status]}
           </Chip>
