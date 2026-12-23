@@ -202,7 +202,7 @@ export function Power({ routes, tex }: { routes: Route[]; tex: Textures }) {
       // Leaving early hurries it along, so no room is ever left in the dark.
       power.t = Math.min(END, power.t + dt * (home ? 1 : 5));
     }
-    power.level = 0.1 + 0.9 * smoothstep(Math.min(1, power.t / 3));
+    power.level = 0.1 + 0.9 * smoothstep(Math.min(1, power.t / 2));
     power.home = damp(power.home, home ? 1 : 0, 3.5, dt);
 
     // Ripples start once the board is up.

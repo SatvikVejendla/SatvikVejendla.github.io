@@ -17,7 +17,7 @@ export const power = {
   ripple: -100,
 };
 
-export const END = 4.6;
+export const END = 3.5;
 
 /** Seconds the current takes to run down a trace to its part. */
 export const RUN = 0.34;
@@ -28,12 +28,12 @@ export const RUN = 0.34;
  * A section comes down almost as one, then there is a beat before the next.
  */
 export function comesOn(group: Group | null, i: number) {
-  if (group === "skills") return 0.55 + i * 0.05;
-  if (group === "projects") return 1.15 + i * 0.025;
-  if (group === "education") return 1.88 + i * 0.05;
-  if (group === "work") return 2.4 + (6 - i) * 0.03;
-  if (group === "life") return 3.02 + i * 0.03;
-  return 3.2;
+  if (group === "skills") return 0.45 + i * 0.04;
+  if (group === "projects") return 0.75 + i * 0.025;
+  if (group === "education") return 1.24 + i * 0.05;
+  if (group === "work") return 1.5 + (6 - i) * 0.03;
+  if (group === "life") return 1.9 + i * 0.03;
+  return 2.05;
 }
 
 /** The flash of a part coming on, dying away after. */
@@ -43,8 +43,8 @@ export function flash(group: Group, i: number) {
   return since < 0 ? 0 : Math.exp(-since * 2.1);
 }
 
-const FALL = 0.42;
-const FROM = 24;
+const FALL = 0.32;
+const FROM = 12;
 
 /**
  * How far a part still is from its place on the board, or null before its
