@@ -302,12 +302,13 @@ body {
 }
 @keyframes cue-land {
   0%,
-  45%,
+  46%,
+  80%,
   100% {
     opacity: 0;
   }
-  50%,
-  58% {
+  49%,
+  60% {
     opacity: 1;
   }
 }

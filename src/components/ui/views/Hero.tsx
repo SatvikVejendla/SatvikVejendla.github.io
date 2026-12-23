@@ -11,7 +11,7 @@ function ScrollCue({ narrow }: { narrow: boolean }) {
   // The phone's is drawn shorter rather than shrunk, so its line stays as thick.
   const w = narrow ? 350 : 530;
   const trace = narrow ? "M12 9H92L118 35H252L265 22H348" : "M12 9H150L176 35H406L419 22H528";
-  const head = `M${w - 26} 22H${w - 2}M${w - 13} 11L${w - 2} 22L${w - 13} 33`;
+  const head = `M${w - 13} 11L${w - 2} 22L${w - 13} 33`;
   return (
     <button
       onClick={() => step(1)}
@@ -19,14 +19,11 @@ function ScrollCue({ narrow }: { narrow: boolean }) {
       className="group pointer-events-auto block w-full py-1 text-ember"
     >
       <svg viewBox={`0 0 ${w} 44`} className="block h-auto w-full overflow-visible" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
-        <path d={trace} className="stroke-white/20 transition-colors duration-200 group-hover:stroke-white/45" />
+        <path d={trace + head} className="stroke-white/20 transition-colors duration-200 group-hover:stroke-white/45" />
         <path d={trace} pathLength={1} className="cue-run" style={{ "--lit": 0.22, "--gone": -1.03 } as CSSProperties} />
         <path d={trace} pathLength={1} className="cue-run stroke-[#ffc9ae]" style={{ "--lit": 0.05, "--gone": -1.2 } as CSSProperties} />
         <circle cx="6.5" cy="9" r="5" />
-        <g className="transition-transform duration-200 group-hover:translate-x-1.5">
-          <path d={head} />
-          <path d={head} className="cue-land stroke-[#ffc9ae]" />
-        </g>
+        <path d={`M${w - 26} 22H${w - 2}${head}`} className="cue-land" />
       </svg>
     </button>
   );
