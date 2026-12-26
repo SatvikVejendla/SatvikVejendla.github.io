@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { SKILL_CLUSTERS } from "@/lib/data";
 import { useApp } from "@/lib/store";
-import { RoomHeader, Sheet, UPRIGHT, useNarrow, usePin } from "./shared";
+import { RoomHeader, Sheet, SheetHeader, UPRIGHT, useNarrow, usePin } from "./shared";
 
 const title = (s: string) =>
   s === "AI / ML"
@@ -13,14 +13,17 @@ const title = (s: string) =>
         .map((w) => (w === "&" || w === "DB" ? w : w[0] + w.slice(1).toLowerCase()))
         .join(" ");
 
-/** One tag per cluster, lying on the die over the cluster it names. Pointing at one picks it. */
-function Tags() {
+/**
+ * One tag per cluster, lying on the die over the cluster it names. Pointing at
+ * one picks it. `level` keeps them straight: a phone sees the die side on.
+ */
+function Tags({ level = false }: { level?: boolean }) {
   const skill = useApp((s) => s.skill);
   const set = useApp((s) => s.set);
   const refs = usePin<HTMLButtonElement>(
     SKILL_CLUSTERS.map((_, i) => `gpc-${i}`),
     (el, p) => {
-      el.style.transform = `matrix(1, ${p.rise}, ${p.lean}, 1, ${p.x}, ${p.y}) translate(-50%, -50%)`;
+      el.style.transform = `matrix(1, ${level ? 0 : p.rise}, ${level ? 0 : p.lean}, 1, ${p.x}, ${p.y}) translate(-50%, -50%)`;
     },
   );
   return (
@@ -38,7 +41,7 @@ function Tags() {
             onPointerLeave={() => set({ hover: null })}
             onFocus={() => set({ skill: i })}
             onClick={() => set({ skill: i })}
-            className={`panel pointer-events-auto !absolute top-0 left-0 origin-top-left px-[0.6em] py-[0.55em] [font-family:var(--font-display)] text-[clamp(13px,min(1.24vw,2vh),30px)] leading-none font-bold whitespace-nowrap uppercase transition-colors duration-200 ${on ? "panel-hot !bg-[#170b06]/90 text-ember-2" : "text-ink"}`}
+            className={`panel pointer-events-auto !absolute top-0 left-0 origin-top-left px-[0.6em] py-[0.55em] [font-family:var(--font-display)] text-[clamp(13px,min(1.24vw,2vh),30px)] leading-none font-bold whitespace-nowrap uppercase transition-colors duration-200 max-md:px-2 max-md:py-2 max-md:text-[11.5px] ${on ? "panel-hot !bg-[#170b06]/90 text-ember-2" : "text-ink"}`}
           >
             {c.label}
           </button>
@@ -99,7 +102,7 @@ function Tools() {
   );
 }
 
-/** Phones have no room for tags on the die, so the clusters are picked from a grid. */
+/** Upright tablets have no room for tags on the die, so the clusters are picked from a grid. */
 function Switcher() {
   const skill = useApp((s) => s.skill);
   const set = useApp((s) => s.set);
@@ -123,17 +126,20 @@ function Switcher() {
 
 export function Skills() {
   const narrow = useNarrow(UPRIGHT);
+  const phone = useNarrow();
+  const skill = useApp((s) => s.skill);
   const total = SKILL_CLUSTERS.reduce((n, c) => n + c.skills.length, 0);
 
   if (narrow) {
     return (
       <section className="absolute inset-0">
-        <RoomHeader n={4} bare className="absolute top-20 left-5" size="text-[40px]">
+        {phone && <Tags level />}
+        <SheetHeader n={4}>
           The <em>toolkit</em>
-        </RoomHeader>
-        <Sheet className="md:!block">
-          <Switcher />
-          <div className="mt-6">
+        </SheetHeader>
+        <Sheet className="md:!block" showing={skill}>
+          {phone ? <p className="text-[14.5px] text-ink-2">{`${total} tools in six clusters.`}</p> : <Switcher />}
+          <div className="mt-6 max-md:mt-4">
             <Tools />
           </div>
         </Sheet>

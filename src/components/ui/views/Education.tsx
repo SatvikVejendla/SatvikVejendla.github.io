@@ -4,7 +4,7 @@ import { animate, useInView } from "motion/react";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { courseworkFor, EDUCATION, STATS, type Degree } from "@/lib/data";
 import { useApp } from "@/lib/store";
-import { Chip, Logo, RoomHeader, Sheet, useNarrow, usePin } from "./shared";
+import { Chip, Logo, RoomHeader, Sheet, SheetHeader, useNarrow, usePin } from "./shared";
 
 function Count({ to }: { to: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -27,12 +27,12 @@ function Stats({ className = "" }: { className?: string }) {
   return (
     <dl className={`grid grid-cols-4 border-y border-white/10 ${className}`}>
       {STATS.map((s, i) => (
-        <div key={s.label} className={`py-3 md:py-[clamp(8px,1.5vh,18px)] ${i ? "border-l border-white/10 pl-4" : ""}`}>
+        <div key={s.label} className={`py-3 md:py-[clamp(8px,1.5vh,18px)] ${i ? "border-l border-white/10 pl-4 max-md:pl-3" : ""}`}>
           <dd className="wide text-[26px] leading-none md:text-[clamp(26px,min(2.9vw,4.5vh),54px)] font-extrabold tabular-nums">
             <Count to={Number(s.value)} />
             <span className="ml-1 font-mono text-[12px] font-normal tracking-normal md:text-[clamp(12px,min(1.05vw,1.7vh),19px)] text-ember-2">{s.unit}</span>
           </dd>
-          <dt className="label mt-2 !text-[9.5px] md:mt-[1vh] md:!text-[clamp(9.5px,min(0.78vw,1.3vh),14px)]">{s.label}</dt>
+          <dt className="label mt-2 !text-[9.5px] max-md:!tracking-[0.02em] md:mt-[1vh] md:!text-[clamp(9.5px,min(0.78vw,1.3vh),14px)]">{s.label}</dt>
         </div>
       ))}
     </dl>
@@ -104,10 +104,21 @@ function School({ d, i, classes = false }: { d: Degree; i: number; classes?: boo
   const courses = courseworkFor(d.short);
   const live = /present/i.test(d.span);
   const on = school === i;
+  const ref = useRef<HTMLElement>(null);
+  const was = useRef(school);
+
+  // In the phone's sheet, bring the picked school up; the first one brings the counters with it.
+  useEffect(() => {
+    if (was.current === school) return;
+    was.current = school;
+    if (on && classes) ref.current?.closest("[data-scroll]")?.scrollTo({ top: i ? ref.current.offsetTop - 16 : 0, behavior: "smooth" });
+  }, [school, on, classes, i]);
 
   return (
     <article
-      onPointerEnter={() => set({ school: i, hover: `rom-${i}` })}
+      ref={ref}
+      onPointerEnter={(e) => e.pointerType === "mouse" && set({ school: i, hover: `rom-${i}` })}
+      onClick={() => set({ school: i })}
       onPointerLeave={() => set({ hover: null })}
       className={`panel pointer-events-auto p-5 md:p-[clamp(12px,2.1vh,28px)] ${on ? "panel-fill" : ""}`}
       style={{ "--brand": d.color } as CSSProperties}
@@ -164,9 +175,9 @@ export function Education() {
   if (narrow) {
     return (
       <section className="absolute inset-0">
-        <RoomHeader n={5} bare className="absolute top-20 left-5" size="text-[40px]">
+        <SheetHeader n={5}>
           Still <em>learning</em>
-        </RoomHeader>
+        </SheetHeader>
         <Sheet>
           <Stats />
           <div className="mt-5 space-y-3">

@@ -43,23 +43,41 @@ export function RoomHeader({
   const v = VIEWS[n - 1];
   return (
     <div className={className}>
-      <div className="label rise flex items-center gap-3">
+      {/* On a phone the top bar already says which room this is. */}
+      <div className="label rise flex items-center gap-3 max-md:hidden">
         <span className="text-ember">{pad(n)}</span>
         <span className="h-px w-6 bg-white/20" />
         <span className="text-ink-2">{v.part}</span>
         {!bare && <span className="text-ink-3">· {v.ref}</span>}
       </div>
-      <h2 className={`display rise-2 mt-4 ${size}`}>{children}</h2>
+      <h2 className={`display rise-2 mt-4 max-md:mt-0 ${size}`}>{children}</h2>
     </div>
   );
 }
 
-/** On a phone, room content lives in a sheet under the 3D; on desktop it's free. */
-export function Sheet({ children, className = "" }: { children: ReactNode; className?: string }) {
+/** The title over a sheet: one line on a phone, so the part under it stays in the clear. */
+export function SheetHeader({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <RoomHeader n={n} bare className="absolute top-[4.6rem] left-5 md:top-20" size="text-[6.8vw] whitespace-nowrap md:text-[40px]">
+      {children}
+    </RoomHeader>
+  );
+}
+
+/**
+ * On a phone, room content lives in a sheet under the 3D; on desktop it's free.
+ * `showing` is what's picked: a new pick is read from the top.
+ */
+export function Sheet({ children, className = "", showing }: { children: ReactNode; className?: string; showing?: number | null }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollTo({ top: 0 });
+  }, [showing]);
   return (
     <div
+      ref={ref}
       data-scroll
-      className={`scroll-thin pointer-events-auto absolute inset-x-0 bottom-0 top-[46%] overflow-y-auto overscroll-contain border-t border-white/15 bg-[#08080a]/90 px-5 pt-5 pb-28 backdrop-blur-md md:hidden ${className}`}
+      className={`scroll-thin pointer-events-auto absolute inset-x-0 bottom-0 top-[44%] overflow-y-auto md:top-[46%] overscroll-contain border-t border-white/15 bg-[#08080a]/90 px-5 pt-5 pb-28 backdrop-blur-md md:hidden ${className}`}
     >
       <div className="absolute top-0 left-5 h-px w-10 bg-ember" />
       {children}

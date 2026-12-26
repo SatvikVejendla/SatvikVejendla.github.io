@@ -42,11 +42,12 @@ function selectedAnchor(id: string, s: ReturnType<typeof useApp.getState>) {
 
 function destination(i: number, width: number, aspect: number, s: ReturnType<typeof useApp.getState>): Pose {
   const narrow = aspect < 0.9;
+  const phone = narrow && width < 768;
   const v = VIEWS[i];
-  const p = copy(narrow ? v.narrow : v.wide);
+  const p = copy(narrow ? { ...v.narrow, ...(phone && v.phone) } : v.wide);
   if (!narrow && v.fit) p.dist *= Math.min(1.5, Math.max(1, v.fit / aspect));
   const a = selectedAnchor(v.id, s);
-  const f = narrow ? (v.nfollow ?? v.follow) : v.follow;
+  const f = (phone ? v.pfollow : undefined) ?? (narrow ? v.nfollow : undefined) ?? v.follow;
   if (a && v.tilt) {
     // Measured from the room's own centre, before the target leans over.
     const dx = a[0] - p.target[0];

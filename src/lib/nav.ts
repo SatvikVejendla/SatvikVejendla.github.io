@@ -1,6 +1,7 @@
 "use client";
 
 import { clamp } from "./anim";
+import { cycle } from "./cycle";
 import { useApp } from "./store";
 import { VIEWS, VIEW_INDEX, type ViewId } from "./views";
 
@@ -117,10 +118,71 @@ function scrollsNatively(target: EventTarget | null, dy: number) {
 
 /**
  * One gesture, one room. A gesture is a run of wheel events with no gap
- * longer than 200ms. Trackpad inertia keeps a gesture alive with shrinking
- * deltas, so a sudden swell in the middle of that tail is a new push.
+ * longer than 200ms, and it flies once it has travelled 36px. Two things
+ * need more care than that, both of them on a Mac:
+ *
+ * - A mouse. Windows sends about 100px a notch, but macOS scales a notch by
+ *   how fast the wheel turns, down to 4px. So a few events followed by quiet
+ *   are a notch, whatever their size: a trackpad never sends so few.
+ * - Trackpad inertia, which keeps a gesture alive for a second or more. A
+ *   swell after it has died down is a new push. Both the size of the events
+ *   and the pace (px/ms) have to swell: a dropped frame merges events, which
+ *   raises the size alone, and an unevenly turned wheel raises the pace alone.
  */
-const wheel = { last: 0, dir: 0, acc: 0, locked: false, at: 0, hist: [] as number[] };
+const wheel = {
+  last: 0,
+  dir: 0,
+  acc: 0,
+  count: 0,
+  locked: false,
+  at: 0,
+  hist: [] as { a: number; gap: number }[],
+  peak: 0,
+  lowSize: Infinity,
+  lowPace: Infinity,
+  quiet: 0,
+};
+
+/** Start counting towards a flight afresh. */
+function unlock() {
+  wheel.acc = 0;
+  wheel.count = 0;
+  wheel.locked = false;
+}
+
+function fly() {
+  step(wheel.dir as 1 | -1);
+  wheel.locked = true;
+  wheel.at = wheel.last;
+  wheel.peak = 0;
+  wheel.lowSize = wheel.lowPace = Infinity;
+}
+
+/** Has the gesture died down since its flight, and then picked up again? */
+function swelled() {
+  const total = wheel.hist.reduce((n, h) => n + h.a, 0);
+  const size = total / wheel.hist.length;
+  const pace = total / Math.max(1, wheel.hist.reduce((n, h) => n + h.gap, 0));
+  const up =
+    wheel.last - wheel.at > 260 &&
+    wheel.lowSize < wheel.peak * 0.4 &&
+    size > 6 &&
+    size > wheel.lowSize * 3 &&
+    pace > wheel.lowPace * 3;
+  // The lows only count from the peak on: before it, the push is still building.
+  if (size >= wheel.peak) {
+    wheel.peak = size;
+    wheel.lowSize = wheel.lowPace = Infinity;
+  }
+  wheel.lowSize = Math.min(wheel.lowSize, size);
+  wheel.lowPace = Math.min(wheel.lowPace, pace);
+  return up;
+}
+
+function onQuiet() {
+  if (wheel.locked || useApp.getState().palette) return;
+  if (wheel.count <= 3 && wheel.acc >= 4) fly();
+}
 
 function onWheel(e: WheelEvent) {
   if (useApp.getState().palette) return;
@@ -132,55 +194,61 @@ function onWheel(e: WheelEvent) {
   e.preventDefault();
   if (dy === 0) return;
 
-  const now = performance.now();
+  // When the event happened, not when a busy frame got round to it.
+  const now = e.timeStamp;
   const a = Math.abs(dy);
   const dir = Math.sign(dy);
-  if (now - wheel.last > 200 || dir !== wheel.dir) {
-    wheel.acc = 0;
-    wheel.locked = false;
+  const gap = now - wheel.last;
+  if (gap > 200 || dir !== wheel.dir) {
+    unlock();
     wheel.hist = [];
   }
   wheel.last = now;
   wheel.dir = dir;
+  wheel.hist.push({ a, gap });
+  if (wheel.hist.length > 3) wheel.hist.shift();
 
-  const recent = wheel.hist.slice(-4);
-  const swell = wheel.locked && recent.length === 4 && a > Math.max(...recent) * 1.8 && a > 14 && now - wheel.at > 260;
-  wheel.hist.push(a);
-  if (wheel.hist.length > 8) wheel.hist.shift();
-  if (swell) {
-    wheel.locked = false;
-    wheel.acc = 0;
-  }
+  if (wheel.locked && swelled()) unlock();
   if (wheel.locked) return;
 
   wheel.acc += a;
-  if (wheel.acc >= 36) {
-    step(dir as 1 | -1);
-    wheel.locked = true;
-    wheel.at = now;
-  }
+  wheel.count++;
+  clearTimeout(wheel.quiet);
+  if (wheel.acc >= 36) fly();
+  else wheel.quiet = window.setTimeout(onQuiet, 80);
 }
 
-let touch: { y: number; x: number; skip: boolean } | null = null;
+/**
+ * Up and down change rooms, sideways changes what is picked inside one. `up`,
+ * `down` and `rail`: whether a swipe that way had something to scroll when it began.
+ */
+let touch: { y: number; x: number; rail: boolean; up: boolean; down: boolean } | null = null;
 
 function onTouchStart(e: TouchEvent) {
   const t = e.touches[0];
-  let el = e.target as HTMLElement | null;
-  let skip = false;
-  while (el && el !== document.body) {
-    if (el.dataset?.scroll !== undefined && el.scrollHeight > el.clientHeight + 1) skip = true;
-    if (el.dataset?.rail !== undefined) skip = true;
-    el = el.parentElement;
-  }
-  touch = { x: t.clientX, y: t.clientY, skip };
+  touch = {
+    x: t.clientX,
+    y: t.clientY,
+    rail: !!(e.target as HTMLElement | null)?.closest?.("[data-rail]"),
+    // Asked now, not at the end: the swipe that reaches a panel's end only scrolls.
+    up: scrollsNatively(e.target, 1),
+    down: scrollsNatively(e.target, -1),
+  };
 }
 
 function onTouchEnd(e: TouchEvent) {
-  if (!touch || touch.skip || useApp.getState().palette) return;
+  if (!touch || useApp.getState().palette) return;
   const t = e.changedTouches[0];
   const dy = touch.y - t.clientY;
   const dx = touch.x - t.clientX;
+  const { rail } = touch;
+  const scrolled = dy > 0 ? touch.up : touch.down;
   touch = null;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (!rail) cycle(dx > 0 ? 1 : -1);
+    return;
+  }
+  if (scrolled) return;
   if (Math.abs(dy) > 56 && Math.abs(dy) > Math.abs(dx) * 1.3) step(dy > 0 ? 1 : -1);
 }
 
@@ -239,6 +307,7 @@ export function startNav() {
 
   return () => {
     cancelAnimationFrame(raf);
+    clearTimeout(wheel.quiet);
     window.removeEventListener("wheel", onWheel);
     window.removeEventListener("touchstart", onTouchStart);
     window.removeEventListener("touchend", onTouchEnd);

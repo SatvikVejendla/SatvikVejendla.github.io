@@ -23,6 +23,9 @@ const COPY: Record<string, string> = { EMAIL: "Copy address", PHONE: "Copy numbe
 const nice = (label: string) => ({ LINKEDIN: "LinkedIn", GITHUB: "GitHub" })[label] ?? label[0] + label.slice(1).toLowerCase();
 const handle = (v: string) => v.replace(/^(linkedin\.com\/in\/|github\.com\/)/, "@");
 
+const link = (c: ContactLink) => (c.href.startsWith("http") ? { href: c.href, target: "_blank", rel: "noreferrer" } : { href: c.href });
+const copy = (c: ContactLink) => copyText(c.value, c.copyable ? nice(c.label) : `${nice(c.label)} link`);
+
 /** The card's padding, icon and gap: the wire drops from under the icon, and its branches end under the words. */
 const COLS = "[--pad:clamp(12px,1.2vw,20px)] [--icon:clamp(20px,1.8vw,28px)] [--gap:clamp(10px,1vw,16px)]";
 
@@ -39,7 +42,6 @@ function Lanes() {
       el.style.visibility = p.on ? "visible" : "hidden";
     },
   );
-  const link = (c: ContactLink) => (c.href.startsWith("http") ? { href: c.href, target: "_blank", rel: "noreferrer" } : { href: c.href });
   return (
     <>
       {CONTACT.map((c, i) => {
@@ -89,7 +91,7 @@ function Lanes() {
                   </>
                 );
                 return k ? (
-                  <button key={k} onClick={() => copyText(c.value, c.copyable ? nice(c.label) : `${nice(c.label)} link`)} className={cls} style={style}>
+                  <button key={k} onClick={() => copy(c)} className={cls} style={style}>
                     {body}
                   </button>
                 ) : (
@@ -106,10 +108,38 @@ function Lanes() {
   );
 }
 
+/** Phone: one row per lane. The row opens it, the button at its end copies it. */
+function Rows() {
+  return (
+    <ul className="rise-2 pointer-events-auto mt-5 w-full space-y-1.5">
+      {CONTACT.map((c, i) => {
+        const Icon = ICON[c.label as keyof typeof ICON];
+        const hot = i === 0;
+        return (
+          <li key={c.label} className={`flex border ${hot ? "border-ember bg-ember text-[#0a0605]" : "border-white/15 bg-[#09090a]/90 text-ink"}`}>
+            <a {...link(c)} className="flex min-w-0 flex-1 items-center gap-4 py-2.5 pl-4 text-left">
+              <Icon className={`size-5 shrink-0 ${hot ? "" : "text-ink-2"}`} />
+              <span className="min-w-0">
+                <span className={`block text-[12.5px] leading-tight ${hot ? "text-black/70" : "text-ink-2"}`}>{nice(c.label)}</span>
+                <span className="mt-0.5 block truncate text-[16px] leading-tight font-semibold">{handle(c.value)}</span>
+              </span>
+            </a>
+            <button
+              onClick={() => copy(c)}
+              aria-label={COPY[c.label]}
+              className={`grid w-14 shrink-0 place-items-center border-l ${hot ? "border-black/20" : "border-white/10 text-ink-2"}`}
+            >
+              <Copy className="size-[18px]" />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function Contact() {
   const narrow = useNarrow();
-  const email = CONTACT.find((c) => c.label === "EMAIL")!;
-  const rest = CONTACT.filter((c) => c.label !== "EMAIL");
 
   return (
     <section className="absolute inset-0">
@@ -119,65 +149,23 @@ export function Contact() {
           background: "linear-gradient(180deg, rgb(6 6 7 / 0.95) 0%, rgb(6 6 7 / 0.8) 42%, transparent 66%)",
         }}
       />
-      <div className="absolute inset-x-5 top-[14vh] flex flex-col items-center text-center md:top-[13vh]">
-        <RoomHeader n={7} size="text-[clamp(44px,7vw,120px)] md:text-[clamp(44px,min(7vw,12vh),120px)]" className="flex flex-col items-center">
+      <div className="absolute inset-x-5 top-[4.6rem] flex flex-col items-center text-center md:top-[13vh]">
+        <RoomHeader n={7} size="text-[11.5vw] md:text-[clamp(44px,min(7vw,12vh),120px)]" className="flex flex-col items-center">
           Jump
           <br />
           <em className="whitespace-nowrap">off-chip</em>
         </RoomHeader>
-        <p className="rise mt-6 max-w-[30em] text-[17.5px] leading-normal text-ink-2 md:mt-[2.2vh] md:text-[clamp(18px,min(1.6vw,2.6vh),34px)]">
+        {/* The shortest phones only have room for the links. */}
+        <p className="rise mt-4 max-w-[30em] max-md:[@media(max-height:600px)]:hidden text-[15.5px] leading-normal text-ink-2 md:mt-[2.2vh] md:text-[clamp(18px,min(1.6vw,2.6vh),34px)]">
           Four lanes out to the host. Happy to talk GPUs, ML systems, video games, hobbies,
           or what&apos;s next.
         </p>
 
-        {narrow && (
-          <>
-            <div className="rise pointer-events-auto mt-8 flex flex-col items-center gap-2 sm:flex-row">
-              <a href={email.href} className="btn btn-lg btn-hot group !text-[16px] !tracking-[0.02em] !normal-case">
-                <Mail className="size-5" />
-                {email.value}
-                <ArrowUpRight className="size-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-              <button onClick={() => copyText(email.value, "Email")} className="btn btn-lg">
-                <Copy className="size-[18px]" /> Copy
-              </button>
-            </div>
-
-            <div className="rise-2 pointer-events-auto mt-3 grid w-full max-w-[760px] grid-cols-1 gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
-              {rest.map((c) => {
-                const Icon = ICON[c.label as keyof typeof ICON];
-                const ext = c.href.startsWith("http");
-                return (
-                  <a
-                    key={c.label}
-                    href={c.href}
-                    target={ext ? "_blank" : undefined}
-                    rel={ext ? "noreferrer" : undefined}
-                    onClick={(e) => {
-                      if (c.copyable && !/Mobi/i.test(navigator.userAgent)) {
-                        e.preventDefault();
-                        copyText(c.value, c.label[0] + c.label.slice(1).toLowerCase());
-                      }
-                    }}
-                    className="group flex items-center gap-4 bg-[#09090a]/90 px-5 py-4 text-left transition-colors hover:bg-[#141416]"
-                  >
-                    <Icon className="size-5 shrink-0 text-ink-3 transition-colors group-hover:text-ember-2" />
-                    <span className="min-w-0">
-                      <span className="label block !text-[10.5px]">{c.label}</span>
-                      <span className="mt-0.5 block truncate text-[15.5px] text-ink">
-                        {handle(c.value)}
-                      </span>
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-          </>
-        )}
+        {narrow && <Rows />}
       </div>
       {!narrow && <Lanes />}
 
-      <footer className="label absolute inset-x-0 bottom-[5.4rem] hidden justify-center md:flex">
+      <footer className="label absolute inset-x-0 bottom-[5.4rem] hidden justify-center md:flex max-md:[@media(min-height:680px)]:flex">
         <span>© {new Date().getFullYear()} Satvik Vejendla</span>
       </footer>
     </section>

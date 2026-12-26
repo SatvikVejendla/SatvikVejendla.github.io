@@ -103,7 +103,7 @@ export function Palette() {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[14vh] backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[14vh] max-md:pt-5 backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -188,13 +188,16 @@ function Dialog() {
           }}
           onKeyDown={onKey}
           placeholder="Search projects, roles, skills, CUDA…"
-          className="h-14 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:outline-none"
+          className="h-14 min-w-0 flex-1 bg-transparent text-[15px] max-md:text-[16px] text-ink outline-none placeholder:text-ink-3 focus-visible:!outline-none"
         />
-        <kbd className="border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink-3">
+        <kbd className="border border-line px-1.5 py-0.5 font-mono text-[10px] text-ink-3 max-md:hidden">
           esc
         </kbd>
+        <button onClick={() => set({ palette: false })} className="label -mr-5 h-14 px-5 !text-ink-2 md:hidden">
+          Close
+        </button>
       </div>
-      <div ref={list} className="scroll-thin max-h-[52vh] overflow-y-auto p-2" data-scroll>
+      <div ref={list} className="scroll-thin max-h-[52vh] overflow-y-auto overscroll-contain p-2 max-md:max-h-[42vh]" data-scroll>
         {results.length === 0 && (
           <p className="px-4 py-10 text-center text-[14px] text-ink-3">Nothing matches “{q}”.</p>
         )}
@@ -222,7 +225,7 @@ function Dialog() {
           );
         })}
       </div>
-      <div className="label flex gap-5 border-t border-white/[0.07] px-5 py-3 !text-[9.5px]">
+      <div className="label flex gap-5 border-t max-md:hidden border-white/[0.07] px-5 py-3 !text-[9.5px]">
         <span>↑↓ select</span>
         <span>↵ open</span>
         <span className="ml-auto">1–7 jump · scroll for the next part</span>

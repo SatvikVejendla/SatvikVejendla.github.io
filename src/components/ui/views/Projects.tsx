@@ -1,10 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
+import { cycle, visible } from "@/lib/cycle";
 import { PROJECTS, type Project } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { ArrowUpRight, ChevronDown, ChevronUp, Github } from "../icons";
-import { Chip, pad, RoomHeader, Sheet, UPRIGHT, useNarrow } from "./shared";
+import { Chip, pad, RoomHeader, Sheet, SheetHeader, UPRIGHT, useNarrow } from "./shared";
 
 /** A finished project needs no saying so. */
 const STATUS: Record<Project["status"], string | null> = {
@@ -20,17 +21,12 @@ const pretty = (c: string) =>
   c === "ALL" ? "All" : c === "LLM" || c === "NLP" || c === "AI" ? c : c[0] + c.slice(1).toLowerCase();
 const realLink = (u?: string) => !!u && u !== "#";
 
-/** Projects in the current filter, in board order. */
-function visible(filter: string) {
-  return PROJECTS.map((p, i) => ({ p, i })).filter(({ p }) => filter === "ALL" || p.category === filter);
-}
-
 function Filters() {
   const filter = useApp((s) => s.filter);
   const project = useApp((s) => s.project);
   const set = useApp((s) => s.set);
   return (
-    <div className="no-scrollbar pointer-events-auto flex flex-wrap gap-1.5" data-rail>
+    <div className="no-scrollbar pointer-events-auto flex flex-wrap gap-1.5 max-md:-mx-5 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-5" data-rail>
       {CATS.map((c) => {
         const on = c === filter;
         const n = c === "ALL" ? PROJECTS.length : PROJECTS.filter((p) => p.category === c).length;
@@ -42,7 +38,7 @@ function Filters() {
               const keep = c === "ALL" || PROJECTS[project].category === c;
               set({ filter: c, project: keep ? project : first });
             }}
-            className={`tag transition-colors ${on ? "tag-hot" : "hover:border-white/30 hover:text-ink"}`}
+            className={`tag shrink-0 transition-colors max-md:!px-3 max-md:!py-2.5 max-md:!text-[12px] ${on ? "tag-hot" : "hover:border-white/30 hover:text-ink"}`}
           >
             {pretty(c)}
             <span className={on ? "text-ember" : "text-ink-3"}>{n}</span>
@@ -57,19 +53,17 @@ function Filters() {
 function Pager() {
   const project = useApp((s) => s.project);
   const filter = useApp((s) => s.filter);
-  const set = useApp((s) => s.set);
   const list = visible(filter);
   const k = Math.max(0, list.findIndex((x) => x.i === project));
-  const go = (d: number) => set({ project: list[(k + d + list.length) % list.length].i });
   return (
     <div className="pointer-events-auto flex shrink-0 items-center border border-white/15">
-      <button onClick={() => go(-1)} aria-label="Previous project" className="grid size-[clamp(32px,min(2.6vw,4.2vh),46px)] place-items-center text-ink-2 hover:bg-white/5 hover:text-ink">
+      <button onClick={() => cycle(-1)} aria-label="Previous project" className="grid size-[clamp(32px,min(2.6vw,4.2vh),46px)] max-md:h-9 max-md:w-11 place-items-center text-ink-2 hover:bg-white/5 hover:text-ink">
         <ChevronUp className="size-[45%] -rotate-90" />
       </button>
       <span className="border-x border-white/15 px-[0.8em] font-mono text-[clamp(12px,min(0.95vw,1.5vh),17px)] whitespace-nowrap text-ink-2 tabular-nums">
         {pad(k + 1)} / {pad(list.length)}
       </span>
-      <button onClick={() => go(1)} aria-label="Next project" className="grid size-[clamp(32px,min(2.6vw,4.2vh),46px)] place-items-center text-ink-2 hover:bg-white/5 hover:text-ink">
+      <button onClick={() => cycle(1)} aria-label="Next project" className="grid size-[clamp(32px,min(2.6vw,4.2vh),46px)] max-md:h-9 max-md:w-11 place-items-center text-ink-2 hover:bg-white/5 hover:text-ink">
         <ChevronDown className="size-[45%] -rotate-90" />
       </button>
     </div>
@@ -94,8 +88,8 @@ function Feature({ p }: { p: Project }) {
       <h3 className="wide text-[clamp(28px,min(3vw,4.8vh),62px)] leading-[0.98] font-extrabold tracking-[-0.02em] text-balance uppercase">
         {p.name}
       </h3>
-      <div className="mt-[1.4vh] flex items-center justify-between gap-5">
-        <p className="text-[clamp(16px,min(1.35vw,2.2vh),27px)] leading-snug text-ink">{p.tagline}</p>
+      <div className="mt-[1.4vh] flex items-center justify-between gap-5 max-md:flex-wrap max-md:justify-start max-md:gap-x-2 max-md:gap-y-3">
+        <p className="max-md:basis-full text-[clamp(16px,min(1.35vw,2.2vh),27px)] leading-snug text-ink">{p.tagline}</p>
         {realLink(p.links.live) && (
           <a href={p.links.live} target="_blank" rel="noreferrer" className="btn btn-hot pointer-events-auto shrink-0">
             Visit live <ArrowUpRight className="size-3.5" />
@@ -166,7 +160,7 @@ function Kind({ p }: { p: Project }) {
   );
 }
 
-/** Phone: the chips are small on screen, so list the projects too. */
+/** Upright tablet: the chips are small on screen, so list the projects too. A phone has the pager and a sideways swipe. */
 function List() {
   const project = useApp((s) => s.project);
   const filter = useApp((s) => s.filter);
@@ -190,16 +184,19 @@ export function Projects() {
   if (narrow) {
     return (
       <section className="absolute inset-0">
-        <RoomHeader n={3} bare className="absolute top-20 left-5" size="text-[40px]">
+        <SheetHeader n={3}>
           Things I&apos;ve <em>built</em>
-        </RoomHeader>
-        <Sheet className="md:!block">
+        </SheetHeader>
+        <Sheet className="md:!block" showing={project}>
           <Filters />
-          <div className="mt-3">
+          <div className="mt-3 max-md:hidden">
             <List />
           </div>
-          <div className="mt-6 space-y-2.5">
+          <div className="mt-4 flex items-center justify-between gap-4">
             <Kind p={p} />
+            <Pager />
+          </div>
+          <div className="mt-3">
             <Feature p={p} />
           </div>
         </Sheet>

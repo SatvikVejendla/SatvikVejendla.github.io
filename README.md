@@ -28,6 +28,8 @@ Get anywhere from anywhere:
 
 - **Scroll / swipe**: one gesture is one room. A trackpad's inertia tail is
   swallowed; a fresh push inside it counts as a new gesture.
+- **Swipe sideways** (touch): the next role, project, cluster, school or
+  favourite in the open room.
 - **Dock**, **↑ ↓**, **1–7**, **Home / End**.
 - **⌘K** (or **/**) — a command palette over every room, project, role, skill
   and contact action.

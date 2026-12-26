@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { EXPERIENCE, type Job } from "@/lib/data";
 import { useApp } from "@/lib/store";
-import { Chip, Logo, RoomHeader, Sheet, useNarrow, usePin, span, when } from "./shared";
+import { Chip, Logo, RoomHeader, Sheet, SheetHeader, useNarrow, usePin, span, when } from "./shared";
 
 const Y0 = 2020.5;
 const Y1 = 2027.2;
@@ -92,6 +92,32 @@ function Timeline() {
   );
 }
 
+/** Phone: every role in one row, by its logo. */
+function Roles() {
+  const job = useApp((s) => s.job);
+  const set = useApp((s) => s.set);
+  return (
+    <div className="grid grid-cols-7 justify-items-center gap-1">
+      {EXPERIENCE.map((j, i) => {
+        const on = i === job;
+        return (
+          <button
+            key={j.id}
+            onClick={() => set({ job: i })}
+            aria-label={j.org}
+            aria-pressed={on}
+            className={`relative border p-[3px] transition-[opacity,border-color] duration-200 ${on ? "border-(--brand)" : "border-white/12 opacity-55"}`}
+            style={{ "--brand": j.color } as CSSProperties}
+          >
+            <Logo src={j.logo} alt="" size={34} scale={j.logoScale ?? 1} />
+            {on && <span className="absolute inset-x-0 -bottom-[7px] h-[2px] bg-(--brand)" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Detail({ j }: { j: Job }) {
   return (
     <motion.article
@@ -144,26 +170,19 @@ export function Work() {
   if (narrow) {
     return (
       <section className="absolute inset-0">
-        <RoomHeader n={2} className="absolute top-20 left-5" size="text-[40px]">
+        <Dates />
+        <SheetHeader n={2}>
           Where I&apos;ve <em>shipped</em>
-        </RoomHeader>
-        <Sheet>
-          <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 pb-4" data-rail>
-            {EXPERIENCE.map((x, i) => (
-              <button
-                key={x.id}
-                onClick={() => useApp.getState().set({ job: i })}
-                className={`tag shrink-0 ${i === job ? "tag-brand" : ""}`}
-                style={{ "--brand": x.color } as CSSProperties}
-              >
-                {x.short}
-              </button>
-            ))}
-          </div>
-          <div className="text-[16.5px]">
+        </SheetHeader>
+        <Sheet showing={job}>
+          <Roles />
+          <div className="mt-6 text-[15.5px]">
             <AnimatePresence mode="wait">
               <Detail j={j} />
             </AnimatePresence>
+          </div>
+          <div className="mt-7 border-t border-white/10 px-2 pt-4">
+            <Timeline />
           </div>
         </Sheet>
       </section>

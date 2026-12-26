@@ -62,34 +62,34 @@ export function Hero() {
         className="absolute inset-0"
         style={{
           background: narrow
-            ? "linear-gradient(0deg, rgb(6 6 7 / 0.97) 32%, rgb(6 6 7 / 0.45) 60%, transparent 78%)"
+            ? "linear-gradient(0deg, rgb(6 6 7 / 0.97) 46%, rgb(6 6 7 / 0.5) 66%, transparent 80%)"
             : "linear-gradient(90deg, rgb(6 6 7 / 0.94) 0%, rgb(6 6 7 / 0.7) 30%, transparent 50%)",
         }}
       />
 
-      <div className="absolute inset-x-5 bottom-28 md:inset-x-auto md:bottom-auto md:left-[5vw] md:top-1/2 md:w-[max(40vw,24rem)] md:-translate-y-1/2">
+      <div className="absolute inset-x-5 bottom-[5.4rem] md:inset-x-auto md:bottom-auto md:left-[5vw] md:top-1/2 md:w-[max(40vw,24rem)] md:-translate-y-1/2">
         <div className="label rise flex items-center gap-2.5 !text-ink-2">
           <span className="led" />
           {IDENTITY.roles.join("  /  ")}
         </div>
 
-        <h1 className="display rise-2 mt-5 text-[min(52px,13.2vw)] md:mt-[2.6vh] md:text-[clamp(52px,min(7.4vw,13.6vh),190px)]">
+        <h1 className="display rise-2 mt-3.5 text-[min(52px,13.2vw)] md:mt-[2.6vh] md:text-[clamp(52px,min(7.4vw,13.6vh),190px)]">
           Satvik
           <br />
           <em>Vejendla</em>
         </h1>
 
-        <p className="rise mt-6 max-w-[29em] text-[15.5px] leading-relaxed text-ink-2 md:mt-[3.2vh] md:text-[clamp(16px,min(1.25vw,2.1vh),25px)]">
+        <p className="rise mt-4 max-w-[29em] text-[15px] leading-normal text-ink-2 md:leading-relaxed md:mt-[3.2vh] md:text-[clamp(16px,min(1.25vw,2.1vh),25px)]">
           {IDENTITY.blurb} <span className="block text-ink">{IDENTITY.known}</span>
         </p>
 
-        <div className="rise mt-6 md:mt-[4vh] md:w-max">
+        <div className="rise mt-4 md:mt-[4vh] md:w-max">
           {/* A short phone has no room for these under the board. */}
-          <div className="flex w-full border-t border-white/15 text-[clamp(14px,min(1.12vw,1.85vh),25px)] max-md:[@media(max-height:760px)]:hidden">
+          <div className="flex w-full border-t border-white/15 text-[clamp(14px,min(1.12vw,1.85vh),25px)] max-md:[@media(max-height:600px)]:hidden">
             {now && <Current k="Now" place={now.short} what={now.role} color={now.color} to="work" />}
             <Current k="Studying" place={school.short} what={school.degree} color={ILLINI} to="education" />
           </div>
-          <div className="mt-5 md:mt-[4vh]">
+          <div className="mt-3 md:mt-[4vh]">
             <ScrollCue narrow={narrow} />
           </div>
         </div>

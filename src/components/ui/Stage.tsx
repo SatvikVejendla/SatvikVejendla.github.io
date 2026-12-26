@@ -53,7 +53,7 @@ export function Stage() {
     <div className="pointer-events-none fixed inset-0 z-20">
       {/* Phones: room titles sit over the render, so darken its top edge. */}
       <div
-        className={`absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-bg via-bg/70 to-transparent transition-opacity duration-700 md:hidden ${view === 0 ? "opacity-0" : ""}`}
+        className={`absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-bg via-bg/70 to-transparent transition-opacity duration-700 md:hidden ${view === 0 ? "opacity-0" : ""}`}
       />
       {mounted.map((i) => {
         const Room = ROOMS[i];
